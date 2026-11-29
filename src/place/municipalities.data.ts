@@ -84,6 +84,17 @@ export const EXTERNAL_CASE_MUNICIPALITIES: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Finnish administrative and historical regions that conventionally take
+ * external local cases (-lla/-llä, -lta/-ltä, -lle).
+ */
+export const EXTERNAL_CASE_REGIONS: ReadonlySet<string> = new Set([
+  'Ahvenanmaa',
+  'Pirkanmaa',
+  'Pohjanmaa',
+  'Uusimaa'
+]);
+
+/**
  * Exceptions to the island suffix rule (-saari/-luoto), which conventionally take
  * internal local cases (-ssa/-ssä).
  */
@@ -144,6 +155,7 @@ export const PLURAL_INEN_PLACES: ReadonlySet<string> = new Set([
  * where the vocalic stem doubles -e- and the partitive takes -tta/-ttä.
  */
 export const TYPE_48_E_PLACES: ReadonlySet<string> = new Set([
+  'Häme',
   'Keitele',
   'Kempele',
   'Kuortane',
@@ -191,7 +203,8 @@ export const TYPE_20_O_PLACES: ReadonlySet<string> = new Set([
 export const UNHYPHENATED_INFLECTING_PREFIX_PLACES: ReadonlySet<string> = new Set([
   'Isokyrö',
   'Uusikaarlepyy',
-  'Uusikaupunki'
+  'Uusikaupunki',
+  'Uusimaa'
 ]);
 
 /**

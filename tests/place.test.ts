@@ -8,6 +8,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { MUNICIPALITY_TEST_CASES } from './fixtures/municipalities.fixture.ts';
+import {
+  FINNISH_REGION_TEST_CASES,
+  HISTORICAL_REGION_TEST_CASES,
+  type RegionTestCase
+} from './fixtures/regions.fixture.ts';
 import { detectLocalCase, inflectPlace } from '../src/place/inflect-place.ts';
 import { inflect, inflectPerson, type GrammaticalCase } from '../src/index.ts';
 
@@ -915,5 +920,75 @@ describe('11-Case Paradigm Verification for Irregular, Algorithmic, and State To
     assert.equal(inflectPlace('Fazer-Kyrö', 'illative'), 'Fazer-Kyröön');
     assert.equal(inflect('Wäinö', 'partitive'), 'Wäinöä');
     assert.equal(inflect('Wäinö', 'illative'), 'Wäinöön');
+  });
+});
+
+describe('Official Finnish Regions & Historical Provinces Benchmark [TASK-004]', () => {
+  const REGION_OBLIQUE_CASES = [
+    'genitive',
+    'partitive',
+    'inessive',
+    'elative',
+    'illative',
+    'adessive',
+    'ablative',
+    'allative',
+    'essive',
+    'translative'
+  ] as const;
+
+  function assertRegionBenchmark(regions: readonly RegionTestCase[]): void {
+    for (const region of regions) {
+      assert.equal(
+        detectLocalCase(region.name),
+        region.localCaseType,
+        `detectLocalCase(${region.name})`
+      );
+
+      assert.equal(inflectPlace(region.name, 'local'), region.localCase, `inflectPlace(${region.name}, local)`);
+      assert.equal(inflectPlace(region.name, 'localFrom'), region.localFrom, `inflectPlace(${region.name}, localFrom)`);
+      assert.equal(inflectPlace(region.name, 'localTo'), region.localTo, `inflectPlace(${region.name}, localTo)`);
+      assert.equal(inflect(region.name, 'local'), region.localCase, `inflect(${region.name}, local)`);
+      assert.equal(inflect(region.name, 'localFrom'), region.localFrom, `inflect(${region.name}, localFrom)`);
+      assert.equal(inflect(region.name, 'localTo'), region.localTo, `inflect(${region.name}, localTo)`);
+
+      assert.equal(inflectPlace(region.name, 'nominative'), region.name);
+      assert.equal(inflect(region.name, 'nominative', { role: 'place' }), region.name);
+      assert.equal(inflect(region.name, 'nominative'), region.name);
+
+      for (const targetCase of REGION_OBLIQUE_CASES) {
+        const expected = region[targetCase];
+        assert.equal(inflectPlace(region.name, targetCase), expected, `inflectPlace(${region.name}, ${targetCase})`);
+        assert.equal(inflect(region.name, targetCase, { role: 'place' }), expected, `inflect(${region.name}, ${targetCase}, { role: 'place' })`);
+        assert.equal(inflect(region.name, targetCase), expected, `inflect(${region.name}, ${targetCase})`);
+      }
+    }
+  }
+
+  it('achieves 100% spatial and 11-case accuracy across all 19 official Finnish administrative regions', () => {
+    assert.equal(FINNISH_REGION_TEST_CASES.length, 19);
+    assertRegionBenchmark(FINNISH_REGION_TEST_CASES);
+  });
+
+  it('achieves 100% spatial and 11-case accuracy across standalone and former historical Finnish regions', () => {
+    assert.equal(HISTORICAL_REGION_TEST_CASES.length, 4);
+    assertRegionBenchmark(HISTORICAL_REGION_TEST_CASES);
+  });
+
+  it('inflects derived sub-region compounds via hyphenated head delegation', () => {
+    assert.equal(detectLocalCase('Länsi-Uusimaa'), 'on');
+    assert.equal(inflectPlace('Länsi-Uusimaa', 'local'), 'Länsi-Uudellamaalla');
+    assert.equal(inflectPlace('Länsi-Uusimaa', 'genitive'), 'Länsi-Uudenmaan');
+    assert.equal(inflectPlace('Länsi-Uusimaa', 'illative'), 'Länsi-Uuteenmaahan');
+
+    assert.equal(detectLocalCase('Etelä-Suomi'), 'in');
+    assert.equal(inflectPlace('Etelä-Suomi', 'local'), 'Etelä-Suomessa');
+    assert.equal(inflectPlace('Etelä-Suomi', 'genitive'), 'Etelä-Suomen');
+    assert.equal(inflectPlace('Etelä-Suomi', 'partitive'), 'Etelä-Suomea');
+
+    assert.equal(detectLocalCase('Etelä-Häme'), 'in');
+    assert.equal(inflectPlace('Etelä-Häme', 'local'), 'Etelä-Hämeessä');
+    assert.equal(inflectPlace('Etelä-Häme', 'partitive'), 'Etelä-Hämettä');
+    assert.equal(inflectPlace('Etelä-Häme', 'illative'), 'Etelä-Hämeeseen');
   });
 });

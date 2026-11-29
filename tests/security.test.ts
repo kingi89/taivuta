@@ -77,6 +77,9 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.equal(inflectPlace('Dominikaaninen tasavalta', 'toString' as never), 'Dominikaaninen tasavalta');
     assert.equal(inflectPlace('Brändö', 'toString' as never), 'Brändö');
     assert.equal(inflectPlace('Vårdö', 'localCaseType' as never), 'Vårdö');
+    assert.equal(inflectPlace('Uusimaa', 'toString' as never), 'Uusimaa');
+    assert.equal(inflectPlace('Varsinais-Suomi', 'toString' as never), 'Varsinais-Suomi');
+    assert.equal(inflectPlace('Kanta-Häme', 'localCaseType' as never), 'Kanta-Häme');
 
     assert.equal(decomposeCompound('Uusi-Seelanti', 'toString' as never)?.prefix, 'Uusi-');
     assert.equal(
@@ -389,12 +392,53 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.ok(inflectPerson(longMultiToken, 'genitive').endsWith('Matin'));
 
     // Verify O(N) regex scanning without backtracking in the Swedish -ö place heuristic
-    // on long inputs that force full-string scans (late match and non-match).
+    // on inputs that force full-string scans (late match and non-match).
+    const shortLateMatchO = `${'a'.repeat(2_500)}Bö`;
+    const shortNonMatchO = `${'a'.repeat(2_500)}ö`;
     const longLateMatchO = `${'a'.repeat(50_000)}Bö`;
+    const longNonMatchO = `${'a'.repeat(50_000)}ö`;
     assert.equal(inflectPlace(longLateMatchO, 'partitive'), `${longLateMatchO}tä`);
     assert.equal(inflectPlace(longLateMatchO, 'illative'), `${longLateMatchO}hön`);
-    const longNonMatchO = `${'a'.repeat(50_000)}ö`;
     assert.equal(inflectPlace(longNonMatchO, 'partitive'), `${longNonMatchO}ä`);
+    const baselineSwedishOMs = measureMinMs(() => {
+      for (let i = 0; i < 20; i++) {
+        inflectPlace(shortLateMatchO, 'partitive');
+        inflectPlace(shortNonMatchO, 'partitive');
+      }
+    });
+    const scaledSwedishOMs = measureMinMs(() => {
+      inflectPlace(longLateMatchO, 'partitive');
+      inflectPlace(longNonMatchO, 'partitive');
+    });
+    assert.ok(
+      scaledSwedishOMs <= Math.max(baselineSwedishOMs, 1) * 10,
+      `Expected linear Swedish -ö heuristic scaling (scaled=${scaledSwedishOMs.toFixed(2)}ms, baseline=${baselineSwedishOMs.toFixed(2)}ms)`
+    );
+
+    // Verify O(N) hyphenated head lookup for long regional prefix chains
+    const shortRegionExternal = `${'Etelä-'.repeat(1_000)}Pohjanmaa`;
+    const shortRegionSpecial = `${'Varsinais-'.repeat(1_000)}Suomi`;
+    const longRegionExternal = `${'Etelä-'.repeat(20_000)}Pohjanmaa`;
+    const longRegionSpecial = `${'Varsinais-'.repeat(20_000)}Suomi`;
+    assert.equal(detectLocalCase(longRegionExternal), 'on');
+    assert.ok(inflectPlace(longRegionExternal, 'local').endsWith('Etelä-Pohjanmaalla'));
+    assert.ok(inflectPlace(longRegionSpecial, 'local').endsWith('Varsinais-Suomessa'));
+    const baselineRegionMs = measureMinMs(() => {
+      for (let i = 0; i < 20; i++) {
+        detectLocalCase(shortRegionExternal);
+        inflectPlace(shortRegionExternal, 'local');
+        inflectPlace(shortRegionSpecial, 'local');
+      }
+    });
+    const scaledRegionMs = measureMinMs(() => {
+      detectLocalCase(longRegionExternal);
+      inflectPlace(longRegionExternal, 'local');
+      inflectPlace(longRegionSpecial, 'local');
+    });
+    assert.ok(
+      scaledRegionMs <= Math.max(baselineRegionMs, 1) * 10,
+      `Expected linear regional head scaling (scaled=${scaledRegionMs.toFixed(2)}ms, baseline=${baselineRegionMs.toFixed(2)}ms)`
+    );
 
     const longTemplate = 'x'.repeat(1_000_050) + '{$user:genitive}';
     const formattedLong = format(longTemplate, { user: 'Matti' });

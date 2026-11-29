@@ -16,7 +16,7 @@ import {
 } from '../place/municipalities.data.ts';
 import { matchNatureNoun } from '../morphology/nature-nouns.ts';
 
-const GEOGRAPHIC_PREFIX_REGEX = /^(?:Pohjois|Etelä|Itä|Länsi|Keski|Ylä|Ala|Taka|Etu)-/i;
+const GEOGRAPHIC_PREFIX_REGEX = /^(?:Pohjois|Etelä|Itä|Länsi|Keski|Ylä|Ala|Taka|Etu|Varsinais|Kanta|Päijät)-/i;
 
 const GEOPOLITICAL_MULTIWORD_REGEX =
   /\b(?:kunta|kunnat|tasavalta|tasavallat|emiraatit|emiirikunnat|kuningaskunta|saaret)$|\sja\s/i;
@@ -30,7 +30,8 @@ function isKnownPlaceDataset(name: string): boolean {
   return (
     isKnownSpecialPlace(name) ||
     EXTERNAL_CASE_MUNICIPALITIES.has(name) ||
-    ISLAND_INTERNAL_EXCEPTIONS.has(name)
+    ISLAND_INTERNAL_EXCEPTIONS.has(name) ||
+    name === 'Kainuu'
   );
 }
 

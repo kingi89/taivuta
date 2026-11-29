@@ -10,8 +10,10 @@
 import type { CaseName, GrammaticalCase, LocalCaseType } from '../cases/types.ts';
 import {
   EXTERNAL_CASE_MUNICIPALITIES,
+  EXTERNAL_CASE_REGIONS,
   ISLAND_INTERNAL_EXCEPTIONS,
-  UNHYPHENATED_INFLECTING_PREFIX_PLACES
+  UNHYPHENATED_INFLECTING_PREFIX_PLACES,
+  isKnownSpecialPlace
 } from './municipalities.data.ts';
 import {
   fallbackString,
@@ -117,7 +119,11 @@ function stripLeadingInflectingPrefixes(place: string): string {
 }
 
 function detectKnownPlaceCase(place: string): LocalCaseType | null {
-  if (EXTERNAL_CASE_MUNICIPALITIES.has(place) || hasExternalLocalCase(place)) {
+  if (
+    EXTERNAL_CASE_MUNICIPALITIES.has(place) ||
+    EXTERNAL_CASE_REGIONS.has(place) ||
+    hasExternalLocalCase(place)
+  ) {
     return 'on';
   }
   if (ISLAND_INTERNAL_EXCEPTIONS.has(place)) {
@@ -132,6 +138,14 @@ function detectSuffixLocalCase(place: string): LocalCaseType {
     return nature.defaultSpatialCase;
   }
   return NATURE_EXTERNAL_SUFFIXES.test(place) ? 'on' : 'in';
+}
+
+function detectHyphenatedHeadCase(place: string): LocalCaseType | null {
+  const hyphenIdx = place.lastIndexOf('-');
+  if (hyphenIdx <= 0 || hyphenIdx >= place.length - 1) {
+    return null;
+  }
+  return detectKnownPlaceCase(place.slice(hyphenIdx + 1));
 }
 
 export function detectLocalCase(place: string): LocalCaseType {
@@ -151,6 +165,11 @@ export function detectLocalCase(place: string): LocalCaseType {
     if (strippedKnown) {
       return strippedKnown;
     }
+  }
+
+  const hyphenHead = detectHyphenatedHeadCase(stripped);
+  if (hyphenHead) {
+    return hyphenHead;
   }
 
   return detectSuffixLocalCase(stripped);
@@ -240,6 +259,22 @@ function inflectCompoundPrefixes(place: string, resolvedCase: GrammaticalCase): 
   return parts.join('');
 }
 
+function inflectHyphenatedHead(place: string, resolvedCase: GrammaticalCase): string | null {
+  const hyphenIdx = place.lastIndexOf('-');
+  if (hyphenIdx <= 0 || hyphenIdx >= place.length - 1) {
+    return null;
+  }
+  const head = place.slice(hyphenIdx + 1);
+  if (!isKnownSpecialPlace(head)) {
+    return null;
+  }
+  const prefix = place.slice(0, hyphenIdx + 1);
+  const inflectedHead =
+    inflectUnhyphenatedPrefixCompound(head, resolvedCase) ??
+    resolveStandardPlace(head, resolvedCase);
+  return `${prefix}${inflectedHead}`;
+}
+
 function sanitizePlaceOptions(options: InflectPlaceOptions): InflectPlaceOptions {
   if (isRecord(options) && (options.localCase === 'in' || options.localCase === 'on')) {
     return { localCase: options.localCase };
@@ -290,6 +325,7 @@ export function inflectPlace(
     resolveSpecialOrStatePlace(trimmed, resolvedCase) ??
     inflectUnhyphenatedPrefixCompound(trimmed, resolvedCase) ??
     inflectCompoundPrefixes(trimmed, resolvedCase) ??
+    inflectHyphenatedHead(trimmed, resolvedCase) ??
     resolveStandardPlace(trimmed, resolvedCase)
   );
 }
