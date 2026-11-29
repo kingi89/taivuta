@@ -21,7 +21,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | :--- | :--- | :--- | :--- |
 | `[REFACTOR-001]` | Unify Place Paradigm Resolution on `StemParadigm` Model | P1 | ✅ Completed. |
 | `[OPT-001]` | Algorithmic Generation for Recurring Irregular Place Classes | P1 | ✅ Completed (`taivuta` root `31.94 kB` $\to$ `25.50 kB`, `taivuta/place` `23.69 kB` $\to$ `17.17 kB`). |
-| `[BUG-015]` | Secondary Case Coverage for Geopolitical State Compounds | P2 | Support `adessive`, `ablative`, `allative`, `essive`, and `translative` for plural archipelagos (*Filippiinit*) and state compounds (*Dominikaaninen tasavalta*, *Yhdistynyt kuningaskunta*) in `src/place/state-places.ts` using a bundle-size-neutral mechanism. |
+| `[BUG-015]` | Secondary Case Coverage for Geopolitical State Compounds | P2 | ✅ Completed (`taivuta` root `25.50 kB` $\to$ `25.17 kB`, `taivuta/place` `17.17 kB` $\to$ `16.84 kB`). |
 | `[TEST-003]` | 11-Case Paradigm Verification for Irregular & Algorithmic Places | P2 | Verify all 11 grammatical cases in `tests/place.test.ts` across representative irregular, algorithmic, and state-compound toponyms. |
 | `[TASK-004]` | Finnish Administrative & Historical Regions Support | P1 | Full spatial (`local`, `localFrom`, `localTo`) and grammatical case support and 100% fixture benchmark for all 19 Finnish regions (*Uusimaa $\to$ Uudellamaalla*, *Varsinais-Suomi $\to$ Varsinais-Suomessa*, *Pirkanmaa $\to$ Pirkanmaalla*, *Ahvenanmaa*, *Kainuu*). |
 | `[MAINT-007]` | Decouple `build-municipalities-fixture.ts` from `src/` Imports | P2 | Eliminate the circular dependency where `scripts/build-municipalities-fixture.ts` imports `src/` inflection code to generate `tests/fixtures/municipalities.json` (either freeze the verified static fixture or generate independently), fix L238 `harmonize('ssä', clean)`, add header docs, and log relative paths. |
@@ -62,11 +62,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.4.0)
-
-### `[BUG-015]` Secondary Case Coverage for Geopolitical State Compounds
-- **Priority**: P2 | **Affected Components**: `src/place/state-places.ts`, `tests/countries.test.ts`
-- **Problem**: `inflectStateCompound()` and `inflectPluralIslandArchipelago()` return `null` for secondary cases (`adessive`, `ablative`, `allative`, `essive`, `translative`), causing fallback or missing inflection on state compounds.
-- **Desired Behavior**: Support all 11 grammatical cases for plural archipelagos (*Filippiinit*) and state compounds (*Dominikaaninen tasavalta*, *Yhdistynyt kuningaskunta*) in `src/place/state-places.ts` without breaching bundle budgets.
 
 ### `[TEST-003]` 11-Case Paradigm Verification for Irregular & Algorithmic Places
 - **Priority**: P2 | **Affected Components**: `tests/place.test.ts`
