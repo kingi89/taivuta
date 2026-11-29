@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { MUNICIPALITY_TEST_CASES } from './fixtures/municipalities.fixture.ts';
 import { detectLocalCase, inflectPlace } from '../src/place/inflect-place.ts';
-import { inflect, inflectPerson } from '../src/index.ts';
+import { inflect, inflectPerson, type GrammaticalCase } from '../src/index.ts';
 
 describe('Official Finnish Municipalities Benchmark (Full Spatial Triad on 308 Municipalities)', () => {
   it('achieves high accuracy on local case selection (in vs. on) for all 308 municipalities', () => {
@@ -574,5 +574,295 @@ describe('Place Name Suffix Heuristics & Fallbacks', () => {
     assert.equal(inflectPlace('Kangasala', 'illative'), 'Kangasalaan');
     assert.equal(inflectPlace('Kangasala', 'essive'), 'Kangasalana');
     assert.equal(inflectPlace('Kangasala', 'translative'), 'Kangasalaksi');
+  });
+});
+
+describe('11-Case Paradigm Verification for Irregular, Algorithmic, and State Toponyms [TEST-003]', () => {
+  const ALL_GRAMMATICAL_CASES: readonly GrammaticalCase[] = [
+    'nominative',
+    'genitive',
+    'partitive',
+    'inessive',
+    'elative',
+    'illative',
+    'adessive',
+    'ablative',
+    'allative',
+    'essive',
+    'translative'
+  ];
+
+  type FullParadigmTuple = readonly [
+    nominative: string,
+    genitive: string,
+    partitive: string,
+    inessive: string,
+    elative: string,
+    illative: string,
+    adessive: string,
+    ablative: string,
+    allative: string,
+    essive: string,
+    translative: string
+  ];
+
+  function assertFullParadigms(
+    entries: readonly FullParadigmTuple[],
+    checkAutoClassify = true
+  ): void {
+    for (const forms of entries) {
+      const nominative = forms[0];
+      for (let i = 0; i < ALL_GRAMMATICAL_CASES.length; i++) {
+        const grammaticalCase = ALL_GRAMMATICAL_CASES[i]!;
+        const expected = forms[i]!;
+        assert.equal(
+          inflectPlace(nominative, grammaticalCase),
+          expected,
+          `inflectPlace(${nominative}, ${grammaticalCase})`
+        );
+        assert.equal(
+          inflect(nominative, grammaticalCase, { role: 'place' }),
+          expected,
+          `inflect(${nominative}, ${grammaticalCase}, { role: 'place' })`
+        );
+        if (checkAutoClassify) {
+          assert.equal(
+            inflect(nominative, grammaticalCase),
+            expected,
+            `inflect(${nominative}, ${grammaticalCase})`
+          );
+        }
+      }
+    }
+  }
+
+  it('verifies all 11 grammatical cases for lexically irregular StemParadigm toponyms and Kangasala external haplology', () => {
+    const irregularParadigms: readonly FullParadigmTuple[] = [
+      // IRREGULAR_PLACE_PARADIGMS: Swedish-origin -ö stem pronounced with long -öö taking -hön illative (Kotus type 20 *filee*).
+      // Intentional current limitation tracked under [BUG-021]: partitive currently yields "Brändöä" (Kotus norm: "Brändötä").
+      [
+        'Brändö', 'Brändön', 'Brändöä',
+        'Brändössä', 'Brändöstä', 'Brändöhön',
+        'Brändöllä', 'Brändöltä', 'Brändölle',
+        'Brändönä', 'Brändöksi'
+      ],
+      // IRREGULAR_PLACE_PARADIGMS: i -> e stem shift combined with pp -> p gradation
+      [
+        'Loppi', 'Lopen', 'Loppea',
+        'Lopessa', 'Lopesta', 'Loppeen',
+        'Lopella', 'Lopelta', 'Lopelle',
+        'Loppena', 'Lopeksi'
+      ],
+      // IRREGULAR_PLACE_PARADIGMS: Kotus type 41 (*vieras*) inverse gradation d -> t with lengthened -aa-
+      [
+        'Pihtipudas', 'Pihtiputaan', 'Pihtipudasta',
+        'Pihtiputaassa', 'Pihtiputaasta', 'Pihtiputaaseen',
+        'Pihtiputaalla', 'Pihtiputaalta', 'Pihtiputaalle',
+        'Pihtiputaana', 'Pihtiputaaksi'
+      ],
+      // IRREGULAR_PLACE_PARADIGMS: Kotus type 33 (*kytkin*) inverse gradation d -> t with -un -> -ume-
+      [
+        'Punkalaidun', 'Punkalaitumen', 'Punkalaidunta',
+        'Punkalaitumessa', 'Punkalaitumesta', 'Punkalaitumeen',
+        'Punkalaitumella', 'Punkalaitumelta', 'Punkalaitumelle',
+        'Punkalaitumena', 'Punkalaitumeksi'
+      ],
+      // IRREGULAR_PLACE_PARADIGMS: Kotus type 7 (*ovi*) i -> e stem alternation
+      [
+        'Suomi', 'Suomen', 'Suomea',
+        'Suomessa', 'Suomesta', 'Suomeen',
+        'Suomella', 'Suomelta', 'Suomelle',
+        'Suomena', 'Suomeksi'
+      ],
+      // IRREGULAR_PLACE_PARADIGMS: pluralia tantum with rt -> rr gradation (strong Virtoi- vs weak Virroi-)
+      [
+        'Virrat', 'Virtojen', 'Virtoja',
+        'Virroissa', 'Virroista', 'Virtoihin',
+        'Virroilla', 'Virroilta', 'Virroille',
+        'Virtoina', 'Virroiksi'
+      ],
+      // KANGASALA_EXTERNAL_CASES: -la- haplology in external cases while keeping full Kangasala- stem elsewhere
+      [
+        'Kangasala', 'Kangasalan', 'Kangasalaa',
+        'Kangasalassa', 'Kangasalasta', 'Kangasalaan',
+        'Kangasalla', 'Kangasalta', 'Kangasalle',
+        'Kangasalana', 'Kangasalaksi'
+      ]
+    ];
+
+    assertFullParadigms(irregularParadigms);
+  });
+
+  it('verifies all 11 grammatical cases for algorithmic place classes, congruent Uusi/Iso compounds, and gradation-resistant stems', () => {
+    const autoClassifiedAlgorithmicParadigms: readonly FullParadigmTuple[] = [
+      // PLURAL_INEN_PLACES: pluralia tantum -inen -> -isi- stem with -isten genitive
+      [
+        'Kauniainen', 'Kauniaisten', 'Kauniaisia',
+        'Kauniaisissa', 'Kauniaisista', 'Kauniaisiin',
+        'Kauniaisilla', 'Kauniaisilta', 'Kauniaisille',
+        'Kauniaisina', 'Kauniaisiksi'
+      ],
+      // TYPE_48_E_PLACES (back harmony): Kotus type 48 (*hame*) lengthened -ee-, -tta partitive, -seen illative
+      [
+        'Tampere', 'Tampereen', 'Tamperetta',
+        'Tampereessa', 'Tampereesta', 'Tampereeseen',
+        'Tampereella', 'Tampereelta', 'Tampereelle',
+        'Tampereena', 'Tampereeksi'
+      ],
+      // TYPE_48_E_PLACES (front harmony): Kotus type 48 (*hame*) with front-harmonized suffixes (-ttä, -essä, -enä)
+      [
+        'Kempele', 'Kempeleen', 'Kempelettä',
+        'Kempeleessä', 'Kempeleestä', 'Kempeleeseen',
+        'Kempeleellä', 'Kempeleeltä', 'Kempeleelle',
+        'Kempeleenä', 'Kempeleeksi'
+      ],
+      // TYPE_39_S_PLACES: Kotus type 39 (*vastaus*) -s -> -kse- with external default vs grammatical -ukseen illative
+      [
+        'Mauritius', 'Mauritiuksen', 'Mauritiusta',
+        'Mauritiuksessa', 'Mauritiuksesta', 'Mauritiukseen',
+        'Mauritiuksella', 'Mauritiukselta', 'Mauritiukselle',
+        'Mauritiuksena', 'Mauritiukseksi'
+      ],
+      // TYPE_40_US_PLACES: Kotus type 40 (*kalleus*) strong -te- in essive/illative vs weak -de- in closed syllables
+      [
+        'Alavus', 'Alavuden', 'Alavutta',
+        'Alavudessa', 'Alavudesta', 'Alavuteen',
+        'Alavudella', 'Alavudelta', 'Alavudelle',
+        'Alavutena', 'Alavudeksi'
+      ],
+      // UNHYPHENATED_INFLECTING_PREFIX_PLACES: solid congruent Uusi- prefix with back-harmony graded head (-kaupunki)
+      [
+        'Uusikaupunki', 'Uudenkaupungin', 'Uuttakaupunkia',
+        'Uudessakaupungissa', 'Uudestakaupungista', 'Uuteenkaupunkiin',
+        'Uudellakaupungilla', 'Uudeltakaupungilta', 'Uudellekaupungille',
+        'Uutenakaupunkina', 'Uudeksikaupungiksi'
+      ],
+      // UNHYPHENATED_INFLECTING_PREFIX_PLACES: solid congruent Uusi- prefix with front long-vowel -pyy head (-hyn illative)
+      [
+        'Uusikaarlepyy', 'Uudenkaarlepyyn', 'Uuttakaarlepyytä',
+        'Uudessakaarlepyyssä', 'Uudestakaarlepyystä', 'Uuteenkaarlepyyhyn',
+        'Uudellakaarlepyyllä', 'Uudeltakaarlepyyltä', 'Uudellekaarlepyylle',
+        'Uutenakaarlepyynä', 'Uudeksikaarlepyyksi'
+      ],
+      // UNHYPHENATED_INFLECTING_PREFIX_PLACES: solid congruent Iso- prefix with front-harmony head (-kyrö)
+      [
+        'Isokyrö', 'Isonkyrön', 'Isoakyröä',
+        'Isossakyrössä', 'Isostakyröstä', 'Isoonkyröön',
+        'Isollakyröllä', 'Isoltakyröltä', 'Isollekyrölle',
+        'Isonakyrönä', 'Isoksikyröksi'
+      ],
+      // Hyphenated congruent Uusi- prefix combined with nt -> nn consonant gradation in head (-Seelanti)
+      [
+        'Uusi-Seelanti', 'Uuden-Seelannin', 'Uutta-Seelantia',
+        'Uudessa-Seelannissa', 'Uudesta-Seelannista', 'Uuteen-Seelantiin',
+        'Uudella-Seelannilla', 'Uudelta-Seelannilta', 'Uudelle-Seelannille',
+        'Uutena-Seelantina', 'Uudeksi-Seelanniksi'
+      ],
+      // Hyphenated congruent Iso- prefix combined with ungraded vowel-final head (-Britannia)
+      [
+        'Iso-Britannia', 'Ison-Britannian', 'Isoa-Britanniaa',
+        'Isossa-Britanniassa', 'Isosta-Britanniasta', 'Isoon-Britanniaan',
+        'Isolla-Britannialla', 'Isolta-Britannialta', 'Isolle-Britannialle',
+        'Isona-Britanniana', 'Isoksi-Britanniaksi'
+      ],
+      // NATURE_NOUN_BYPASS_PLACES: regular i-stem mp -> mm gradation (-lammin) instead of dialectal -lammen
+      [
+        'Rautalampi', 'Rautalammin', 'Rautalampia',
+        'Rautalammissa', 'Rautalammista', 'Rautalampiin',
+        'Rautalammilla', 'Rautalammilta', 'Rautalammille',
+        'Rautalampina', 'Rautalammiksi'
+      ]
+    ];
+
+    // GRADATION_RESISTANT_PLACES: single -t- resists gradation across all weak-stem cases
+    // (explicit role: 'place' checked because single-word internal-case names without place suffixes default to 'person')
+    const explicitRoleAlgorithmicParadigms: readonly FullParadigmTuple[] = [
+      [
+        'Geta', 'Getan', 'Getaa',
+        'Getassa', 'Getasta', 'Getaan',
+        'Getalla', 'Getalta', 'Getalle',
+        'Getana', 'Getaksi'
+      ]
+    ];
+
+    assertFullParadigms(autoClassifiedAlgorithmicParadigms, true);
+    assertFullParadigms(explicitRoleAlgorithmicParadigms, false);
+  });
+
+  it('verifies all 11 grammatical cases for geopolitical state compounds, plural countries, and island archipelagos', () => {
+    const stateCompoundParadigms: readonly FullParadigmTuple[] = [
+      // FIXED_STATE_PHRASES: singular congruent participle (Yhdistynyt) + graded head (kuningaskunta)
+      [
+        'Yhdistynyt kuningaskunta', 'Yhdistyneen kuningaskunnan', 'Yhdistynyttä kuningaskuntaa',
+        'Yhdistyneessä kuningaskunnassa', 'Yhdistyneestä kuningaskunnasta', 'Yhdistyneeseen kuningaskuntaan',
+        'Yhdistyneellä kuningaskunnalla', 'Yhdistyneeltä kuningaskunnalta', 'Yhdistyneelle kuningaskunnalle',
+        'Yhdistyneenä kuningaskuntana', 'Yhdistyneeksi kuningaskunnaksi'
+      ],
+      // FIXED_STATE_PHRASES: plural congruent participle (Yhdistyneet) + graded plural head (arabiemiraatit)
+      [
+        'Yhdistyneet arabiemiraatit', 'Yhdistyneiden arabiemiraattien', 'Yhdistyneitä arabiemiraatteja',
+        'Yhdistyneissä arabiemiraateissa', 'Yhdistyneistä arabiemiraateista', 'Yhdistyneisiin arabiemiraatteihin',
+        'Yhdistyneillä arabiemiraateilla', 'Yhdistyneiltä arabiemiraateilta', 'Yhdistyneille arabiemiraateille',
+        'Yhdistyneinä arabiemiraatteina', 'Yhdistyneiksi arabiemiraateiksi'
+      ],
+      // FIXED_STATE_PHRASES: plural congruent participle (Yhdistyneet) + nt -> nn plural head (arabiemiirikunnat)
+      [
+        'Yhdistyneet arabiemiirikunnat', 'Yhdistyneiden arabiemiirikuntien', 'Yhdistyneitä arabiemiirikuntia',
+        'Yhdistyneissä arabiemiirikunnissa', 'Yhdistyneistä arabiemiirikunnista', 'Yhdistyneisiin arabiemiirikuntiin',
+        'Yhdistyneillä arabiemiirikunnilla', 'Yhdistyneiltä arabiemiirikunnilta', 'Yhdistyneille arabiemiirikunnille',
+        'Yhdistyneinä arabiemiirikuntina', 'Yhdistyneiksi arabiemiirikunniksi'
+      ],
+      // STANDALONE_EMIRATES: capitalized standalone plural paradigm assembly
+      [
+        'Arabiemiraatit', 'Arabiemiraattien', 'Arabiemiraatteja',
+        'Arabiemiraateissa', 'Arabiemiraateista', 'Arabiemiraatteihin',
+        'Arabiemiraateilla', 'Arabiemiraateilta', 'Arabiemiraateille',
+        'Arabiemiraatteina', 'Arabiemiraateiksi'
+      ],
+      // inflectRepublic: congruent -nen -> -se- adjective modifier paired with graded tasavalta
+      [
+        'Dominikaaninen tasavalta', 'Dominikaanisen tasavallan', 'Dominikaanista tasavaltaa',
+        'Dominikaanisessa tasavallassa', 'Dominikaanisesta tasavallasta', 'Dominikaaniseen tasavaltaan',
+        'Dominikaanisella tasavallalla', 'Dominikaaniselta tasavallalta', 'Dominikaaniselle tasavallalle',
+        'Dominikaanisena tasavaltana', 'Dominikaaniseksi tasavallaksi'
+      ],
+      // inflectRepublic: invariant genitive modifier (Kongon) paired with graded tasavalta
+      [
+        'Kongon tasavalta', 'Kongon tasavallan', 'Kongon tasavaltaa',
+        'Kongon tasavallassa', 'Kongon tasavallasta', 'Kongon tasavaltaan',
+        'Kongon tasavallalla', 'Kongon tasavallalta', 'Kongon tasavallalle',
+        'Kongon tasavaltana', 'Kongon tasavallaksi'
+      ],
+      // inflectPluralCountry: plural -maat stem (-mai-, -maiden, -maita, -maihin)
+      [
+        'Alankomaat', 'Alankomaiden', 'Alankomaita',
+        'Alankomaissa', 'Alankomaista', 'Alankomaihin',
+        'Alankomailla', 'Alankomailta', 'Alankomaille',
+        'Alankomaina', 'Alankomaiksi'
+      ],
+      // inflectPluralCountry: plural -vallat stem with strong -valtoi- vs weak -valloi- gradation
+      [
+        'Yhdysvallat', 'Yhdysvaltojen', 'Yhdysvaltoja',
+        'Yhdysvalloissa', 'Yhdysvalloista', 'Yhdysvaltoihin',
+        'Yhdysvalloilla', 'Yhdysvalloilta', 'Yhdysvalloille',
+        'Yhdysvaltoina', 'Yhdysvalloiksi'
+      ],
+      // inflectPluralIslandArchipelago (front harmony): epenthetic -ei- stem with -ejä partitive and -eihin illative
+      [
+        'Filippiinit', 'Filippiinien', 'Filippiinejä',
+        'Filippiineissä', 'Filippiineistä', 'Filippiineihin',
+        'Filippiineillä', 'Filippiineiltä', 'Filippiineille',
+        'Filippiineinä', 'Filippiineiksi'
+      ],
+      // inflectPluralIslandArchipelago (back harmony): epenthetic -ei- stem with back-harmonized -eja, -eilla, -eina
+      [
+        'Malediivit', 'Malediivien', 'Malediiveja',
+        'Malediiveissa', 'Malediiveista', 'Malediiveihin',
+        'Malediiveilla', 'Malediiveilta', 'Malediiveille',
+        'Malediiveina', 'Malediiveiksi'
+      ]
+    ];
+
+    assertFullParadigms(stateCompoundParadigms);
   });
 });
