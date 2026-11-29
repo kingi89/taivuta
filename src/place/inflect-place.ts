@@ -22,12 +22,7 @@ import {
 } from '../morphology/guards.ts';
 import { inflectCompoundPrefix } from '../morphology/compounds.ts';
 import { needsColon, inflectColonWord } from '../morphology/colon.ts';
-import {
-  inflectPluralMaat,
-  inflectPluralVallat,
-  inflectPluralIslandArchipelago,
-  inflectStateCompound
-} from './state-places.ts';
+import { inflectGeopoliticalState } from './state-places.ts';
 import { getPlaceParadigm } from './stem-places.ts';
 import { matchNatureNoun } from '../morphology/nature-nouns.ts';
 import { assembleCase } from '../morphology/assembler.ts';
@@ -161,15 +156,6 @@ export function detectLocalCase(place: string): LocalCaseType {
   return detectSuffixLocalCase(stripped);
 }
 
-function resolveGeopoliticalState(place: string, targetCase: GrammaticalCase): string | null {
-  return (
-    inflectStateCompound(place, targetCase) ??
-    inflectPluralMaat(place, targetCase) ??
-    inflectPluralVallat(place, targetCase) ??
-    inflectPluralIslandArchipelago(place, targetCase)
-  );
-}
-
 function resolveLocalCaseTarget(
   place: string,
   targetCase: CaseName,
@@ -210,7 +196,7 @@ function resolveSpecialOrStatePlace(
   if (needsColon(place)) {
     return inflectColonWord(place, resolvedCase);
   }
-  return resolveGeopoliticalState(place, resolvedCase);
+  return inflectGeopoliticalState(place, resolvedCase);
 }
 
 function resolveStandardPlace(place: string, resolvedCase: GrammaticalCase): string {

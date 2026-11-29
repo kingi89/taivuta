@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { inflectPlace, detectLocalCase } from '../src/index.ts';
+import { inflect, inflectPlace, detectLocalCase } from '../src/index.ts';
 import {
   UN_COUNTRY_TEST_CASES,
   COUNTRY_VARIANT_TEST_CASES
@@ -209,5 +209,71 @@ describe('UN Member States & Country Toponyms Benchmark', () => {
     assert.strictEqual(inflectPlace('Malediivit', 'localTo'), 'Malediiveille');
     assert.strictEqual(inflectPlace('Seychellit', 'genitive'), 'Seychellien');
     assert.strictEqual(inflectPlace('Saint Vincent ja Grenadiinit', 'local'), 'Saint Vincent ja Grenadiineilla');
+  });
+
+  it('inflects multi-word geopolitical state compounds across secondary cases', () => {
+    assert.strictEqual(inflectPlace('Dominikaaninen tasavalta', 'essive'), 'Dominikaanisena tasavaltana');
+    assert.strictEqual(inflectPlace('Dominikaaninen tasavalta', 'translative'), 'Dominikaaniseksi tasavallaksi');
+    assert.strictEqual(inflectPlace('Dominikaaninen tasavalta', 'adessive'), 'Dominikaanisella tasavallalla');
+    assert.strictEqual(inflectPlace('Dominikaaninen tasavalta', 'ablative'), 'Dominikaaniselta tasavallalta');
+    assert.strictEqual(inflectPlace('Dominikaaninen tasavalta', 'allative'), 'Dominikaaniselle tasavallalle');
+    assert.strictEqual(inflectPlace('Kongon demokraattinen tasavalta', 'essive'), 'Kongon demokraattisena tasavaltana');
+    assert.strictEqual(inflectPlace('Kongon demokraattinen tasavalta', 'translative'), 'Kongon demokraattiseksi tasavallaksi');
+    assert.strictEqual(inflectPlace('Kongon tasavalta', 'essive'), 'Kongon tasavaltana');
+    assert.strictEqual(inflectPlace('Kongon tasavalta', 'translative'), 'Kongon tasavallaksi');
+
+    assert.strictEqual(inflectPlace('Yhdistynyt kuningaskunta', 'essive'), 'Yhdistyneenä kuningaskuntana');
+    assert.strictEqual(inflectPlace('Yhdistynyt kuningaskunta', 'translative'), 'Yhdistyneeksi kuningaskunnaksi');
+    assert.strictEqual(inflectPlace('Yhdistynyt kuningaskunta', 'adessive'), 'Yhdistyneellä kuningaskunnalla');
+    assert.strictEqual(inflectPlace('Yhdistynyt kuningaskunta', 'ablative'), 'Yhdistyneeltä kuningaskunnalta');
+    assert.strictEqual(inflectPlace('Yhdistynyt kuningaskunta', 'allative'), 'Yhdistyneelle kuningaskunnalle');
+
+    assert.strictEqual(inflectPlace('Yhdistyneet arabiemiraatit', 'essive'), 'Yhdistyneinä arabiemiraatteina');
+    assert.strictEqual(inflectPlace('Yhdistyneet arabiemiraatit', 'translative'), 'Yhdistyneiksi arabiemiraateiksi');
+    assert.strictEqual(inflectPlace('Yhdistyneet arabiemiraatit', 'adessive'), 'Yhdistyneillä arabiemiraateilla');
+    assert.strictEqual(inflectPlace('Yhdistyneet arabiemiirikunnat', 'essive'), 'Yhdistyneinä arabiemiirikuntina');
+    assert.strictEqual(inflectPlace('Yhdistyneet arabiemiirikunnat', 'translative'), 'Yhdistyneiksi arabiemiirikunniksi');
+    assert.strictEqual(inflectPlace('Yhdistyneet arabiemiirikunnat', 'ablative'), 'Yhdistyneiltä arabiemiirikunnilta');
+
+    assert.strictEqual(inflectPlace('Arabiemiraatit', 'essive'), 'Arabiemiraatteina');
+    assert.strictEqual(inflectPlace('Arabiemiraatit', 'translative'), 'Arabiemiraateiksi');
+    assert.strictEqual(inflectPlace('Arabiemiirikunnat', 'partitive'), 'Arabiemiirikuntia');
+    assert.strictEqual(inflectPlace('Arabiemiirikunnat', 'illative'), 'Arabiemiirikuntiin');
+    assert.strictEqual(inflect('Dominikaaninen tasavalta', 'essive'), 'Dominikaanisena tasavaltana');
+    assert.strictEqual(inflect('Yhdistynyt kuningaskunta', 'translative'), 'Yhdistyneeksi kuningaskunnaksi');
+  });
+
+  it('inflects plural island archipelagos across secondary cases, partitive, and explicit illative', () => {
+    assert.strictEqual(inflectPlace('Filippiinit', 'essive'), 'Filippiineinä');
+    assert.strictEqual(inflectPlace('Filippiinit', 'translative'), 'Filippiineiksi');
+    assert.strictEqual(inflectPlace('Filippiinit', 'partitive'), 'Filippiinejä');
+    assert.strictEqual(inflectPlace('Filippiinit', 'illative'), 'Filippiineihin');
+    assert.strictEqual(inflectPlace('Filippiinit', 'localTo'), 'Filippiineille');
+    assert.strictEqual(inflectPlace('Filippiinit', 'inessive'), 'Filippiineissä');
+    assert.strictEqual(inflectPlace('Filippiinit', 'elative'), 'Filippiineistä');
+
+    assert.strictEqual(inflectPlace('Malediivit', 'essive'), 'Malediiveina');
+    assert.strictEqual(inflectPlace('Malediivit', 'translative'), 'Malediiveiksi');
+    assert.strictEqual(inflectPlace('Malediivit', 'partitive'), 'Malediiveja');
+    assert.strictEqual(inflectPlace('Malediivit', 'illative'), 'Malediiveihin');
+    assert.strictEqual(inflectPlace('Seychellit', 'essive'), 'Seychelleinä');
+    assert.strictEqual(inflectPlace('Seychellit', 'partitive'), 'Seychellejä');
+    assert.strictEqual(inflectPlace('Komorit', 'translative'), 'Komoreiksi');
+    assert.strictEqual(inflectPlace('Saint Vincent ja Grenadiinit', 'essive'), 'Saint Vincent ja Grenadiineina');
+    assert.strictEqual(inflect('Filippiinit', 'translative'), 'Filippiineiksi');
+  });
+
+  it('inflects plural -maat and -vallat countries across secondary cases', () => {
+    assert.strictEqual(inflectPlace('Alankomaat', 'essive'), 'Alankomaina');
+    assert.strictEqual(inflectPlace('Alankomaat', 'translative'), 'Alankomaiksi');
+    assert.strictEqual(inflectPlace('Alankomaat', 'adessive'), 'Alankomailla');
+    assert.strictEqual(inflectPlace('Alankomaat', 'ablative'), 'Alankomailta');
+    assert.strictEqual(inflectPlace('Alankomaat', 'allative'), 'Alankomaille');
+
+    assert.strictEqual(inflectPlace('Yhdysvallat', 'essive'), 'Yhdysvaltoina');
+    assert.strictEqual(inflectPlace('Yhdysvallat', 'translative'), 'Yhdysvalloiksi');
+    assert.strictEqual(inflectPlace('Yhdysvallat', 'adessive'), 'Yhdysvalloilla');
+    assert.strictEqual(inflectPlace('Yhdysvallat', 'ablative'), 'Yhdysvalloilta');
+    assert.strictEqual(inflectPlace('Yhdysvallat', 'allative'), 'Yhdysvalloille');
   });
 });

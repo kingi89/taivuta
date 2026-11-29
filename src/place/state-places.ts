@@ -1,91 +1,141 @@
 /**
  * Morphological handlers for sovereign states, plural toponyms, and complex geopolitical entities.
  *
- * Covers plural country stems (-maat, -vallat, plural island archipelagos),
- * state compound phrases (-tasavalta, -kunta), and multi-word geopolitical titles.
+ * Models plural country stems (-maat, -vallat, plural island archipelagos),
+ * state compound phrases (-tasavalta, -kunta), and multi-word geopolitical titles
+ * via canonical StemParadigm definitions so all 11 grammatical cases assemble uniformly.
  *
  * @packageDocumentation
  */
 
 import type { GrammaticalCase } from '../cases/types.ts';
-import { safeGet } from '../morphology/guards.ts';
+import { assembleCase } from '../morphology/assembler.ts';
+import { createStemParadigm, type StemParadigm } from '../morphology/paradigm.ts';
 import { harmonize } from '../morphology/vowels.ts';
 
-/**
- * Inflects plural country nouns ending in -maat (e.g. Alankomaat, Pohjoismaat).
- *
- * @param place - Country name candidate.
- * @param targetCase - Target grammatical case.
- * @returns Inflected plural country name or null if not matching.
- */
-export function inflectPluralMaat(place: string, targetCase: GrammaticalCase): string | null {
-  if (!place.endsWith('maat')) {
-    return null;
-  }
-  const base = place.slice(0, -4);
-  if (targetCase === 'genitive') return `${base}maiden`;
-  if (targetCase === 'partitive') return `${base}maita`;
-  if (targetCase === 'illative') return `${base}maihin`;
+const YHDISTYNYT = createStemParadigm('Yhdistynyt', {
+  strong: 'Yhdistynee',
+  weak: 'Yhdistynee',
+  partitive: 'Yhdistynyttä',
+  illative: 'Yhdistyneeseen'
+});
 
-  const endings: Record<string, string> = {
-    inessive: 'maissa',
-    elative: 'maista',
-    adessive: 'mailla',
-    ablative: 'mailta',
-    allative: 'maille',
-    essive: 'maina',
-    translative: 'maiksi'
-  };
-  const end = safeGet<string>(endings, targetCase);
-  return end ? `${base}${end}` : null;
+const KUNINGASKUNTA = createStemParadigm('kuningaskunta', {
+  strong: 'kuningaskunta',
+  weak: 'kuningaskunna',
+  partitive: 'kuningaskuntaa',
+  illative: 'kuningaskuntaan'
+});
+
+const YHDISTYNEET = createStemParadigm('Yhdistyneet', {
+  strong: 'Yhdistynei',
+  weak: 'Yhdistynei',
+  genitive: 'Yhdistyneiden',
+  partitive: 'Yhdistyneitä',
+  illative: 'Yhdistyneisiin'
+}, { isPlural: true });
+
+const ARABIEMIRAATIT = createStemParadigm('arabiemiraatit', {
+  strong: 'arabiemiraattei',
+  weak: 'arabiemiraatei',
+  genitive: 'arabiemiraattien',
+  partitive: 'arabiemiraatteja',
+  illative: 'arabiemiraatteihin'
+}, { isPlural: true });
+
+const ARABIEMIIRIKUNNAT = createStemParadigm('arabiemiirikunnat', {
+  strong: 'arabiemiirikunti',
+  weak: 'arabiemiirikunni',
+  genitive: 'arabiemiirikuntien',
+  partitive: 'arabiemiirikuntia',
+  illative: 'arabiemiirikuntiin'
+}, { isPlural: true });
+
+const TASAVALTA = createStemParadigm('tasavalta', {
+  strong: 'tasavalta',
+  weak: 'tasavalla',
+  partitive: 'tasavaltaa',
+  illative: 'tasavaltaan'
+});
+
+const FIXED_STATE_PHRASES: ReadonlyMap<string, readonly StemParadigm[]> = new Map([
+  ['Yhdistynyt kuningaskunta', [YHDISTYNYT, KUNINGASKUNTA]],
+  ['Yhdistyneet arabiemiraatit', [YHDISTYNEET, ARABIEMIRAATIT]],
+  ['Yhdistyneet arabiemiirikunnat', [YHDISTYNEET, ARABIEMIIRIKUNNAT]]
+]);
+
+const STANDALONE_EMIRATES: ReadonlyMap<string, StemParadigm> = new Map([
+  ['Arabiemiraatit', ARABIEMIRAATIT],
+  ['Arabiemiirikunnat', ARABIEMIIRIKUNNAT]
+]);
+
+function capitalizeFirst(word: string): string {
+  return `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`;
 }
 
-/**
- * Inflects plural country nouns ending in -vallat (e.g. Yhdysvallat).
- *
- * @param place - Country name candidate.
- * @param targetCase - Target grammatical case.
- * @returns Inflected plural country name or null if not matching.
- */
-export function inflectPluralVallat(place: string, targetCase: GrammaticalCase): string | null {
-  if (!place.endsWith('vallat')) {
-    return null;
-  }
-  const base = place.slice(0, -6);
-  if (targetCase === 'genitive') return `${base}valtojen`;
-  if (targetCase === 'partitive') return `${base}valtoja`;
-  if (targetCase === 'illative') return `${base}valtoihin`;
-
-  const endings: Record<string, string> = {
-    inessive: 'valloissa',
-    elative: 'valloista',
-    adessive: 'valloilla',
-    ablative: 'valloilta',
-    allative: 'valloille',
-    essive: 'valtoina',
-    translative: 'valloiksi'
-  };
-  const end = safeGet<string>(endings, targetCase);
-  return end ? `${base}${end}` : null;
+function inflectPhrase(
+  parts: readonly StemParadigm[],
+  targetCase: GrammaticalCase
+): string {
+  return parts.map((part) => assembleCase(part, targetCase)).join(' ');
 }
 
-/**
- * Inflects plural island chains ending in -iit, -iivit, -ellit, or -orit (e.g. Filippiinit, Malediivit).
- *
- * @param place - Island archipelago candidate.
- * @param targetCase - Target grammatical case.
- * @returns Inflected plural archipelago name or null if not matching.
- */
-const ARCHIPELAGO_ENDINGS: Record<string, string> = {
-  allative: 'lle',
-  illative: 'lle',
-  adessive: 'lla',
-  ablative: 'lta',
-  inessive: 'ssa',
-  elative: 'sta'
-};
+function inflectFixedState(place: string, targetCase: GrammaticalCase): string | null {
+  const phrase = FIXED_STATE_PHRASES.get(place);
+  if (phrase) {
+    return inflectPhrase(phrase, targetCase);
+  }
+  const standalone = STANDALONE_EMIRATES.get(place);
+  return standalone ? capitalizeFirst(assembleCase(standalone, targetCase)) : null;
+}
 
-export function inflectPluralIslandArchipelago(
+function inflectRepublic(place: string, targetCase: GrammaticalCase): string | null {
+  if (!place.endsWith(' tasavalta')) {
+    return null;
+  }
+  const prefix = place.slice(0, -10).trim();
+  const noun = assembleCase(TASAVALTA, targetCase);
+  if (!prefix.endsWith('nen')) {
+    return `${prefix} ${noun}`;
+  }
+  // Congruent adjective modifiers ending in -nen inflect on the -se- stem across all cases
+  const adjBase = prefix.slice(0, -3);
+  const adjStem = `${adjBase}se`;
+  const adjParadigm = createStemParadigm(prefix, {
+    strong: adjStem,
+    weak: adjStem,
+    partitive: `${adjBase}${harmonize('sta', prefix)}`,
+    illative: `${adjStem}en`
+  });
+  return `${assembleCase(adjParadigm, targetCase)} ${noun}`;
+}
+
+function inflectPluralCountry(place: string, targetCase: GrammaticalCase): string | null {
+  if (place.endsWith('maat')) {
+    const base = place.slice(0, -4);
+    const stem = `${base}mai`;
+    return assembleCase(createStemParadigm(place, {
+      strong: stem,
+      weak: stem,
+      genitive: `${base}maiden`,
+      partitive: `${base}maita`,
+      illative: `${base}maihin`
+    }, { isPlural: true }), targetCase);
+  }
+  if (place.endsWith('vallat')) {
+    const base = place.slice(0, -6);
+    return assembleCase(createStemParadigm(place, {
+      strong: `${base}valtoi`,
+      weak: `${base}valloi`,
+      genitive: `${base}valtojen`,
+      partitive: `${base}valtoja`,
+      illative: `${base}valtoihin`
+    }, { isPlural: true }), targetCase);
+  }
+  return null;
+}
+
+function inflectPluralIslandArchipelago(
   place: string,
   targetCase: GrammaticalCase
 ): string | null {
@@ -96,98 +146,44 @@ export function inflectPluralIslandArchipelago(
   const prefix = match[1] ?? '';
   const word = match[2] ?? '';
   const cutT = word.slice(0, -1);
-  const stem = `${cutT.slice(0, -1)}ei`;
+  const root = cutT.slice(0, -1);
+  const stem = `${root}ei`;
 
-  if (targetCase === 'genitive') return `${prefix}${cutT}en`;
-  if (targetCase === 'partitive') return `${prefix}${stem}${harmonize('a', stem)}`;
+  // Plural island chains insert epenthetic -e- before -i- in oblique stems (-eilla, -eihin),
+  // use intervocalic -j- in plural partitive (-eja/-ejä), and keep -ien in plural genitive.
+  const paradigm = createStemParadigm(word, {
+    strong: stem,
+    weak: stem,
+    genitive: `${cutT}en`,
+    partitive: `${root}ej${harmonize('a', stem)}`,
+    illative: `${stem}hin`
+  }, { defaultSpatialCase: 'on', isPlural: true });
 
-  const ending = safeGet<string>(ARCHIPELAGO_ENDINGS, targetCase);
-  if (!ending) return null;
-  const harmonizedEnd = ending === 'lle' ? 'lle' : harmonize(ending, stem);
-  return `${prefix}${stem}${harmonizedEnd}`;
-}
-
-function inflectEmirates(place: string, targetCase: GrammaticalCase): string | null {
-  const isEmiraatit = place === 'Yhdistyneet arabiemiraatit' || place === 'Arabiemiraatit';
-  const isMiirikunnat = place === 'Yhdistyneet arabiemiirikunnat' || place === 'Arabiemiirikunnat';
-  if (!isEmiraatit && !isMiirikunnat) {
-    return null;
-  }
-  const isCompound = place.startsWith('Yhdistyneet');
-  const pfxMap: Record<string, string> = {
-    inessive: 'Yhdistyneissä ',
-    elative: 'Yhdistyneistä ',
-    illative: 'Yhdistyneisiin ',
-    genitive: 'Yhdistyneiden ',
-    partitive: 'Yhdistyneitä '
-  };
-  const kunnatEndings: Record<string, string> = isEmiraatit ? {
-    inessive: 'arabiemiraateissa',
-    elative: 'arabiemiraateista',
-    illative: 'arabiemiraatteihin',
-    genitive: 'arabiemiraattien',
-    partitive: 'arabiemiraatteja'
-  } : {
-    inessive: 'arabiemiirikunnissa',
-    elative: 'arabiemiirikunnista',
-    illative: 'arabiemiirikuntiin',
-    genitive: 'arabiemiirikuntien',
-    partitive: 'arabiemiirikuntia'
-  };
-  const kEnd = safeGet<string>(kunnatEndings, targetCase);
-  if (!kEnd) return null;
-  const pfx = isCompound ? (safeGet<string>(pfxMap, targetCase) ?? '') : '';
-  return `${pfx}${isCompound ? kEnd : 'A' + kEnd.slice(1)}`;
-}
-
-function inflectRepublic(place: string, targetCase: GrammaticalCase): string | null {
-  if (!place.endsWith('tasavalta')) {
-    return null;
-  }
-  const prefix = place.slice(0, -10).trim();
-  const nounEndings: Record<string, string> = {
-    inessive: 'tasavallassa',
-    elative: 'tasavallasta',
-    illative: 'tasavaltaan',
-    genitive: 'tasavallan',
-    partitive: 'tasavaltaa'
-  };
-  const tEnd = safeGet<string>(nounEndings, targetCase);
-  if (!tEnd) return null;
-
-  if (prefix.endsWith('nen')) {
-    const adjBase = prefix.slice(0, -3);
-    const adjEndings: Record<string, string> = {
-      inessive: 'sessa',
-      elative: 'sesta',
-      illative: 'seen',
-      genitive: 'sen',
-      partitive: 'sta'
-    };
-    const adjEnd = safeGet<string>(adjEndings, targetCase) ?? '';
-    return `${adjBase}${adjEnd} ${tEnd}`;
-  }
-  return `${prefix} ${tEnd}`;
+  return `${prefix}${assembleCase(paradigm, targetCase)}`;
 }
 
 /**
- * Inflects geopolitical state compounds ending in -tasavalta (e.g. Dominikaaninen tasavalta).
+ * Inflects sovereign states, plural countries (-maat, -vallat, island archipelagos),
+ * and multi-word geopolitical entities into the requested grammatical case.
  *
- * @param place - Proper noun candidate.
+ * @param place - Geopolitical entity name (e.g. "Dominikaaninen tasavalta", "Filippiinit").
  * @param targetCase - Target grammatical case.
- * @returns Inflected state phrase or null if not matching.
+ * @returns Inflected place name across all 11 cases, or null if not matching a state pattern.
+ *
+ * @example
+ * ```ts
+ * inflectGeopoliticalState("Dominikaaninen tasavalta", "essive"); // "Dominikaanisena tasavaltana"
+ * inflectGeopoliticalState("Filippiinit", "adessive");             // "Filippiineillä"
+ * ```
  */
-export function inflectStateCompound(place: string, targetCase: GrammaticalCase): string | null {
-  if (place === 'Yhdistynyt kuningaskunta') {
-    const endings: Record<string, string> = {
-      inessive: 'Yhdistyneessä kuningaskunnassa',
-      elative: 'Yhdistyneestä kuningaskunnasta',
-      illative: 'Yhdistyneeseen kuningaskuntaan',
-      genitive: 'Yhdistyneen kuningaskunnan',
-      partitive: 'Yhdistynyttä kuningaskuntaa'
-    };
-    return safeGet<string>(endings, targetCase) ?? null;
-  }
-
-  return inflectEmirates(place, targetCase) ?? inflectRepublic(place, targetCase);
+export function inflectGeopoliticalState(
+  place: string,
+  targetCase: GrammaticalCase
+): string | null {
+  return (
+    inflectFixedState(place, targetCase) ??
+    inflectRepublic(place, targetCase) ??
+    inflectPluralCountry(place, targetCase) ??
+    inflectPluralIslandArchipelago(place, targetCase)
+  );
 }
