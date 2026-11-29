@@ -174,6 +174,17 @@ export const TYPE_40_US_PLACES: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Toponyms following Kotus type 20 (*filee*) declension for Swedish-origin -ö stems
+ * pronounced with a long final /øː/, taking -tä in partitive and -hön in illative.
+ */
+export const TYPE_20_O_PLACES: ReadonlySet<string> = new Set([
+  'Brändö',
+  'Eckerö',
+  'Föglö',
+  'Vårdö'
+]);
+
+/**
  * Solid (unhyphenated) compound toponyms whose leading adjective (Uusi or Iso)
  * inflects congruently with the head element.
  */
@@ -197,18 +208,6 @@ export const NATURE_NOUN_BYPASS_PLACES: ReadonlySet<string> = new Set([
  * combine irregular vowel shifts, gradation exceptions, or plural/suppletive forms.
  */
 export const IRREGULAR_PLACE_PARADIGMS: ReadonlyMap<string, IrregularPlaceSpec> = new Map<string, IrregularPlaceSpec>([
-  ['Brändö', {
-    strong: 'Brändö',
-    weak: 'Brändö',
-    partitive: 'Brändöä',
-    illative: 'Brändöhön'
-  }],
-  ['Föglö', {
-    strong: 'Föglö',
-    weak: 'Föglö',
-    partitive: 'Föglöä',
-    illative: 'Föglöhön'
-  }],
   ['Loppi', {
     strong: 'Loppe',
     weak: 'Lope',
@@ -262,6 +261,7 @@ export function isKnownSpecialPlace(name: string): boolean {
     TYPE_48_E_PLACES.has(name) ||
     TYPE_39_S_PLACES.has(name) ||
     TYPE_40_US_PLACES.has(name) ||
+    TYPE_20_O_PLACES.has(name) ||
     UNHYPHENATED_INFLECTING_PREFIX_PLACES.has(name)
   );
 }

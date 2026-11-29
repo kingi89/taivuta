@@ -9,7 +9,7 @@
 
 import type { LocalCaseType } from '../cases/types.ts';
 import { fallbackString, sanitizeInput } from '../morphology/guards.ts';
-import { harmonize } from '../morphology/vowels.ts';
+import { getLastSegment, harmonize } from '../morphology/vowels.ts';
 import { weakenConsonants } from '../morphology/gradation.ts';
 import { createStemParadigm, type StemParadigm } from '../morphology/paradigm.ts';
 import { matchNatureNoun } from '../morphology/nature-nouns.ts';
@@ -18,6 +18,7 @@ import {
   IRREGULAR_PLACE_PARADIGMS,
   NATURE_NOUN_BYPASS_PLACES,
   PLURAL_INEN_PLACES,
+  TYPE_20_O_PLACES,
   TYPE_39_S_PLACES,
   TYPE_40_US_PLACES,
   TYPE_48_E_PLACES
@@ -85,6 +86,20 @@ function buildType40UsParadigm(
   }, { defaultSpatialCase });
 }
 
+function buildSwedishLongOParadigm(
+  place: string,
+  defaultSpatialCase: LocalCaseType
+): StemParadigm {
+  // Kotus type 20 (*filee*): Swedish-origin -ö stems pronounced with long /øː/
+  // take -tä in partitive and -hön in illative (e.g. Brändö -> Brändötä, Brändöhön).
+  return createStemParadigm(place, {
+    strong: place,
+    weak: place,
+    partitive: `${place}tä`,
+    illative: `${place}hön`
+  }, { defaultSpatialCase });
+}
+
 function resolveNamedClassParadigm(
   place: string,
   defaultSpatialCase: LocalCaseType
@@ -107,6 +122,9 @@ function resolveNamedClassParadigm(
   }
   if (TYPE_40_US_PLACES.has(place)) {
     return buildType40UsParadigm(place, defaultSpatialCase);
+  }
+  if (TYPE_20_O_PLACES.has(place)) {
+    return buildSwedishLongOParadigm(place, defaultSpatialCase);
   }
   return null;
 }
@@ -136,6 +154,20 @@ function resolveStandardIllative(place: string): string {
     return `${place}h${v}n`;
   }
   return `${place}${place.slice(-1)}n`;
+}
+
+const NATIVE_FINNISH_O_SUFFIX_REGEX = /(?:iö|öö|kkö|ttö|ppö|stö|ntö|ltö|rtö)$/i;
+const SWEDISH_FOREIGN_CHAR_REGEX = /[bcfqwxzå]/i;
+
+function isSwedishLongOPlace(place: string): boolean {
+  if (!/ö$/i.test(place)) {
+    return false;
+  }
+  const segment = getLastSegment(place);
+  return (
+    !NATIVE_FINNISH_O_SUFFIX_REGEX.test(segment) &&
+    SWEDISH_FOREIGN_CHAR_REGEX.test(segment)
+  );
 }
 
 function resolveSpecialPlaceParadigm(
@@ -171,6 +203,10 @@ function resolveSpecialPlaceParadigm(
       partitive: `${place.slice(0, -3)}${harmonize('sta', place)}`,
       illative: `${stem}en`
     }, { defaultSpatialCase });
+  }
+
+  if (isSwedishLongOPlace(place)) {
+    return buildSwedishLongOParadigm(place, defaultSpatialCase);
   }
 
   return null;

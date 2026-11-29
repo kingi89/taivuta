@@ -23,7 +23,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[OPT-001]` | Algorithmic Generation for Recurring Irregular Place Classes | P1 | ✅ Completed (`taivuta` root `31.94 kB` $\to$ `25.50 kB`, `taivuta/place` `23.69 kB` $\to$ `17.17 kB`). |
 | `[BUG-015]` | Secondary Case Coverage for Geopolitical State Compounds | P2 | ✅ Completed (`taivuta` root `25.50 kB` $\to$ `25.17 kB`, `taivuta/place` `17.17 kB` $\to$ `16.84 kB`). |
 | `[TEST-003]` | 11-Case Paradigm Verification for Irregular & Algorithmic Places | P2 | ✅ Completed (29 representative irregular, algorithmic, and state-compound places verified across all 11 cases in `tests/place.test.ts`). |
-| `[BUG-021]` | Kotus Type 20 (*filee*) Partitive & Illative for Swedish-Origin `-ö` Municipalities | P2 | Inflect all four Åland Swedish-origin `-ö` municipalities (*Brändö*, *Eckerö*, *Föglö*, *Vårdö*, pronounced with long `/øː/`) per Kotus Type 20 (*filee*): `-tä` partitive (*Brändötä*, *Föglötä*, *Eckerötä*, *Vårdötä*) and `-hön` illative (*Brändöhön*, *Föglöhön*, *Eckeröhön*, *Vårdöhön*), replacing the `Brändö`/`Föglö` entries in `IRREGULAR_PLACE_PARADIGMS` with a compact algorithmic resolver. |
+| `[BUG-021]` | Kotus Type 20 (*filee*) Partitive & Illative for Swedish-Origin `-ö` Municipalities | P2 | ✅ Completed (hybrid `TYPE_20_O_PLACES` set + guarded `[bcfqwxzå]` heuristic in `src/place/stem-places.ts`; all 4 Åland `-ö` municipalities verified across all 11 cases). |
 | `[TASK-004]` | Finnish Administrative & Historical Regions Support | P1 | Full spatial (`local`, `localFrom`, `localTo`) and grammatical case support and 100% fixture benchmark for all 19 Finnish regions (*Uusimaa $\to$ Uudellamaalla*, *Varsinais-Suomi $\to$ Varsinais-Suomessa*, *Pirkanmaa $\to$ Pirkanmaalla*, *Ahvenanmaa*, *Kainuu*). |
 | `[MAINT-007]` | Decouple `build-municipalities-fixture.ts` from `src/` Imports | P2 | Eliminate the circular dependency where `scripts/build-municipalities-fixture.ts` imports `src/` inflection code to generate `tests/fixtures/municipalities.json` (either freeze the verified static fixture or generate independently), fix L238 `harmonize('ssä', clean)`, add header docs, and log relative paths. |
 | `[SEC-003]` | Security Regression Coverage for Algorithmic Place Resolvers & Demo Audit | P2 | Verify new algorithmic place resolvers (`[REFACTOR-001]`/`[OPT-001]`/`[TASK-004]`) against `tests/security.test.ts` invariants (`Object.hasOwn`, linear bounds) and audit `demo/index.html` DOM rendering for safe text insertion. |
@@ -63,11 +63,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.4.0)
-
-### `[BUG-021]` Kotus Type 20 (*filee*) Partitive & Illative for Swedish-Origin `-ö` Municipalities
-- **Priority**: P2 | **Affected Components**: `src/place/municipalities.data.ts`, `src/place/stem-places.ts`, `tests/fixtures/municipalities.json`, `scripts/build-municipalities-fixture.ts`, `tests/place.test.ts`
-- **Problem**: Per Kotus (*Kielitoimiston ohjepankki* / Kotus Type 20 *filee*), Swedish-origin Åland municipalities ending in `-ö` are pronounced with long `/øː/` and take `-tä` in partitive and `-hön` in illative. Currently `Brändö` and `Föglö` assert `*Brändöä` / `*Föglöä` in `IRREGULAR_PLACE_PARADIGMS` and `tests/fixtures/municipalities.json`, while `Eckerö` and `Vårdö` fall through to the regular short-`-ö` stem (`*Eckeröä` / `Eckeröön`, `*Vårdöä` / `Vårdöön`).
-- **Desired Behavior**: Unify `Brändö`, `Eckerö`, `Föglö`, and `Vårdö` under a compact algorithmic Kotus Type 20 (`-tä` partitive, `-hön` illative) resolver in `src/place/stem-places.ts` (shrinking `IRREGULAR_PLACE_PARADIGMS`), and update `tests/fixtures/municipalities.json` and `tests/place.test.ts` accordingly.
 
 ### `[TASK-004]` Finnish Administrative & Historical Regions Support
 - **Priority**: P1 | **Affected Components**: `src/place/`, `tests/fixtures/`, `tests/place.test.ts`

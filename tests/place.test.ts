@@ -638,14 +638,6 @@ describe('11-Case Paradigm Verification for Irregular, Algorithmic, and State To
 
   it('verifies all 11 grammatical cases for lexically irregular StemParadigm toponyms and Kangasala external haplology', () => {
     const irregularParadigms: readonly FullParadigmTuple[] = [
-      // IRREGULAR_PLACE_PARADIGMS: Swedish-origin -ö stem pronounced with long -öö taking -hön illative (Kotus type 20 *filee*).
-      // Intentional current limitation tracked under [BUG-021]: partitive currently yields "Brändöä" (Kotus norm: "Brändötä").
-      [
-        'Brändö', 'Brändön', 'Brändöä',
-        'Brändössä', 'Brändöstä', 'Brändöhön',
-        'Brändöllä', 'Brändöltä', 'Brändölle',
-        'Brändönä', 'Brändöksi'
-      ],
       // IRREGULAR_PLACE_PARADIGMS: i -> e stem shift combined with pp -> p gradation
       [
         'Loppi', 'Lopen', 'Loppea',
@@ -864,5 +856,64 @@ describe('11-Case Paradigm Verification for Irregular, Algorithmic, and State To
     ];
 
     assertFullParadigms(stateCompoundParadigms);
+  });
+
+  it('verifies all 11 grammatical cases for Kotus type 20 Swedish-origin -ö municipalities and guarded heuristic fallback [BUG-021]', () => {
+    const swedishLongOPlaces: readonly FullParadigmTuple[] = [
+      // TYPE_20_O_PLACES: Åland -ö municipalities pronounced with long /øː/ (Kotus type 20 *filee*: -tä partitive, -hön illative)
+      [
+        'Brändö', 'Brändön', 'Brändötä',
+        'Brändössä', 'Brändöstä', 'Brändöhön',
+        'Brändöllä', 'Brändöltä', 'Brändölle',
+        'Brändönä', 'Brändöksi'
+      ],
+      [
+        'Eckerö', 'Eckerön', 'Eckerötä',
+        'Eckerössä', 'Eckeröstä', 'Eckeröhön',
+        'Eckeröllä', 'Eckeröltä', 'Eckerölle',
+        'Eckerönä', 'Eckeröksi'
+      ],
+      [
+        'Föglö', 'Föglön', 'Föglötä',
+        'Föglössä', 'Föglöstä', 'Föglöhön',
+        'Föglöllä', 'Föglöltä', 'Föglölle',
+        'Föglönä', 'Föglöksi'
+      ],
+      [
+        'Vårdö', 'Vårdön', 'Vårdötä',
+        'Vårdössä', 'Vårdöstä', 'Vårdöhön',
+        'Vårdöllä', 'Vårdöltä', 'Vårdölle',
+        'Vårdönä', 'Vårdöksi'
+      ]
+    ];
+
+    assertFullParadigms(swedishLongOPlaces, true);
+
+    // Guarded [bcfqwxzå] + -ö heuristic fallback for unlisted Swedish archipelago toponyms
+    assert.equal(inflectPlace('Bergö', 'genitive'), 'Bergön');
+    assert.equal(inflectPlace('Bergö', 'partitive'), 'Bergötä');
+    assert.equal(inflectPlace('Bergö', 'illative'), 'Bergöhön');
+    assert.equal(inflectPlace('Fårö', 'partitive'), 'Fårötä');
+    assert.equal(inflectPlace('Fårö', 'illative'), 'Fåröhön');
+    assert.equal(inflectPlace('Vaxö', 'partitive'), 'Vaxötä');
+    assert.equal(inflectPlace('Vaxö', 'illative'), 'Vaxöhön');
+    assert.equal(inflectPlace('Västra-Bergö', 'partitive'), 'Västra-Bergötä');
+    assert.equal(inflectPlace('Västra-Bergö', 'illative'), 'Västra-Bergöhön');
+
+    // Non-regression: native Finnish -ö places, loan-modifier + native -ö compounds, and personal name Wäinö
+    assert.equal(inflectPlace('Hämeenkyrö', 'partitive'), 'Hämeenkyröä');
+    assert.equal(inflectPlace('Hämeenkyrö', 'illative'), 'Hämeenkyröön');
+    assert.equal(inflectPlace('Kihniö', 'partitive'), 'Kihniötä');
+    assert.equal(inflectPlace('Kihniö', 'illative'), 'Kihniöön');
+    assert.equal(inflectPlace('Fysiikkayksikkö', 'partitive'), 'Fysiikkayksikköä');
+    assert.equal(inflectPlace('Fysiikkayksikkö', 'illative'), 'Fysiikkayksikköön');
+    assert.equal(inflectPlace('Bambumetsikkö', 'partitive'), 'Bambumetsikköä');
+    assert.equal(inflectPlace('Bambumetsikkö', 'illative'), 'Bambumetsikköön');
+    assert.equal(inflectPlace('Bensasäiliö', 'partitive'), 'Bensasäiliötä');
+    assert.equal(inflectPlace('Bensasäiliö', 'illative'), 'Bensasäiliöön');
+    assert.equal(inflectPlace('Fazer-Kyrö', 'partitive'), 'Fazer-Kyröä');
+    assert.equal(inflectPlace('Fazer-Kyrö', 'illative'), 'Fazer-Kyröön');
+    assert.equal(inflect('Wäinö', 'partitive'), 'Wäinöä');
+    assert.equal(inflect('Wäinö', 'illative'), 'Wäinöön');
   });
 });

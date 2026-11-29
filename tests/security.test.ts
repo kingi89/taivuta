@@ -75,6 +75,8 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.equal(inflectPlace('Yhdistynyt kuningaskunta', 'toString' as never), 'Yhdistynyt kuningaskunta');
     assert.equal(inflectPlace('Yhdistyneet arabiemiirikunnat', 'toString' as never), 'Yhdistyneet arabiemiirikunnat');
     assert.equal(inflectPlace('Dominikaaninen tasavalta', 'toString' as never), 'Dominikaaninen tasavalta');
+    assert.equal(inflectPlace('Brändö', 'toString' as never), 'Brändö');
+    assert.equal(inflectPlace('Vårdö', 'localCaseType' as never), 'Vårdö');
 
     assert.equal(decomposeCompound('Uusi-Seelanti', 'toString' as never)?.prefix, 'Uusi-');
     assert.equal(
@@ -385,6 +387,14 @@ describe('Security & Consumer Trust Invariants', () => {
     // Note: [OPT-004] tracks future zero-allocation splitting for very long multi-token inputs.
     const longMultiToken = 'a '.repeat(25_000) + 'Matti';
     assert.ok(inflectPerson(longMultiToken, 'genitive').endsWith('Matin'));
+
+    // Verify O(N) regex scanning without backtracking in the Swedish -ö place heuristic
+    // on long inputs that force full-string scans (late match and non-match).
+    const longLateMatchO = `${'a'.repeat(50_000)}Bö`;
+    assert.equal(inflectPlace(longLateMatchO, 'partitive'), `${longLateMatchO}tä`);
+    assert.equal(inflectPlace(longLateMatchO, 'illative'), `${longLateMatchO}hön`);
+    const longNonMatchO = `${'a'.repeat(50_000)}ö`;
+    assert.equal(inflectPlace(longNonMatchO, 'partitive'), `${longNonMatchO}ä`);
 
     const longTemplate = 'x'.repeat(1_000_050) + '{$user:genitive}';
     const formattedLong = format(longTemplate, { user: 'Matti' });
