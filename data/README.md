@@ -13,6 +13,7 @@ This directory contains data resources and instructions for reproducing or updat
 | `tests/fixtures/municipalities.json` | `data/municipalities.txt` + overrides | `npm run build:municipalities-fixture` | `tests/place.test.ts` |
 | `tests/fixtures/un-countries.json` | Curated static JSON | Edit JSON directly | `tests/countries.test.ts` |
 | `tests/fixtures/country-variants.json` | Curated static JSON | Edit JSON directly | `tests/countries.test.ts` |
+| `tests/fixtures/regions.json` | Curated static JSON | Edit JSON directly | `tests/place.test.ts` |
 
 ---
 
@@ -89,6 +90,16 @@ The country benchmarks are maintained directly as curated static JSON fixtures (
 - `tests/fixtures/country-variants.json` — 5 commonly used alternative country name entries (*Arabiemiirikunnat*, *Bosnia-Hertsegovina*, *Eesti*, *Iso-Britannia*, *Kongo*).
 
 Updates are edited directly in these JSON files and verified via `npm run check`.
+
+---
+
+## 5. Finnish Administrative & Historical Regions Benchmark
+
+The Finnish regions benchmark is maintained directly as a curated static JSON fixture (one JSON object per line, loaded via `tests/fixtures/regions.fixture.ts` and verified by `tests/place.test.ts`):
+
+- `tests/fixtures/regions.json` — 23 curated entries covering all 19 official Finnish administrative regions (*maakunnat*) plus 4 additional standalone/former historical regions (*Häme*, *Karjala*, *Savo*, *Itä-Uusimaa*), with Kotus-verified spatial triads and all 11 grammatical cases.
+
+Updates are edited directly in `tests/fixtures/regions.json` and verified via `npm run check`.
 
 ---
 
