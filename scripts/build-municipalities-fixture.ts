@@ -24,8 +24,10 @@ const CUSTOM_ENTRIES: Record<string, CustomEntry> = {
   // Manually verified entries
   'Koski Tl': { localCase: 'Koski Tl:llä', localFrom: 'Koski Tl:ltä', localTo: 'Koski Tl:lle', localCaseType: 'on', genitive: 'Koski Tl:n', partitive: 'Koski Tl:ää', illative: 'Koski Tl:ään' },
   'Pedersören kunta': { localCase: 'Pedersören kunnassa', localFrom: 'Pedersören kunnasta', localTo: 'Pedersören kuntaan', localCaseType: 'in', genitive: 'Pedersören kunnan', partitive: 'Pedersören kuntaa', illative: 'Pedersören kuntaan' },
-  Brändö: { localCase: 'Brändössä', localCaseType: 'in', genitive: 'Brändön', partitive: 'Brändöä', illative: 'Brändöhön' },
-  Föglö: { localCase: 'Föglössä', localCaseType: 'in', genitive: 'Föglön', partitive: 'Föglöä', illative: 'Föglöhön' },
+  Brändö: { localCase: 'Brändössä', localCaseType: 'in', genitive: 'Brändön', partitive: 'Brändötä', illative: 'Brändöhön' },
+  Eckerö: { localCase: 'Eckerössä', localCaseType: 'in', genitive: 'Eckerön', partitive: 'Eckerötä', illative: 'Eckeröhön' },
+  Föglö: { localCase: 'Föglössä', localCaseType: 'in', genitive: 'Föglön', partitive: 'Föglötä', illative: 'Föglöhön' },
+  Vårdö: { localCase: 'Vårdössä', localCaseType: 'in', genitive: 'Vårdön', partitive: 'Vårdötä', illative: 'Vårdöhön' },
   Geta: { localCase: 'Getassa', localFrom: 'Getasta', localTo: 'Getaan', localCaseType: 'in', genitive: 'Getan', partitive: 'Getaa', illative: 'Getaan' },
   Kumlinge: { localCase: 'Kumlingessa', localCaseType: 'in', genitive: 'Kumlingen', partitive: 'Kumlingea', illative: 'Kumlingeen' },
   Kuortane: { localCase: 'Kuortaneella', localFrom: 'Kuortaneelta', localTo: 'Kuortaneelle', localCaseType: 'on', genitive: 'Kuortaneen', partitive: 'Kuortanetta' },
