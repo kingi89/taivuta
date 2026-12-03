@@ -208,3 +208,25 @@ describe('Demo Server Script (scripts/serve-demo.ts)', () => {
     assert.equal(faviconRes.statusCode, 404);
   });
 });
+
+describe('Demo HTML Safe DOM Rendering Audit (demo/index.html) [SEC-003]', () => {
+  it('avoids raw HTML injection sinks and dynamic evaluation while restricting document.write to static script fallbacks', () => {
+    const html = fs.readFileSync(path.join(projectRoot, 'demo', 'index.html'), 'utf8');
+
+    assert.equal(/\.(?:innerHTML|outerHTML)|insertAdjacentHTML/i.test(html), false);
+    assert.equal(/\b(?:eval|Function)\s*\(/.test(html), false);
+
+    const docWriteLines = html
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.includes('document.write('));
+
+    assert.equal(docWriteLines.length, 4);
+    for (const line of docWriteLines) {
+      assert.match(
+        line,
+        /^document\.write\('<script src="(?:\.\.\/dist\/)?(?:preferences\/)?index\.global\.js"><\\\/script>'\);$/
+      );
+    }
+  });
+});

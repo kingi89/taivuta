@@ -27,7 +27,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[TASK-004]` | Finnish Administrative & Historical Regions Support | P1 | ✅ Completed (100% spatial triad and 11-case benchmark across all 19 official regions + 4 historical/former regions in `tests/fixtures/regions.json`). |
 | `[BUG-022]` | External Local Case Selection for `Keuruu` (`Keuruulla`, `Keuruulta`, `Keuruulle`) | P2 | ✅ Completed (`Keuruu` added to `EXTERNAL_CASE_MUNICIPALITIES`; external spatial triad and 11-case paradigm including grammatical illative `Keuruuseen` verified in `tests/place.test.ts`). |
 | `[MAINT-007]` | Decouple `build-municipalities-fixture.ts` from `src/` Imports | P2 | ✅ Completed (froze `tests/fixtures/municipalities.json` as a curated static JSON fixture matching `un-countries.json` and `regions.json`, removed `scripts/build-municipalities-fixture.ts` and its `package.json` script, and updated `data/README.md`). |
-| `[SEC-003]` | Security Regression Coverage for Algorithmic Place Resolvers & Demo Audit | P2 | Verify new algorithmic place resolvers (`[REFACTOR-001]`/`[OPT-001]`/`[TASK-004]`) against `tests/security.test.ts` invariants (`Object.hasOwn`, linear bounds) and audit `demo/index.html` DOM rendering for safe text insertion. |
+| `[SEC-003]` | Security Regression Coverage for Algorithmic Place Resolvers & Demo Audit | P2 | ✅ Completed (hardened `demo/index.html` DOM rendering with pure `createElement`/`textContent`/`replaceChildren` APIs, added static HTML sink audit in `tests/serve-demo.test.ts`, and expanded `tests/security.test.ts` across `v0.4.0` place/state resolvers). |
 | `[OPT-005]` | Morphology & Subpath Footprint Compaction | P2 | Compact `RAW_NATURE_NOUN_RULES` defaults in `src/morphology/nature-nouns.ts`, share `STANDARD_SUFFIXES` between `assembler.ts` and `colon.ts`, compact stop-gradation regexes in `gradation.ts`, and replace static `INFLECTING_PREFIXES` strings in `compounds.ts` with `StemParadigm` assembly to reclaim ~1.5–1.9 kB minified across `taivuta/person`, `taivuta/morphology`, `taivuta/preferences`, and root ahead of `v0.5.0`/`v0.6.0`. |
 
 ### Planned Queue — Milestone v0.5.0: Comprehensive User Documentation & Verification
@@ -66,11 +66,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.4.0)
-
-### `[SEC-003]` Security Regression Coverage for Algorithmic Place Resolvers & Demo Audit
-- **Priority**: P2 | **Affected Components**: `tests/security.test.ts`, `demo/index.html`
-- **Problem**: New algorithmic place resolvers in `v0.4.0` need adversarial trust verification, and `demo/index.html` DOM rendering has not been audited against XSS/HTML injection sinks.
-- **Desired Behavior**: Add regression tests in `tests/security.test.ts` covering `[REFACTOR-001]`/`[OPT-001]`/`[TASK-004]` (`Object.hasOwn`, $O(N)$ scaling) and audit `demo/index.html` for safe text insertion.
 
 ### `[OPT-005]` Morphology & Subpath Footprint Compaction
 - **Priority**: P2 | **Affected Components**: `src/morphology/nature-nouns.ts`, `src/morphology/assembler.ts`, `src/morphology/colon.ts`, `src/morphology/gradation.ts`, `src/morphology/compounds.ts`

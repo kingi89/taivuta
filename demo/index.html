@@ -563,14 +563,25 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
     const { inflect, detectLocalCase, detectEntityRole, format } = window.taivuta || {};
     const { detectNameDisambiguation } = window.taivutaPreferences || {};
 
-    function escapeHtml(str) {
-      if (typeof str !== 'string') return '';
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function createEl(tag, props = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [key, value] of Object.entries(props)) {
+        if (key === 'onClick') {
+          node.addEventListener('click', value);
+        } else if (key === 'style') {
+          node.style.cssText = value;
+        } else if (key === 'checked') {
+          node.checked = Boolean(value);
+        } else {
+          node[key] = value;
+        }
+      }
+      for (const child of children) {
+        if (child !== null && child !== undefined) {
+          node.append(typeof child === 'string' ? document.createTextNode(child) : child);
+        }
+      }
+      return node;
     }
 
     // TAB 1: Inflection Explorer
@@ -660,36 +671,63 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
       updateParadigm();
     }
 
+    function renderDetectionBox(role, localPref) {
+      const nodes = [
+        createEl('div', {}, [
+          'Entity detection: ',
+          createEl('span', {
+            className: `badge ${role === 'place' ? 'badge-place' : 'badge-person'}`
+          }, [role === 'place' ? 'Place name' : 'Person name'])
+        ])
+      ];
+
+      if (localPref) {
+        const prefLabel = localPref === 'on' ? 'external (adessive/allative)' : 'internal (inessive/illative)';
+        nodes.push(
+          createEl('div', { style: 'margin-top:4px;' }, [
+            'Natural local case: ',
+            createEl('span', { className: 'badge' }, [prefLabel]),
+            ' \u2014 ',
+            createEl('em', {}, [
+              'Always use ',
+              createEl('code', {}, ['local*']),
+              ' keys for places!'
+            ])
+          ])
+        );
+      }
+
+      detectionBox.replaceChildren(...nodes);
+    }
+
     function updateParadigm() {
       const name = nameInput.value.trim();
       if (!name || typeof inflect !== 'function') return;
 
       const role = detectEntityRole ? detectEntityRole(name) : 'person';
-      let detectionHtml = `<div>Entity detection: <span class="badge ${role === 'place' ? 'badge-place' : 'badge-person'}">${role === 'place' ? 'Place name' : 'Person name'}</span></div>`;
+      const localPref = role === 'place' && detectLocalCase ? detectLocalCase(name) : null;
+      renderDetectionBox(role, localPref);
 
-      if (role === 'place' && detectLocalCase) {
-        const localPref = detectLocalCase(name);
-        const prefLabel = localPref === 'on' ? 'external (adessive/allative)' : 'internal (inessive/illative)';
-        detectionHtml += `<div style="margin-top:4px;">Natural local case: <span class="badge">${prefLabel}</span> &mdash; <em>Always use <code>local*</code> keys for places!</em></div>`;
-      }
-      detectionBox.innerHTML = detectionHtml;
-
-      paradigmTbody.innerHTML = CASES.map(c => {
+      const rows = CASES.map(c => {
         const inflected = inflect(name, c.id);
         const isSelected = c.id === selectedCaseId;
-        return `<tr class="paradigm-row ${isSelected ? 'selected' : ''}" onclick="selectCase('${escapeHtml(c.id)}')">
-          <td>${escapeHtml(c.label)}</td>
-          <td><code class="copyable-key">${escapeHtml(c.id)}</code></td>
-          <td><strong>${escapeHtml(inflected)}</strong></td>
-        </tr>`;
-      }).join('');
+        return createEl('tr', {
+          className: `paradigm-row ${isSelected ? 'selected' : ''}`,
+          onClick: () => selectCase(c.id)
+        }, [
+          createEl('td', {}, [c.label]),
+          createEl('td', {}, [createEl('code', { className: 'copyable-key' }, [c.id])]),
+          createEl('td', {}, [createEl('strong', {}, [inflected])])
+        ]);
+      });
+      paradigmTbody.replaceChildren(...rows);
 
       const c = CASES.find(item => item.id === selectedCaseId) || CASES[0];
       const form = inflect(name, c.id);
       const ex = c.example(name, form);
       exampleFi.textContent = ex.fi;
       exampleEn.textContent = ex.en;
-      explorerCodeSample.textContent = `inflect(${JSON.stringify(name)}, "${selectedCaseId}"); // "${form}"`;
+      explorerCodeSample.textContent = `inflect(${JSON.stringify(name)}, ${JSON.stringify(selectedCaseId)}); // ${JSON.stringify(form)}`;
     }
 
     function setName(name) {
@@ -744,7 +782,7 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
     function updatePreferences() {
       const name = prefNameInput.value.trim();
       if (!name || typeof detectNameDisambiguation !== 'function') {
-        disambiguationBox.innerHTML = '';
+        disambiguationBox.replaceChildren();
         currentDisambiguation = null;
         selectedOptionId = null;
         updateActionButtons();
@@ -759,34 +797,43 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
 
     function renderDisambiguationUI() {
       if (!currentDisambiguation || !currentDisambiguation.isAmbiguous) {
-        disambiguationBox.innerHTML = `
-          <div class="alert alert-success">
-            <strong>✓ Selkeä nimi / Unambiguous:</strong> Nimi taipuu yksiselitteisesti suomen kielen vakiintuneiden taivutussääntöjen mukaisesti. Erillistä käyttäjävalintaa ei tarvita.
-          </div>`;
+        disambiguationBox.replaceChildren(
+          createEl('div', { className: 'alert alert-success' }, [
+            createEl('strong', {}, ['✓ Selkeä nimi / Unambiguous:']),
+            ' Nimi taipuu yksiselitteisesti suomen kielen vakiintuneiden taivutussääntöjen mukaisesti. Erillistä käyttäjävalintaa ei tarvita.'
+          ])
+        );
         return;
       }
 
-      const options = currentDisambiguation.options;
-      let html = `
-        <div class="alert alert-warning">
-          <strong>Miten haluat nimeäsi taivutettavan ilmoituksissa ja viesteissä?</strong>
-          <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Nimelläsi on useita mahdollisia suomenkielisiä taivutustapoja. Valitse itsellesi mieluisin muoto:</p>
-        </div>`;
+      const header = createEl('div', { className: 'alert alert-warning' }, [
+        createEl('strong', {}, ['Miten haluat nimeäsi taivutettavan ilmoituksissa ja viesteissä?']),
+        createEl('p', { style: 'font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;' }, [
+          'Nimelläsi on useita mahdollisia suomenkielisiä taivutustapoja. Valitse itsellesi mieluisin muoto:'
+        ])
+      ]);
 
-      options.forEach(opt => {
+      const cards = currentDisambiguation.options.map(opt => {
         const isChecked = opt.id === selectedOptionId;
-        const escapedId = escapeHtml(opt.id);
-        html += `
-          <div class="option-card ${isChecked ? 'selected' : ''}" onclick="selectPreference('${escapedId}')">
-            <input type="radio" name="name-pref" id="opt-${escapedId}" value="${escapedId}" ${isChecked ? 'checked' : ''}>
-            <div class="option-info">
-              <div class="option-label">${escapeHtml(opt.label)}</div>
-              <div class="option-desc">${escapeHtml(opt.description)}</div>
-            </div>
-          </div>`;
+        return createEl('div', {
+          className: `option-card ${isChecked ? 'selected' : ''}`,
+          onClick: () => selectPreference(opt.id)
+        }, [
+          createEl('input', {
+            type: 'radio',
+            name: 'name-pref',
+            id: `opt-${opt.id}`,
+            value: opt.id,
+            checked: isChecked
+          }),
+          createEl('div', { className: 'option-info' }, [
+            createEl('div', { className: 'option-label' }, [opt.label]),
+            createEl('div', { className: 'option-desc' }, [opt.description])
+          ])
+        ]);
       });
 
-      disambiguationBox.innerHTML = html;
+      disambiguationBox.replaceChildren(header, ...cards);
     }
 
     function updateActionButtons() {

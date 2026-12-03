@@ -81,6 +81,36 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.equal(inflectPlace('Varsinais-Suomi', 'toString' as never), 'Varsinais-Suomi');
     assert.equal(inflectPlace('Kanta-Häme', 'localCaseType' as never), 'Kanta-Häme');
 
+    const algorithmicAndIrregularPlaces = [
+      'Kauniainen',
+      'Parainen',
+      'Kannus',
+      'Muhos',
+      'Alavus',
+      'Varkaus',
+      'Rautalampi',
+      'Virrat',
+      'Pihtipudas',
+      'Punkalaidun',
+      'Loppi',
+      'Suomi',
+      'Kangasala',
+      'Uusikaupunki',
+      'Isokyrö',
+      'Keuruu'
+    ] as const;
+    for (const place of algorithmicAndIrregularPlaces) {
+      for (const key of ['toString', '__proto__', 'constructor', 'localCaseType']) {
+        assert.equal(inflectPlace(place, key as never), place);
+      }
+    }
+
+    for (const protoName of ['toString', '__proto__', 'constructor', 'Etelä-toString', 'Etelä-__proto__']) {
+      assert.equal(detectLocalCase(protoName), 'in');
+      assert.equal(typeof inflectPlace(protoName, 'local'), 'string');
+      assert.equal(getPlaceParadigm(protoName).nominative, protoName);
+    }
+
     assert.equal(decomposeCompound('Uusi-Seelanti', 'toString' as never)?.prefix, 'Uusi-');
     assert.equal(
       format('{$toString:genitive}{$constructor:genitive}{$__proto__:genitive}{$valueOf}', {}),
@@ -141,6 +171,8 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.equal(inflect('Matti', 'genitive', { localCase: 'invalid' } as never), 'Matin');
     assert.equal(inflectPlace('Helsinki', 'local', null as never), 'Helsingissä');
     assert.equal(inflectPlace('Helsinki', 'local', { localCase: 'invalid' } as never), 'Helsingissä');
+    assert.equal(getPlaceParadigm('Helsinki', null as never).defaultSpatialCase, 'in');
+    assert.equal(getPlaceParadigm('Helsinki', 'invalid' as never).defaultSpatialCase, 'in');
     assert.equal(inflectPerson('Satu', 'allative', null as never), 'Sadulle');
     assert.equal(inflectPerson('Satu', 'allative', { preference: { params: null } } as never), 'Sadulle');
     assert.deepEqual(resolvePersonPreference(null as never), {});
@@ -289,7 +321,20 @@ describe('Security & Consumer Trust Invariants', () => {
       'Helsinki',
       'Tampere',
       'Yhdysvallat',
-      'HJK'
+      'HJK',
+      'Kauniainen',
+      'Kannus',
+      'Alavus',
+      'Brändö',
+      'Virrat',
+      'Kangasala',
+      'Uusikaupunki',
+      'Varsinais-Suomi',
+      'Kanta-Häme',
+      'Etelä-Pohjanmaa',
+      'Dominikaaninen tasavalta',
+      'Filippiinit',
+      'Keuruu'
     ] as const;
     const forbiddenMetachars = /['"<>&\\]/;
 
@@ -386,6 +431,8 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.equal(isFinnishTarName(overLimit), false);
     assert.equal(isBackSpokenLetter(overLimit), false);
     assert.equal(getVowelHarmony(overLimit), 'front');
+    assert.equal(getPlaceParadigm(overLimit).nominative, overLimit);
+    assert.equal(getPlaceParadigm(overLimit).strongVocalicStem, overLimit);
 
     // Note: [OPT-004] tracks future zero-allocation splitting for very long multi-token inputs.
     const longMultiToken = 'a '.repeat(25_000) + 'Matti';
@@ -438,6 +485,38 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.ok(
       scaledRegionMs <= Math.max(baselineRegionMs, 1) * 10,
       `Expected linear regional head scaling (scaled=${scaledRegionMs.toFixed(2)}ms, baseline=${baselineRegionMs.toFixed(2)}ms)`
+    );
+
+    // Verify O(N) scaling across state-places.ts resolvers (plural islands, republics, -maat countries)
+    const shortIslandMatch = `A${'a'.repeat(2_000)}iinit`;
+    const shortIslandNonMatch = `${'Aa'.repeat(1_000)}x`;
+    const shortRepublic = `${'a'.repeat(2_000)}nen tasavalta`;
+    const shortPluralCountry = `${'a'.repeat(2_000)}maat`;
+    const longIslandMatch = `A${'a'.repeat(40_000)}iinit`;
+    const longIslandNonMatch = `${'Aa'.repeat(20_000)}x`;
+    const longRepublic = `${'a'.repeat(40_000)}nen tasavalta`;
+    const longPluralCountry = `${'a'.repeat(40_000)}maat`;
+    assert.ok(inflectPlace(longIslandMatch, 'local').endsWith('iineilla'));
+    assert.ok(inflectPlace(longIslandNonMatch, 'local').endsWith('xissa'));
+    assert.ok(inflectPlace(longRepublic, 'inessive').endsWith('sessa tasavallassa'));
+    assert.ok(inflectPlace(longPluralCountry, 'inessive').endsWith('maissa'));
+    const baselineStateMs = measureMinMs(() => {
+      for (let i = 0; i < 20; i++) {
+        inflectPlace(shortIslandMatch, 'local');
+        inflectPlace(shortIslandNonMatch, 'local');
+        inflectPlace(shortRepublic, 'inessive');
+        inflectPlace(shortPluralCountry, 'inessive');
+      }
+    });
+    const scaledStateMs = measureMinMs(() => {
+      inflectPlace(longIslandMatch, 'local');
+      inflectPlace(longIslandNonMatch, 'local');
+      inflectPlace(longRepublic, 'inessive');
+      inflectPlace(longPluralCountry, 'inessive');
+    });
+    assert.ok(
+      scaledStateMs <= Math.max(baselineStateMs, 1) * 10,
+      `Expected linear state-place scaling (scaled=${scaledStateMs.toFixed(2)}ms, baseline=${baselineStateMs.toFixed(2)}ms)`
     );
 
     const longTemplate = 'x'.repeat(1_000_050) + '{$user:genitive}';
