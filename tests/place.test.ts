@@ -921,6 +921,33 @@ describe('11-Case Paradigm Verification for Irregular, Algorithmic, and State To
     assert.equal(inflect('Wäinö', 'partitive'), 'Wäinöä');
     assert.equal(inflect('Wäinö', 'illative'), 'Wäinöön');
   });
+
+  it('inflects Keuruu with external local cases while preserving grammatical illative [BUG-022]', () => {
+    assert.equal(detectLocalCase('Keuruu'), 'on');
+
+    // Contextual spatial triad (external local cases)
+    assert.equal(inflectPlace('Keuruu', 'local'), 'Keuruulla');
+    assert.equal(inflectPlace('Keuruu', 'localFrom'), 'Keuruulta');
+    assert.equal(inflectPlace('Keuruu', 'localTo'), 'Keuruulle');
+    assert.equal(inflect('Keuruu', 'local'), 'Keuruulla');
+    assert.equal(inflect('Keuruu', 'localFrom'), 'Keuruulta');
+    assert.equal(inflect('Keuruu', 'localTo'), 'Keuruulle');
+
+    // Explicit internal localCase override still resolves to internal triad
+    assert.equal(inflectPlace('Keuruu', 'local', { localCase: 'in' }), 'Keuruussa');
+    assert.equal(inflectPlace('Keuruu', 'localFrom', { localCase: 'in' }), 'Keuruusta');
+    assert.equal(inflectPlace('Keuruu', 'localTo', { localCase: 'in' }), 'Keuruuseen');
+
+    // Full 11-case paradigm including double-vowel partitive (-ta) and grammatical illative (-seen)
+    assertFullParadigms([
+      [
+        'Keuruu', 'Keuruun', 'Keuruuta',
+        'Keuruussa', 'Keuruusta', 'Keuruuseen',
+        'Keuruulla', 'Keuruulta', 'Keuruulle',
+        'Keuruuna', 'Keuruuksi'
+      ]
+    ], true);
+  });
 });
 
 describe('Official Finnish Regions & Historical Provinces Benchmark [TASK-004]', () => {

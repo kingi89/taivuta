@@ -33,6 +33,7 @@ export const EXTERNAL_CASE_MUNICIPALITIES: ReadonlySet<string> = new Set([
   'Kauhava',
   'Keitele',
   'Kerava',
+  'Keuruu',
   'Kitee',
   'Koski Tl',
   'Kuortane',
