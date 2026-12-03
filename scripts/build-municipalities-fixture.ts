@@ -72,6 +72,7 @@ const CUSTOM_ENTRIES: Record<string, CustomEntry> = {
   Kauhava: { localCase: 'Kauhavalla', localCaseType: 'on', genitive: 'Kauhavan', partitive: 'Kauhavaa' },
   Keitele: { localCase: 'Keiteleellä', localFrom: 'Keiteleeltä', localTo: 'Keiteleelle', localCaseType: 'on', genitive: 'Keiteleen', partitive: 'Keitelettä' },
   Kerava: { localCase: 'Keravalla', localCaseType: 'on', genitive: 'Keravan', partitive: 'Keravaa' },
+  Keuruu: { localCase: 'Keuruulla', localCaseType: 'on', genitive: 'Keuruun', partitive: 'Keuruuta', illative: 'Keuruuseen' },
   Kitee: { localCase: 'Kiteellä', localCaseType: 'on', genitive: 'Kiteen', partitive: 'Kiteetä' },
   Laihia: { localCase: 'Laihialla', localCaseType: 'on', genitive: 'Laihian', partitive: 'Laihiaa' },
   Lapinlahti: { localCase: 'Lapinlahdella', localCaseType: 'on', genitive: 'Lapinlahden', partitive: 'Lapinlahtea' },

@@ -90,7 +90,7 @@
   {"name":"Kemiönsaari","localCase":"Kemiönsaarella","localFrom":"Kemiönsaarelta","localTo":"Kemiönsaarelle","localCaseType":"on","genitive":"Kemiönsaaren","partitive":"Kemiönsaarta","illative":"Kemiönsaareen"},
   {"name":"Kempele","localCase":"Kempeleessä","localFrom":"Kempeleestä","localTo":"Kempeleeseen","localCaseType":"in","genitive":"Kempeleen","partitive":"Kempelettä","illative":"Kempeleeseen"},
   {"name":"Kerava","localCase":"Keravalla","localFrom":"Keravalta","localTo":"Keravalle","localCaseType":"on","genitive":"Keravan","partitive":"Keravaa"},
-  {"name":"Keuruu","localCase":"Keuruussa","localFrom":"Keuruusta","localTo":"Keuruuseen","localCaseType":"in","genitive":"Keuruun"},
+  {"name":"Keuruu","localCase":"Keuruulla","localFrom":"Keuruulta","localTo":"Keuruulle","localCaseType":"on","genitive":"Keuruun","partitive":"Keuruuta","illative":"Keuruuseen"},
   {"name":"Kihniö","localCase":"Kihniössä","localFrom":"Kihniöstä","localTo":"Kihniöön","localCaseType":"in","genitive":"Kihniön"},
   {"name":"Kinnula","localCase":"Kinnulassa","localFrom":"Kinnulasta","localTo":"Kinnulaan","localCaseType":"in","genitive":"Kinnulan"},
   {"name":"Kirkkonummi","localCase":"Kirkkonummella","localFrom":"Kirkkonummelta","localTo":"Kirkkonummelle","localCaseType":"on","genitive":"Kirkkonummen","partitive":"Kirkkonummea"},
