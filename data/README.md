@@ -10,7 +10,7 @@ This directory contains data resources and instructions for reproducing or updat
 | :--- | :--- | :--- | :--- |
 | `tests/fixtures/dvv-top-names.json` | DVV `.xlsx` workbooks in `data/names/` | `npm run extract:names` | `tests/person.test.ts` |
 | `data/names-matrix.csv` | `tests/fixtures/dvv-top-names.json` | `npm run generate:matrix` | Manual CSV review |
-| `tests/fixtures/municipalities.json` | `data/municipalities.txt` + overrides | `npm run build:municipalities-fixture` | `tests/place.test.ts` |
+| `tests/fixtures/municipalities.json` | Curated static JSON | Edit JSON directly | `tests/place.test.ts` |
 | `tests/fixtures/un-countries.json` | Curated static JSON | Edit JSON directly | `tests/countries.test.ts` |
 | `tests/fixtures/country-variants.json` | Curated static JSON | Edit JSON directly | `tests/countries.test.ts` |
 | `tests/fixtures/regions.json` | Curated static JSON | Edit JSON directly | `tests/place.test.ts` |
@@ -70,15 +70,13 @@ npm run generate:matrix -- --output path/to/matrix.csv
 
 ---
 
-## 3. Finnish Municipalities Benchmark (`build:municipalities-fixture`)
+## 3. Finnish Municipalities Benchmark
 
-To regenerate the Finnish municipalities benchmark (`tests/fixtures/municipalities.json`, 308 entries, verified by `tests/place.test.ts`), run:
+The Finnish municipalities benchmark is maintained directly as a curated static JSON fixture (one JSON object per line, loaded via `tests/fixtures/municipalities.fixture.ts` and verified by `tests/place.test.ts`):
 
-```bash
-npm run build:municipalities-fixture
-```
+- `tests/fixtures/municipalities.json` — 308 official Finnish municipality entries (`name`, `localCase`, `localFrom`, `localTo`, `localCaseType`, `genitive`, and optional `partitive`/`illative`).
 
-This reads `data/municipalities.txt` (a local, gitignored UTF-8 file via `data/*.txt` containing one Finnish municipality name per line) and writes `tests/fixtures/municipalities.json`.
+Updates (such as municipal mergers or Kotus ground-truth refinements) are edited directly in `tests/fixtures/municipalities.json` and verified via `npm run check`.
 
 ---
 
