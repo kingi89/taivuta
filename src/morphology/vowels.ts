@@ -11,7 +11,7 @@
  * @packageDocumentation
  */
 
-import { MAX_INPUT_LENGTH, safeGet, sanitizeInput, stripTrailingDots } from './guards.ts';
+import { MAX_INPUT_LENGTH, sanitizeInput, stripTrailingDots } from './guards.ts';
 
 /**
  * The vowel harmony classification of a word.
@@ -50,23 +50,8 @@ export const ISOLATED_TRAILING_LATIN_REGEX = /(?:^|[^\p{Script=Latin}])(\p{Scrip
  */
 export const LATIN_VOWEL_REGEX = /[aeiouyäöåáéíóúàèìòùâêîôûãõüÿøæœōūāēī]/i;
 
-const FRONT_VOWEL_MAP: Readonly<Record<string, string>> = {
-  a: 'ä',
-  o: 'ö',
-  u: 'y',
-  A: 'Ä',
-  O: 'Ö',
-  U: 'Y'
-};
-
-const BACK_VOWEL_MAP: Readonly<Record<string, string>> = {
-  ä: 'a',
-  ö: 'o',
-  y: 'u',
-  Ä: 'A',
-  Ö: 'O',
-  Y: 'U'
-};
+const BACK_HARMONY_CHARS = 'aouAOU';
+const FRONT_HARMONY_CHARS = 'äöyÄÖY';
 
 /**
  * Checks whether a single letter has back vowel harmony in its spoken Finnish letter name.
@@ -213,9 +198,9 @@ export function applyHarmony(suffix: string, harmony: VowelHarmony): string {
     return suffix;
   }
   if (harmony === 'front') {
-    return suffix.replace(/[aouAOU]/g, (ch) => safeGet(FRONT_VOWEL_MAP, ch) ?? ch);
+    return suffix.replace(/[aouAOU]/g, (ch) => FRONT_HARMONY_CHARS[BACK_HARMONY_CHARS.indexOf(ch)] ?? ch);
   }
-  return suffix.replace(/[äöyÄÖY]/g, (ch) => safeGet(BACK_VOWEL_MAP, ch) ?? ch);
+  return suffix.replace(/[äöyÄÖY]/g, (ch) => BACK_HARMONY_CHARS[FRONT_HARMONY_CHARS.indexOf(ch)] ?? ch);
 }
 
 /**

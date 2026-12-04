@@ -16,7 +16,7 @@
  * @packageDocumentation
  */
 
-import { fallbackString, isRecord, sanitizeInput } from './guards.ts';
+import { fallbackString, isRecord, safeGet, sanitizeInput } from './guards.ts';
 
 /**
  * Options controlling how consonant gradation is applied.
@@ -49,18 +49,20 @@ function weakenGeminates(stem: string): string {
     return stem;
   }
 
-  let result = stem
-    .replace(/kk([aeiouyäö])$/i, 'k$1')
-    .replace(/pp([aeiouyäö])$/i, 'p$1')
-    .replace(/tt([aeiouyäö])$/i, 't$1')
-    .replace(/gg([aeiouyäö])$/i, 'g$1')
-    .replace(/bb([aeiouyäö])$/i, 'b$1');
-
-  // ht -> hd gradation applies across native given names and surnames (Kotus: Ahti -> Ahdin, Lehto -> Lehdon)
-  result = result.replace(/([aeiouyäö])ht([aeiouyäö])$/i, '$1hd$2');
-
-  return result;
+  // Shorten final-syllable geminate stops (kk->k, pp->p, tt->t, gg->g, bb->b) and weaken ht->hd
+  // (e.g. Ahti -> Ahdin, Lehto -> Lehdon).
+  return stem
+    .replace(/([kptgb])\1([aeiouyäö])$/i, '$1$2')
+    .replace(/([aeiouyäö])ht([aeiouyäö])$/i, '$1hd$2');
 }
+
+const CLUSTER_GRADATION: Readonly<Record<string, string>> = {
+  nk: 'ng',
+  mp: 'mm',
+  lt: 'll',
+  rt: 'rr',
+  nt: 'nn'
+};
 
 /**
  * Applies qualitative gradation to nasal/liquid clusters and single stops at the stem-final syllable boundary.
@@ -82,20 +84,12 @@ function weakenQualitative(stem: string, original: string, singleKLoss = false):
   // Clusters with geminate stops (nkk, mpp, ltt, rtt, ntt) only weaken to single stop
   // (e.g. Antti -> Antin, Kerttu -> Kertun, Pankki -> Pankin). Qualitative gradation
   // applies only when the cluster was originally a single stop (Hanko -> Hangon, Parta -> Parran).
-  if (!/nkk[aeiouyäö]$/i.test(original)) {
-    result = result.replace(/([aeiouyäö])nk([aeiouyäö])$/i, '$1ng$2');
-  }
-  if (!/mpp[aeiouyäö]$/i.test(original)) {
-    result = result.replace(/([aeiouyäö])mp([aeiouyäö])$/i, '$1mm$2');
-  }
-  if (!/ltt[aeiouyäö]$/i.test(original)) {
-    result = result.replace(/([aeiouyäö])lt([aeiouyäö])$/i, '$1ll$2');
-  }
-  if (!/rtt[aeiouyäö]$/i.test(original)) {
-    result = result.replace(/([aeiouyäö])rt([aeiouyäö])$/i, '$1rr$2');
-  }
-  if (!/ntt[aeiouyäö]$/i.test(original)) {
-    result = result.replace(/([aeiouyäö])nt([aeiouyäö])$/i, '$1nn$2');
+  if (!/(?:nkk|mpp|ltt|rtt|ntt)[aeiouyäö]$/i.test(original)) {
+    result = result.replace(
+      /([aeiouyäö])(nk|mp|lt|rt|nt)(?=[aeiouyäö]$)/i,
+      (_, precedingVowel: string, cluster: string) =>
+        `${precedingVowel}${safeGet<string>(CLUSTER_GRADATION, cluster.toLowerCase()) ?? cluster}`
+    );
   }
 
   // Single t -> d between vowels only if the original did not have a geminate tt

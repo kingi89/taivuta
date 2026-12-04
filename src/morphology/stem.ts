@@ -115,19 +115,11 @@ function matchSStem(
     return undefined;
   }
 
-  // -as / -äs (Tuomas -> Tuomakse, Matias -> Matiakse, Niklas -> Niklakse, Lucas -> Lucakse)
-  if (/[aä]s$/i.test(name)) {
-    const vowel = name[name.length - 2];
+  // Kotus type 39 s-stem: -as/-äs, -us/-ys, -os, -es, -is -> -kse-
+  // (Tuomas -> Tuomakse, Markus -> Markukse, Aatos -> Aatokse, Aulis -> Aulikse, Eelis -> Eelikse)
+  if (/[aäuyoei]s$/i.test(name)) {
     return {
-      stem: name.slice(0, -2) + vowel + 'kse',
-      isSStem: true
-    };
-  }
-
-  // -us / -ys, -os, -es, -is (Markus -> Markukse, Aatos -> Aatokse, Aulis -> Aulikse, Eelis -> Eelikse)
-  if (/[uyoei]s$/i.test(name)) {
-    return {
-      stem: name.slice(0, -1) + 'kse',
+      stem: `${name.slice(0, -1)}kse`,
       isSStem: true
     };
   }

@@ -28,7 +28,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[BUG-022]` | External Local Case Selection for `Keuruu` (`Keuruulla`, `Keuruulta`, `Keuruulle`) | P2 | ✅ Completed (`Keuruu` added to `EXTERNAL_CASE_MUNICIPALITIES`; external spatial triad and 11-case paradigm including grammatical illative `Keuruuseen` verified in `tests/place.test.ts`). |
 | `[MAINT-007]` | Decouple `build-municipalities-fixture.ts` from `src/` Imports | P2 | ✅ Completed (froze `tests/fixtures/municipalities.json` as a curated static JSON fixture matching `un-countries.json` and `regions.json`, removed `scripts/build-municipalities-fixture.ts` and its `package.json` script, and updated `data/README.md`). |
 | `[SEC-003]` | Security Regression Coverage for Algorithmic Place Resolvers & Demo Audit | P2 | ✅ Completed (hardened `demo/index.html` DOM rendering with pure `createElement`/`textContent`/`replaceChildren` APIs, added static HTML sink audit in `tests/serve-demo.test.ts`, and expanded `tests/security.test.ts` across `v0.4.0` place/state resolvers). |
-| `[OPT-005]` | Morphology & Subpath Footprint Compaction | P2 | Compact `RAW_NATURE_NOUN_RULES` defaults in `src/morphology/nature-nouns.ts`, share `STANDARD_SUFFIXES` between `assembler.ts` and `colon.ts`, compact stop-gradation regexes in `gradation.ts`, and replace static `INFLECTING_PREFIXES` strings in `compounds.ts` with `StemParadigm` assembly to reclaim ~1.5–1.9 kB minified across `taivuta/person`, `taivuta/morphology`, `taivuta/preferences`, and root ahead of `v0.5.0`/`v0.6.0`. |
+| `[OPT-005]` | Morphology & Subpath Footprint Compaction | P2 | ✅ Completed (`taivuta` root `25.73 kB` $\to$ `24.02 kB`, `taivuta/person` `11.92 kB` $\to$ `10.45 kB`, `taivuta/place` `17.45 kB` $\to$ `15.81 kB`, `taivuta/morphology` `10.66 kB` $\to$ `8.93 kB`, `taivuta/preferences` `9.44 kB` $\to$ `8.74 kB`). |
 
 ### Planned Queue — Milestone v0.5.0: Comprehensive User Documentation & Verification
 
@@ -70,10 +70,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ## 2. Active Milestone Specifications (v0.4.0)
 
-### `[OPT-005]` Morphology & Subpath Footprint Compaction
-- **Priority**: P2 | **Affected Components**: `src/morphology/nature-nouns.ts`, `src/morphology/assembler.ts`, `src/morphology/colon.ts`, `src/morphology/gradation.ts`, `src/morphology/compounds.ts`
-- **Problem**: `taivuta/person` (`11.92 / 12.0 kB`, 82 B headroom) and `taivuta/preferences` (`9.44 / 10.0 kB`, 573 B headroom) sit close to their subpath limits and are not relieved by `[OPT-001]`.
-- **Desired Behavior**: Compact default fields in `RAW_NATURE_NOUN_RULES` (preserving the exported `NATURE_NOUN_RULES` array shape), share `STANDARD_SUFFIXES` across `assembler.ts` and `colon.ts`, compact repeated stop-gradation regexes in `gradation.ts`, and replace static `INFLECTING_PREFIXES` maps in `compounds.ts` with `StemParadigm` + `assembleCase()` assembly to reclaim ~1.5–1.9 kB minified with zero API or linguistic regressions.
+*No open tasks remaining in the active v0.4.0 queue.*
 
 ---
 

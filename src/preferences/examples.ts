@@ -19,25 +19,15 @@ interface HeadStems {
   readonly illative: string;
 }
 
-const EXAMPLE_CASES: readonly GrammaticalCase[] = [
-  'genitive',
-  'allative',
-  'illative',
-  'adessive',
-  'ablative'
-];
-
 function buildColonExamples(name: string, harmony?: 'front' | 'back'): InflectionExamples {
   const opts = harmony ? { harmony } : undefined;
-  const [genitive, allative, illative, adessive, ablative] = EXAMPLE_CASES.map((c) =>
-    inflectColonWord(name, c, opts)
-  );
+  const inflectCase = (targetCase: GrammaticalCase): string => inflectColonWord(name, targetCase, opts);
   return {
-    genitive: genitive ?? name,
-    allative: allative ?? name,
-    illative: illative ?? name,
-    adessive: adessive ?? name,
-    ablative: ablative ?? name
+    genitive: inflectCase('genitive'),
+    allative: inflectCase('allative'),
+    illative: inflectCase('illative'),
+    adessive: inflectCase('adessive'),
+    ablative: inflectCase('ablative')
   };
 }
 
@@ -46,9 +36,7 @@ function buildSStem(head: string, useSStem: boolean): HeadStems {
     const stem = `${head}i`;
     return { weak: stem, illative: `${stem}in` };
   }
-  const stem = /[aä]s$/i.test(head)
-    ? `${head.slice(0, -2)}${head[head.length - 2] ?? 'a'}kse`
-    : `${head.slice(0, -1)}kse`;
+  const stem = `${head.slice(0, -1)}kse`;
   return { weak: stem, illative: `${stem}en` };
 }
 
