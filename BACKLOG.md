@@ -42,6 +42,9 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | Add trailing `$` anchors to the `tt` and `kk` checks in `src/morphology/gradation.ts` (L102, L110) so earlier-syllable geminates do not suppress final-syllable qualitative gradation in compounds. |
 | `[BUG-020]` | Validate `options.localCase` Override in `assembleCase()` | P2 | Check `options.localCase === 'in' \|\| options.localCase === 'on'` in `src/morphology/assembler.ts` so invalid strings fall back to `paradigm.defaultSpatialCase` instead of coercing to `'in'`. |
 | `[DOC-003]` | Update Stale `taivuta/preferences` Bundle Budget in `demo/index.html` | P2 | Update the technical panel text in `demo/index.html` (L523) from `< 15 kB` to `< 10 kB` to match the current subpath budget. |
+| `[SEC-006]` | Strict Boolean Validation for Top-Level `colon`, `doubleOnly`, and `singleKLoss` Options | P2 | Validate `typeof options.colon === 'boolean'` in `src/person/inflect-person.ts` and `=== true` for `doubleOnly`/`singleKLoss` in `src/morphology/gradation.ts` so truthy non-boolean values (e.g. `{ colon: 'false' }`) cannot synthesize `:` on clean inputs or alter gradation, with coupled tests in `tests/security.test.ts`. |
+| `[SEC-007]` | Enforce `Object.hasOwn()` on Preference `params` and `localCase` Property Checks | P2 | Replace prototype-walking `'localCase' in item` and `'params' in item` checks with `Object.hasOwn()`/`safeGet()` in `src/cases/inflect.ts` and `src/person/stem-person.ts` so custom prototypes cannot inject preference fields, with regression coverage in `tests/security.test.ts`. |
+| `[SEC-008]` | Enforce `MAX_INPUT_LENGTH` Ceiling in `assembleCase()` | P2 | Return `paradigm.nominative` unchanged in `src/morphology/assembler.ts` when `paradigm.nominative.length > MAX_INPUT_LENGTH` so oversized fallback paradigms from `getPersonParadigm()`/`getPlaceParadigm()` remain strictly uninflected, with coverage in `tests/security.test.ts`. |
 
 ### Planned Queue — Milestone v0.6.0: Personal Name Morphology & Disambiguation
 
@@ -76,4 +79,5 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ## 3. Icebox (P3: Future Explorations)
 
-*No unscheduled icebox items currently.*
+- **`[ICE-006]` All-Caps Nature-Noun Casing Preservation (`JÄRVI`)**: Investigate preserving uppercase stem characters in `capitalizeForm()` (`src/morphology/nature-nouns.ts`) so all-uppercase tokens like `JÄRVI` do not drop casing to `Järven`.
+- **`[ICE-007]` Stacked `Uusi-` + Solid `Uusi*` Place Compounds (`Uusi-Uusikaupunki`)**: Consider delegating the trailing head in `inflectCompoundPrefixes()` (`src/place/inflect-place.ts`) through `inflectUnhyphenatedPrefixCompound()` before `resolveStandardPlace()`.
