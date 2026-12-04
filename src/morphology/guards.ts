@@ -13,25 +13,27 @@ import type { CaseName, GrammaticalCase } from '../cases/types.ts';
  */
 export const MAX_INPUT_LENGTH = 1_000_000;
 
-const GRAMMATICAL_CASES: ReadonlySet<string> = new Set([
-  'nominative',
-  'genitive',
-  'partitive',
-  'inessive',
-  'elative',
-  'illative',
-  'adessive',
-  'ablative',
-  'allative',
-  'essive',
-  'translative'
-]);
+/**
+ * Canonical back-vowel base case suffixes for the 10 non-nominative grammatical cases.
+ */
+export const CASE_SUFFIXES: Readonly<Record<string, string>> = {
+  genitive: 'n',
+  partitive: 'a',
+  illative: 'iin',
+  inessive: 'ssa',
+  elative: 'sta',
+  adessive: 'lla',
+  ablative: 'lta',
+  allative: 'lle',
+  essive: 'na',
+  translative: 'ksi'
+};
 
 /**
  * Checks whether an arbitrary runtime value is a supported grammatical case name.
  */
 export function isValidGrammaticalCase(value: unknown): value is GrammaticalCase {
-  return typeof value === 'string' && GRAMMATICAL_CASES.has(value);
+  return typeof value === 'string' && (value === 'nominative' || Object.hasOwn(CASE_SUFFIXES, value));
 }
 
 /**

@@ -55,6 +55,27 @@ describe('Compound Token Decomposition (decomposeCompound)', () => {
     assert.equal(decomposeCompound('Uusi-'), null);
     assert.equal(decomposeCompound(''), null);
   });
+
+  it('inflects Uusi- and Iso- compound prefixes across all 11 grammatical cases [OPT-005]', () => {
+    const cases = [
+      ['nominative', 'Uusi-', 'Iso-'],
+      ['genitive', 'Uuden-', 'Ison-'],
+      ['partitive', 'Uutta-', 'Isoa-'],
+      ['inessive', 'Uudessa-', 'Isossa-'],
+      ['elative', 'Uudesta-', 'Isosta-'],
+      ['illative', 'Uuteen-', 'Isoon-'],
+      ['adessive', 'Uudella-', 'Isolla-'],
+      ['ablative', 'Uudelta-', 'Isolta-'],
+      ['allative', 'Uudelle-', 'Isolle-'],
+      ['essive', 'Uutena-', 'Isona-'],
+      ['translative', 'Uudeksi-', 'Isoksi-']
+    ] as const;
+
+    for (const [targetCase, expectedUusi, expectedIso] of cases) {
+      assert.equal(decomposeCompound('Uusi-Seelanti', targetCase)?.prefix, expectedUusi);
+      assert.equal(decomposeCompound('Iso-Britannia', targetCase)?.prefix, expectedIso);
+    }
+  });
 });
 
 describe('Entity Classification (classifyProperNoun)', () => {

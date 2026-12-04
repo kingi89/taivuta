@@ -12,7 +12,7 @@
  * @packageDocumentation
  */
 
-import { asString, isRecord, isValidCaseName, safeGet } from './guards.ts';
+import { asString, CASE_SUFFIXES, isRecord, isValidCaseName, safeGet } from './guards.ts';
 import { applyHarmony } from './vowels.ts';
 import type { StemParadigm } from './paradigm.ts';
 import type { CaseName, LocalCaseType, PlaceLocalCase } from '../cases/types.ts';
@@ -24,19 +24,6 @@ export interface AssembleCaseOptions {
   /** Explicit override for contextual local case preference ('in' vs 'on') */
   readonly localCase?: LocalCaseType;
 }
-
-/**
- * Standard case suffixes in back-vowel harmony form.
- */
-const STANDARD_SUFFIXES: Readonly<Record<string, string>> = {
-  inessive: 'ssa',
-  elative: 'sta',
-  adessive: 'lla',
-  ablative: 'lta',
-  allative: 'lle',
-  essive: 'na',
-  translative: 'ksi'
-};
 
 function isContextualCase(caseName: string): caseName is PlaceLocalCase {
   return caseName === 'local' || caseName === 'localFrom' || caseName === 'localTo';
@@ -69,7 +56,7 @@ function buildStandardCase(
   paradigm: StemParadigm,
   targetCase: string
 ): string {
-  const rawSuffix = safeGet<string>(STANDARD_SUFFIXES, targetCase);
+  const rawSuffix = safeGet<string>(CASE_SUFFIXES, targetCase);
   if (!rawSuffix) {
     return paradigm.nominative;
   }

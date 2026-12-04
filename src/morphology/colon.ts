@@ -15,9 +15,9 @@
 
 import type { GrammaticalCase } from '../cases/types.ts';
 import {
+  CASE_SUFFIXES,
   fallbackString,
   isRecord,
-  isValidGrammaticalCase,
   safeGet,
   sanitizeInput,
   stripTrailingDots
@@ -136,20 +136,6 @@ function getLetterPhonology(letter: string): LetterPhonology | null {
   };
 }
 
-const COLON_BASE_ENDINGS: Record<GrammaticalCase, string | null> = {
-  nominative: null,
-  genitive: 'n',
-  partitive: 'a',
-  illative: 'iin',
-  inessive: 'ssa',
-  elative: 'sta',
-  adessive: 'lla',
-  ablative: 'lta',
-  allative: 'lle',
-  essive: 'na',
-  translative: 'ksi'
-};
-
 function resolveHarmonizedSuffix(
   suffix: string,
   token: string,
@@ -192,9 +178,9 @@ export function inflectColonWord(
     return fallbackString(token);
   }
 
-  const baseSuffix = isValidGrammaticalCase(targetCase)
-    ? safeGet<string | null>(COLON_BASE_ENDINGS, targetCase)
-    : null;
+  const baseSuffix = typeof targetCase === 'string'
+    ? safeGet<string>(CASE_SUFFIXES, targetCase)
+    : undefined;
   if (!baseSuffix) {
     return trimmed;
   }

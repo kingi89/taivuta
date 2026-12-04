@@ -15,7 +15,7 @@
  */
 
 import { fallbackString, isRecord, sanitizeInput } from './guards.ts';
-import { type VowelHarmony } from './vowels.ts';
+import { getVowelHarmony, type VowelHarmony } from './vowels.ts';
 import { createStemParadigm, type StemParadigm } from './paradigm.ts';
 import { assembleCase } from './assembler.ts';
 import type { GrammaticalCase, LocalCaseType } from '../cases/types.ts';
@@ -42,56 +42,86 @@ export interface NatureNounRule {
 
 type RawNatureNounTuple = readonly [
   suffix: string,
-  weak: string,
-  strong: string,
-  partitive: string,
-  illative: string,
-  harmony: VowelHarmony,
-  defaultSpatialCase: LocalCaseType
-];
-
-const RAW_NATURE_NOUN_RULES: readonly RawNatureNounTuple[] = [
-  ['järvi', 'järve', 'järve', 'järveä', 'järveen', 'front', 'on'],
-  ['joki', 'joe', 'joke', 'jokea', 'jokeen', 'back', 'on'],
-  ['mäki', 'mäe', 'mäke', 'mäkeä', 'mäkeen', 'front', 'on'],
-  ['vesi', 'vede', 'vete', 'vettä', 'veteen', 'front', 'on'],
-  ['saari', 'saare', 'saare', 'saarta', 'saareen', 'back', 'on'],
-  ['koski', 'koske', 'koske', 'koskea', 'koskeen', 'back', 'on'],
-  ['salmi', 'salme', 'salme', 'salmea', 'salmeen', 'back', 'on'],
-  ['niemi', 'nieme', 'nieme', 'niemeä', 'niemeen', 'front', 'on'],
-  ['lahti', 'lahde', 'lahte', 'lahtea', 'lahteen', 'back', 'in'],
-  ['nurmi', 'nurme', 'nurme', 'nurmea', 'nurmeen', 'back', 'in'],
-  ['meri', 'mere', 'mere', 'merta', 'mereen', 'front', 'in'],
-  ['vuori', 'vuore', 'vuore', 'vuorta', 'vuoreen', 'back', 'on'],
-  ['laine', 'lainee', 'lainee', 'lainetta', 'laineeseen', 'back', 'in'],
-  ['rinne', 'rintee', 'rintee', 'rinnettä', 'rinteeseen', 'front', 'in'],
-  ['harju', 'harju', 'harju', 'harjua', 'harjuun', 'back', 'on'],
-  ['kangas', 'kankaa', 'kankaa', 'kangasta', 'kankaaseen', 'back', 'on'],
-  ['suo', 'suo', 'suo', 'suota', 'suohon', 'back', 'on'],
-  ['lampi', 'lamme', 'lampe', 'lampea', 'lampeen', 'back', 'on'],
-  ['nummi', 'numme', 'numme', 'nummea', 'nummeen', 'back', 'on'],
-  ['ranta', 'ranna', 'ranta', 'rantaa', 'rantaan', 'back', 'in'],
-  ['tuuli', 'tuule', 'tuule', 'tuulta', 'tuuleen', 'back', 'in'],
-  ['pilvi', 'pilve', 'pilve', 'pilveä', 'pilveen', 'front', 'in'],
-  ['lumi', 'lume', 'lume', 'lunta', 'lumeen', 'back', 'in'],
-  ['helmi', 'helme', 'helme', 'helmeä', 'helmeen', 'front', 'in'],
-  ['suvi', 'suve', 'suve', 'suvea', 'suveen', 'back', 'in'],
-  ['sini', 'sine', 'sine', 'sineä', 'sineen', 'front', 'in']
+  isExternal: 0 | 1,
+  weak?: string,
+  partitive?: string,
+  strong?: string,
+  illative?: string
 ];
 
 /**
- * Universal registry of ancient Finnish nature nouns and landscape formatives.
+ * Compact tuple table expanded at module load into `NATURE_NOUN_RULES` to minimize bundle size.
+ *
+ * Positional fields: `[suffix, isExternal, weak?, partitive?, strong?, illative?]`
+ * - `isExternal`: `1` = external spatial case (`'on'`, -lla/-llä), `0` = internal (`'in'`, -ssa/-ssä).
+ *   Uses numeric flags (`0`/`1`) instead of repeated string/boolean literals to save minified bytes.
+ * - Omitted trailing fields or `''` placeholders (used instead of sparse array holes) derive defaults:
+ *   - `harmony`: derived via `getVowelHarmony(suffix)`
+ *   - `strong`: `suffix` with trailing `-i` replaced by `-e` (otherwise `suffix` unchanged)
+ *   - `weak`: defaults to `strong` (override only when consonant gradation applies)
+ *   - `partitive`: `strong` + `'ä'`/`'a'` per vowel harmony (override for consonant-stem/irregular forms)
+ *   - `illative`: `strong` + final vowel of `strong` + `'n'` (override for `-seen`/`-hon` stems)
+ * - Override slots are ordered by frequency (`weak`, `partitive`, `strong`, `illative`) so most rows
+ *   terminate after 2–4 elements without trailing placeholders.
  */
-export const NATURE_NOUN_RULES: readonly NatureNounRule[] = RAW_NATURE_NOUN_RULES.map(
-  ([suffix, weak, strong, partitive, illative, harmony, defaultSpatialCase]) => ({
+const RAW_NATURE_NOUN_RULES: readonly RawNatureNounTuple[] = [
+  ['järvi', 1],
+  ['joki', 1, 'joe'],
+  ['mäki', 1, 'mäe'],
+  ['vesi', 1, 'vede', 'vettä', 'vete'],
+  ['saari', 1, '', 'saarta'],
+  ['koski', 1],
+  ['salmi', 1],
+  ['niemi', 1],
+  ['lahti', 0, 'lahde'],
+  ['nurmi', 0],
+  ['meri', 0, '', 'merta'],
+  ['vuori', 1, '', 'vuorta'],
+  ['laine', 0, 'lainee', 'lainetta', 'lainee', 'laineeseen'],
+  ['rinne', 0, 'rintee', 'rinnettä', 'rintee', 'rinteeseen'],
+  ['harju', 1],
+  ['kangas', 1, 'kankaa', 'kangasta', 'kankaa', 'kankaaseen'],
+  ['suo', 1, '', 'suota', '', 'suohon'],
+  ['lampi', 1, 'lamme'],
+  ['nummi', 1],
+  ['ranta', 0, 'ranna'],
+  ['tuuli', 0, '', 'tuulta'],
+  ['pilvi', 0],
+  ['lumi', 0, '', 'lunta'],
+  ['helmi', 0],
+  ['suvi', 0],
+  ['sini', 0]
+];
+
+function expandNatureNounRule([
+  suffix,
+  isExternal,
+  rawWeak,
+  rawPartitive,
+  rawStrong,
+  rawIllative
+]: RawNatureNounTuple): NatureNounRule {
+  const harmony = getVowelHarmony(suffix);
+  const strong = rawStrong || (suffix.endsWith('i') ? `${suffix.slice(0, -1)}e` : suffix);
+  const weak = rawWeak || strong;
+  const partitive = rawPartitive || `${strong}${harmony === 'front' ? 'ä' : 'a'}`;
+  const illative = rawIllative || `${strong}${strong.slice(-1)}n`;
+  return {
     suffix,
     weak,
     strong,
     partitive,
     illative,
     harmony,
-    defaultSpatialCase
-  })
+    defaultSpatialCase: isExternal ? 'on' : 'in'
+  };
+}
+
+/**
+ * Universal registry of ancient Finnish nature nouns and landscape formatives.
+ */
+export const NATURE_NOUN_RULES: readonly NatureNounRule[] = RAW_NATURE_NOUN_RULES.map(
+  expandNatureNounRule
 );
 
 function capitalizeForm(base: string, suffixForm: string, isCapitalized: boolean): string {

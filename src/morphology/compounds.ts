@@ -8,39 +8,27 @@
  */
 
 import type { GrammaticalCase } from '../cases/types.ts';
-import { isValidGrammaticalCase, safeGet, sanitizeInput } from './guards.ts';
+import { assembleCase } from './assembler.ts';
+import { isValidGrammaticalCase, sanitizeInput } from './guards.ts';
+import { createStemParadigm, type StemParadigm } from './paradigm.ts';
 
 /**
  * Compound prefixes whose modifier inflects congruently with the head noun (e.g. Uusi-Seelanti, Iso-Britannia).
  */
-const INFLECTING_PREFIXES: Readonly<Record<string, Readonly<Record<GrammaticalCase, string>>>> = {
-  'Uusi-': {
-    nominative: 'Uusi-',
-    genitive: 'Uuden-',
-    partitive: 'Uutta-',
-    inessive: 'Uudessa-',
-    elative: 'Uudesta-',
-    illative: 'Uuteen-',
-    adessive: 'Uudella-',
-    ablative: 'Uudelta-',
-    allative: 'Uudelle-',
-    essive: 'Uutena-',
-    translative: 'Uudeksi-'
-  },
-  'Iso-': {
-    nominative: 'Iso-',
-    genitive: 'Ison-',
-    partitive: 'Isoa-',
-    inessive: 'Isossa-',
-    elative: 'Isosta-',
-    illative: 'Isoon-',
-    adessive: 'Isolla-',
-    ablative: 'Isolta-',
-    allative: 'Isolle-',
-    essive: 'Isona-',
-    translative: 'Isoksi-'
-  }
-};
+const INFLECTING_PREFIX_PARADIGMS: ReadonlyMap<string, StemParadigm> = new Map([
+  ['Uusi-', createStemParadigm('Uusi', {
+    strong: 'Uute',
+    weak: 'Uude',
+    partitive: 'Uutta',
+    illative: 'Uuteen'
+  })],
+  ['Iso-', createStemParadigm('Iso', {
+    strong: 'Iso',
+    weak: 'Iso',
+    partitive: 'Isoa',
+    illative: 'Isoon'
+  })]
+]);
 
 /**
  * Decomposed components of a compound proper noun.
@@ -65,11 +53,11 @@ export function inflectCompoundPrefix(
   rawPrefix: string,
   targetCase: GrammaticalCase
 ): string {
-  const declensionTable = safeGet<Readonly<Record<GrammaticalCase, string>>>(
-    INFLECTING_PREFIXES,
-    rawPrefix
-  );
-  return safeGet<string>(declensionTable, targetCase) ?? rawPrefix;
+  const paradigm = INFLECTING_PREFIX_PARADIGMS.get(rawPrefix);
+  if (!paradigm || !isValidGrammaticalCase(targetCase)) {
+    return rawPrefix;
+  }
+  return `${assembleCase(paradigm, targetCase)}-`;
 }
 
 /**

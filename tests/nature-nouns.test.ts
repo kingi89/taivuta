@@ -133,4 +133,44 @@ describe('Unified Nature Noun Registry & Toponymic Formatives', () => {
     assert.equal(matchNatureNoun('Helsinki'), null);
     assert.equal(matchNatureNoun('Tampere'), null);
   });
+
+  it('expands compact NATURE_NOUN_RULES tuples to the exact canonical 26 rules [OPT-005]', () => {
+    const expected = [
+      ['järvi', 'järve', 'järve', 'järveä', 'järveen', 'front', 'on'],
+      ['joki', 'joe', 'joke', 'jokea', 'jokeen', 'back', 'on'],
+      ['mäki', 'mäe', 'mäke', 'mäkeä', 'mäkeen', 'front', 'on'],
+      ['vesi', 'vede', 'vete', 'vettä', 'veteen', 'front', 'on'],
+      ['saari', 'saare', 'saare', 'saarta', 'saareen', 'back', 'on'],
+      ['koski', 'koske', 'koske', 'koskea', 'koskeen', 'back', 'on'],
+      ['salmi', 'salme', 'salme', 'salmea', 'salmeen', 'back', 'on'],
+      ['niemi', 'nieme', 'nieme', 'niemeä', 'niemeen', 'front', 'on'],
+      ['lahti', 'lahde', 'lahte', 'lahtea', 'lahteen', 'back', 'in'],
+      ['nurmi', 'nurme', 'nurme', 'nurmea', 'nurmeen', 'back', 'in'],
+      ['meri', 'mere', 'mere', 'merta', 'mereen', 'front', 'in'],
+      ['vuori', 'vuore', 'vuore', 'vuorta', 'vuoreen', 'back', 'on'],
+      ['laine', 'lainee', 'lainee', 'lainetta', 'laineeseen', 'back', 'in'],
+      ['rinne', 'rintee', 'rintee', 'rinnettä', 'rinteeseen', 'front', 'in'],
+      ['harju', 'harju', 'harju', 'harjua', 'harjuun', 'back', 'on'],
+      ['kangas', 'kankaa', 'kankaa', 'kangasta', 'kankaaseen', 'back', 'on'],
+      ['suo', 'suo', 'suo', 'suota', 'suohon', 'back', 'on'],
+      ['lampi', 'lamme', 'lampe', 'lampea', 'lampeen', 'back', 'on'],
+      ['nummi', 'numme', 'numme', 'nummea', 'nummeen', 'back', 'on'],
+      ['ranta', 'ranna', 'ranta', 'rantaa', 'rantaan', 'back', 'in'],
+      ['tuuli', 'tuule', 'tuule', 'tuulta', 'tuuleen', 'back', 'in'],
+      ['pilvi', 'pilve', 'pilve', 'pilveä', 'pilveen', 'front', 'in'],
+      ['lumi', 'lume', 'lume', 'lunta', 'lumeen', 'back', 'in'],
+      ['helmi', 'helme', 'helme', 'helmeä', 'helmeen', 'front', 'in'],
+      ['suvi', 'suve', 'suve', 'suvea', 'suveen', 'back', 'in'],
+      ['sini', 'sine', 'sine', 'sineä', 'sineen', 'front', 'in']
+    ].map(([suffix, weak, strong, partitive, illative, harmony, defaultSpatialCase]) => ({
+      suffix,
+      weak,
+      strong,
+      partitive,
+      illative,
+      harmony,
+      defaultSpatialCase
+    }));
+    assert.deepEqual(NATURE_NOUN_RULES, expected);
+  });
 });
