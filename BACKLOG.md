@@ -15,16 +15,16 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ## 1. Milestone Queues
 
-### Planned Queue — Milestone v0.5.0: Comprehensive User Documentation & Verification
+### Active Queue — Milestone v0.5.0: Comprehensive User Documentation & Verification
 
 | ID | Title | Priority | Target Outcome & Constraints |
 | :--- | :--- | :--- | :--- |
-| `[DOC-001]` | Synchronize `ARCHITECTURE.md` with Current Engine Implementation | P2 | Update `StemParadigm` interface documentation, supported 11+3 case inventory, final-syllable regex gradation explanation, and `-lahti` internal local case classification in `ARCHITECTURE.md`. |
+| `[DOC-001]` | Synchronize `ARCHITECTURE.md` with Current Engine Implementation | P1 | Update `StemParadigm` interface documentation, supported 11+3 case inventory, final-syllable regex gradation explanation, and `-lahti` internal local case classification in `ARCHITECTURE.md`. |
 | `[DOC-002]` | Author Comprehensive User & Preferences Guides (`docs/`) | P1 | Create `docs/user-guide.md` (all cases, options, template syntax, role hints, and edge-case/fallback contract matrix) and `docs/preferences-guide.md` (onboarding UX and persistence recipes), linked from `README.md`. |
-| `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P2 | Add a zero-dependency script wired into `npm run check` that extracts and validates code examples from `README.md`, `docs/*.md`, and TSDoc `@example` blocks. |
+| `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P1 | Add a zero-dependency script wired into `npm run check` that extracts and validates code examples from `README.md`, `docs/*.md`, and TSDoc `@example` blocks. |
 | `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | Freeze `NATURE_NOUN_RULES` (and rule objects) in `src/morphology/nature-nouns.ts` and protect `WORD_DERIVED_GIVEN_NAMES` in `src/preferences/ambiguous-names.data.ts` against accidental downstream mutation. |
 | `[BUG-018]` | Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()` | P2 | Update `hasPersonOptions()` in `src/cases/inflect.ts` so explicit `tarStem`, `colon`, or `harmony` options are honored instead of being silently dropped on place-like tokens. |
-| `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | Add trailing `$` anchors to the `tt` and `kk` checks in `src/morphology/gradation.ts` (L102, L110) so earlier-syllable geminates do not suppress final-syllable qualitative gradation in compounds. |
+| `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | Add trailing `$` anchors to the `tt` and `kk` checks in `src/morphology/gradation.ts` so earlier-syllable geminates do not suppress final-syllable qualitative gradation in compounds. |
 | `[BUG-020]` | Validate `options.localCase` Override in `assembleCase()` | P2 | Check `options.localCase === 'in' \|\| options.localCase === 'on'` in `src/morphology/assembler.ts` so invalid strings fall back to `paradigm.defaultSpatialCase` instead of coercing to `'in'`. |
 | `[DOC-003]` | Update Stale `taivuta/preferences` Bundle Budget in `demo/index.html` | P2 | Update the technical panel text in `demo/index.html` (L523) from `< 15 kB` to `< 10 kB` to match the current subpath budget. |
 | `[SEC-006]` | Strict Boolean Validation for Top-Level `colon`, `doubleOnly`, and `singleKLoss` Options | P2 | Validate `typeof options.colon === 'boolean'` in `src/person/inflect-person.ts` and `=== true` for `doubleOnly`/`singleKLoss` in `src/morphology/gradation.ts` so truthy non-boolean values (e.g. `{ colon: 'false' }`) cannot synthesize `:` on clean inputs or alter gradation, with coupled tests in `tests/security.test.ts`. |
@@ -56,9 +56,80 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ---
 
-## 2. Active Milestone Specifications
+## 2. Active Milestone Specifications (v0.5.0)
 
-*No active milestone queue currently.*
+### `[DOC-001]` Synchronize `ARCHITECTURE.md` with Current Engine Implementation
+- **Priority**: `P1`
+- **Affected Components**: `ARCHITECTURE.md`
+- **Problem**: Several sections of `ARCHITECTURE.md` have drifted from the current engine implementation:
+  1. Section 2 states *"four decoupled subpaths"* while the Mermaid diagram and module table document all 6 subpaths (`taivuta`, `person`, `place`, `preferences`, `template`, `morphology`).
+  2. Section 3 `StemParadigm` shows an outdated 4-tuple with stale property names (`partitiveForm`, `illativeForm`, `harmony`) and omits `nominative`, `defaultSpatialCase`, optional `genitive`, and optional `isPlural`. Its `assembleCase` list also mentions `Abessive`, whereas `taivuta` intentionally supports 11 primary grammatical cases plus 3 contextual spatial cases (`local`, `localFrom`, `localTo`).
+  3. Section 4 describes a `splitSyllables()`-based pipeline, whereas `weakenConsonants()` uses final-syllable-anchored regular expressions.
+  4. Section 5 lists `-lahti` under external suffixes, whereas `-lahti` uses internal local cases in `src/morphology/nature-nouns.ts`.
+- **Desired Behavior**: Update Sections 1–5 of `ARCHITECTURE.md` to accurately document the 6-subpath DAG, current `StemParadigm` interface (`src/morphology/paradigm.ts`), 11+3 case inventory (`src/morphology/assembler.ts`), regex-anchored gradation (`src/morphology/gradation.ts`), and nature-noun/toponym local case rules (`src/morphology/nature-nouns.ts`, `src/place/`).
+
+### `[DOC-002]` Author Comprehensive User & Preferences Guides (`docs/`)
+- **Priority**: `P1`
+- **Affected Components**: `docs/user-guide.md`, `docs/preferences-guide.md`, `README.md`
+- **Problem**: `README.md` covers quick-start usage, but consumers lack in-depth reference documentation for all supported cases, options, template syntax, entity role hints, non-throwing edge-case fallbacks, and end-to-end preference onboarding and storage workflows.
+- **Desired Behavior**:
+  - Author `docs/user-guide.md` covering the full 11+3 case reference, `inflect()` / `inflectPerson()` / `inflectPlace()` options, template syntax (`format()`, `t`, `createFormatter()`), role hints (`'person'`, `'givenName'`, `'surname'`, `'place'`, `'auto'`), and an explicit edge-case/fallback contract matrix.
+  - Author `docs/preferences-guide.md` covering `detectNameDisambiguation()`, multi-dimensional options, onboarding UX flows, serialization/persistence of option IDs and `params`, and safe defaults.
+  - Link both guides prominently from `README.md`.
+
+### `[TEST-004]` Automated Documentation Example Verification (`scripts/verify-docs.ts`)
+- **Priority**: `P1`
+- **Affected Components**: `scripts/verify-docs.ts`, `package.json`, `CONTRIBUTING.md`
+- **Problem**: Code examples in `README.md`, `docs/*.md`, and TSDoc `@example` blocks can drift out of sync with public signatures or inflection outputs as morphology rules evolve.
+- **Desired Behavior**: Add a zero-dependency `scripts/verify-docs.ts` runner integrated into `npm run check` that extracts TypeScript/JavaScript examples from `README.md`, `docs/*.md`, and `src/**/*.ts` TSDoc `@example` blocks, verifies compilation/execution against the built package and inline comment expectations (e.g., `// "Matin"`), and fails with relative paths and line numbers on mismatches.
+
+### `[SEC-005]` Freeze Exported Static Registries Against Runtime Mutation
+- **Priority**: `P2`
+- **Affected Components**: `src/morphology/nature-nouns.ts`, `src/preferences/ambiguous-names.data.ts`, `tests/security.test.ts`
+- **Problem**: `NATURE_NOUN_RULES` (the exported array and its rule objects) and `WORD_DERIVED_GIVEN_NAMES` (`Set`) rely only on compile-time TypeScript `readonly` / `ReadonlySet` types, leaving them mutable at runtime by JavaScript consumers or type-casted code.
+- **Desired Behavior**: Deep-freeze `NATURE_NOUN_RULES` (each expanded `NatureNounRule` object and the outer array via `Object.freeze()`) and protect `WORD_DERIVED_GIVEN_NAMES` from runtime `.add()`, `.delete()`, and `.clear()` mutation while staying within subpath bundle budgets. Add regression tests in `tests/security.test.ts`.
+
+### `[BUG-018]` Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()`
+- **Priority**: `P2`
+- **Affected Components**: `src/cases/inflect.ts`, `tests/inflect.test.ts`
+- **Problem**: `hasPersonOptions()` checks `preference`, `vocalicStemVariant`, `sStem`, and `gradation`, but omits `tarStem`, `colon`, and `harmony`. Passing `{ tarStem: true }`, `{ colon: true }`, or `{ harmony: 'front' }` without an explicit `role` routes place-like tokens to `inflectPlace()` and silently drops those person-specific options.
+- **Desired Behavior**: Include `options.tarStem !== undefined`, `options.colon !== undefined`, and `options.harmony !== undefined` in `hasPersonOptions()` (with strict type validation alongside `[SEC-006]`) so tokens with explicit person-only options dispatch to `inflectPerson()`. Add targeted tests in `tests/inflect.test.ts`.
+
+### `[BUG-019]` Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()`
+- **Priority**: `P2`
+- **Affected Components**: `src/morphology/gradation.ts`, `tests/gradation.test.ts`
+- **Problem**: In `weakenQualitative()`, the `/tt[aeiouyäö]/i` and `/kk[aeiouyäö]/i` exclusion guards lack trailing `$` anchors (unlike the cluster guard `/(?:nkk|mpp|ltt|rtt|ntt)[aeiouyäö]$/i`), causing an earlier-syllable `tt` or `kk` in compound stems to suppress legitimate final-syllable qualitative gradation (`t -> d` or `lk/rk -> l/r`).
+- **Desired Behavior**: Anchor both exclusion regexes to the stem-final syllable (`tt[aeiouyäö]$` and `kk[aeiouyäö]$`) so earlier geminates never inhibit final-syllable qualitative weakening, and add regression tests in `tests/gradation.test.ts`.
+
+### `[BUG-020]` Validate `options.localCase` Override in `assembleCase()`
+- **Priority**: `P2`
+- **Affected Components**: `src/morphology/assembler.ts`, `tests/assembler.test.ts`, `tests/security.test.ts`
+- **Problem**: `buildContextualCase()` assigns `const pref = options.localCase ?? paradigm.defaultSpatialCase` without validating that `options.localCase` is `'in'` or `'on'`. Invalid non-nullish values pass into `resolveContextualCase()`, which checks `spatialCase === 'on'` and silently coerces them to `'in'` even when `paradigm.defaultSpatialCase` is `'on'`.
+- **Desired Behavior**: Validate `options.localCase === 'in' || options.localCase === 'on'` in `buildContextualCase()` and fall back to `paradigm.defaultSpatialCase` otherwise. Add unit tests confirming `'on'` paradigm fallback preservation.
+
+### `[DOC-003]` Update Stale `taivuta/preferences` Bundle Budget in `demo/index.html`
+- **Priority**: `P2`
+- **Affected Components**: `demo/index.html`
+- **Problem**: The Architectural Separation callout in the Technical Implementation panel of `demo/index.html` states `taivuta/preferences` subpath `(< 15 kB)`, whereas the enforced budget is `< 10 kB`.
+- **Desired Behavior**: Update the text in `demo/index.html` from `< 15 kB` to `< 10 kB` to match `scripts/verify-bundle.ts` and `ARCHITECTURE.md`.
+
+### `[SEC-006]` Strict Boolean Validation for Top-Level `colon`, `doubleOnly`, and `singleKLoss` Options
+- **Priority**: `P2`
+- **Affected Components**: `src/person/inflect-person.ts`, `src/morphology/gradation.ts`, `tests/security.test.ts`
+- **Problem**: Top-level `options.colon` in `inflectSingleName()` (`options.colon ?? needsColon(token)`) and `options.doubleOnly` / `options.singleKLoss` in `weakenConsonants()` rely on truthiness rather than explicit boolean checks, allowing non-boolean truthy inputs (e.g., `{ colon: 'false' }`) to force colon synthesis on clean inputs or alter gradation.
+- **Desired Behavior**: Check `typeof options.colon === 'boolean'` before overriding `needsColon(token)` in `src/person/inflect-person.ts`, check `safeOptions.doubleOnly === true` and `safeOptions.singleKLoss === true` in `src/morphology/gradation.ts`, and add coupled adversarial tests in `tests/security.test.ts`.
+
+### `[SEC-007]` Enforce `Object.hasOwn()` on Preference `params` and `localCase` Property Checks
+- **Priority**: `P2`
+- **Affected Components**: `src/cases/inflect.ts`, `src/person/stem-person.ts`, `tests/security.test.ts`
+- **Problem**: `extractLocalCaseFromItem()` and `isPersonPreferenceItem()` in `src/cases/inflect.ts`, along with `normalizeSinglePreference()` in `src/person/stem-person.ts`, use prototype-walking `'localCase' in item` and `'params' in item` checks instead of `Object.hasOwn()` / `safeGet()`, allowing custom prototypes to inject preference fields.
+- **Desired Behavior**: Replace `'localCase' in item`, direct `item.params.localCase` access, and `'params' in item` with `Object.hasOwn()` / `safeGet()` across both files, and add prototype-chain injection regression tests in `tests/security.test.ts`.
+
+### `[SEC-008]` Enforce `MAX_INPUT_LENGTH` Ceiling in `assembleCase()`
+- **Priority**: `P2`
+- **Affected Components**: `src/morphology/assembler.ts`, `tests/security.test.ts`
+- **Problem**: `getPersonParadigm()` and `getPlaceParadigm()` return an unanalyzed `StemParadigm` when input exceeds `MAX_INPUT_LENGTH` (`1,000,000` chars), but calling `assembleCase()` directly on that fallback paradigm (or a manually constructed oversized paradigm) still appends case suffixes instead of returning `paradigm.nominative` unchanged.
+- **Desired Behavior**: In `assembleCase()`, return `paradigm.nominative` unchanged whenever `paradigm.nominative.length > MAX_INPUT_LENGTH`, ensuring consistent `1,000,000`-character uninflected behavior across all `taivuta/morphology` and paradigm entry points. Add regression coverage in `tests/security.test.ts`.
 
 ---
 

@@ -56,10 +56,11 @@ This document outlines the strategic milestones, architectural direction, and re
 - [x] **Finnish Administrative & Historical Regions**: Added 100% spatial triad and 11-case benchmark support across all 19 official Finnish regions and 4 historical/former regions (*Varsinais-Suomi*, *Kanta-Häme*, *Päijät-Häme*, *Etelä-Pohjanmaa*, *Uusimaa*, *Itä-Uusimaa*).
 - [x] **Subpath Footprint Compaction & Security Hardening**: Compacted place registries and shared morphology tables (`taivuta` root `24.02 kB`, `taivuta/place` `15.81 kB`, `taivuta/person` `10.45 kB`, `taivuta/morphology` `8.93 kB`, `taivuta/preferences` `8.74 kB`), retired circular municipality fixture generation, hardened `demo/index.html` DOM rendering, and expanded adversarial security regression coverage.
 
-### Milestone 8: Comprehensive User Documentation & Verification (v0.5.0) — 📋 Planned
+### Milestone 8: Comprehensive User Documentation & Verification (v0.5.0) — 🔄 Active Target
 - [ ] **Architecture Documentation Synchronization (`[DOC-001]`)**: Align `ARCHITECTURE.md` with current `StemParadigm` fields, supported 11+3 case inventory, final-syllable gradation anchoring, and `-lahti` internal local case rules.
 - [ ] **Comprehensive User & Preferences Guides (`[DOC-002]`)**: Author `docs/user-guide.md` (complete case reference, options, template syntax, role hints, and edge-case/fallback contract matrix) and `docs/preferences-guide.md` (onboarding UX and persistence recipes), linked from `README.md`.
 - [ ] **Automated Documentation Verification (`[TEST-004]`)**: Add `scripts/verify-docs.ts` to `npm run check` to validate code examples across markdown guides and TSDoc blocks.
+- [ ] **Runtime Hardening & Edge-Case Fixes (`[SEC-005]`–`[SEC-008]`, `[BUG-018]`–`[BUG-020]`, `[DOC-003]`)**: Freeze exported static registries, enforce strict boolean/`Object.hasOwn()`/`MAX_INPUT_LENGTH` option boundaries, fix `hasPersonOptions()`, anchored `weakenQualitative()` geminate checks, and `localCase` validation, and update stale demo budget text.
 
 ### Milestone 9: Personal Name Morphology & Disambiguation (v0.6.0) — 📋 Planned
 - [ ] **Kotus Type 41 (*vieras*) Personal Names (`[TASK-005]`)**: Support Kotus Type 41 declension and preference disambiguation for traditional *-as/-äs* personal names (*Tuomas* $\to$ *Tuomaan*, *Tuomaalle*, *Tuomaaseen* alongside *Tuomaksen*).
