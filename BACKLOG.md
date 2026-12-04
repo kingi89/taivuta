@@ -15,21 +15,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ## 1. Milestone Queues
 
-### Active Queue — Milestone v0.4.0: Algorithmic Place Paradigms & Finnish Regions
-
-| ID | Title | Priority | Target Outcome & Constraints |
-| :--- | :--- | :--- | :--- |
-| `[REFACTOR-001]` | Unify Place Paradigm Resolution on `StemParadigm` Model | P1 | ✅ Completed. |
-| `[OPT-001]` | Algorithmic Generation for Recurring Irregular Place Classes | P1 | ✅ Completed (`taivuta` root `31.94 kB` $\to$ `25.50 kB`, `taivuta/place` `23.69 kB` $\to$ `17.17 kB`). |
-| `[BUG-015]` | Secondary Case Coverage for Geopolitical State Compounds | P2 | ✅ Completed (`taivuta` root `25.50 kB` $\to$ `25.17 kB`, `taivuta/place` `17.17 kB` $\to$ `16.84 kB`). |
-| `[TEST-003]` | 11-Case Paradigm Verification for Irregular & Algorithmic Places | P2 | ✅ Completed (29 representative irregular, algorithmic, and state-compound places verified across all 11 cases in `tests/place.test.ts`). |
-| `[BUG-021]` | Kotus Type 20 (*filee*) Partitive & Illative for Swedish-Origin `-ö` Municipalities | P2 | ✅ Completed (hybrid `TYPE_20_O_PLACES` set + guarded `[bcfqwxzå]` heuristic in `src/place/stem-places.ts`; all 4 Åland `-ö` municipalities verified across all 11 cases). |
-| `[TASK-004]` | Finnish Administrative & Historical Regions Support | P1 | ✅ Completed (100% spatial triad and 11-case benchmark across all 19 official regions + 4 historical/former regions in `tests/fixtures/regions.json`). |
-| `[BUG-022]` | External Local Case Selection for `Keuruu` (`Keuruulla`, `Keuruulta`, `Keuruulle`) | P2 | ✅ Completed (`Keuruu` added to `EXTERNAL_CASE_MUNICIPALITIES`; external spatial triad and 11-case paradigm including grammatical illative `Keuruuseen` verified in `tests/place.test.ts`). |
-| `[MAINT-007]` | Decouple `build-municipalities-fixture.ts` from `src/` Imports | P2 | ✅ Completed (froze `tests/fixtures/municipalities.json` as a curated static JSON fixture matching `un-countries.json` and `regions.json`, removed `scripts/build-municipalities-fixture.ts` and its `package.json` script, and updated `data/README.md`). |
-| `[SEC-003]` | Security Regression Coverage for Algorithmic Place Resolvers & Demo Audit | P2 | ✅ Completed (hardened `demo/index.html` DOM rendering with pure `createElement`/`textContent`/`replaceChildren` APIs, added static HTML sink audit in `tests/serve-demo.test.ts`, and expanded `tests/security.test.ts` across `v0.4.0` place/state resolvers). |
-| `[OPT-005]` | Morphology & Subpath Footprint Compaction | P2 | ✅ Completed (`taivuta` root `25.73 kB` $\to$ `24.02 kB`, `taivuta/person` `11.92 kB` $\to$ `10.45 kB`, `taivuta/place` `17.45 kB` $\to$ `15.81 kB`, `taivuta/morphology` `10.66 kB` $\to$ `8.93 kB`, `taivuta/preferences` `9.44 kB` $\to$ `8.74 kB`). |
-
 ### Planned Queue — Milestone v0.5.0: Comprehensive User Documentation & Verification
 
 | ID | Title | Priority | Target Outcome & Constraints |
@@ -71,9 +56,9 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ---
 
-## 2. Active Milestone Specifications (v0.4.0)
+## 2. Active Milestone Specifications
 
-*No open tasks remaining in the active v0.4.0 queue.*
+*No active milestone queue currently.*
 
 ---
 

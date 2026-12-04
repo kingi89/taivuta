@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.4.0] - 2026-12-04
+
+### Added
+- **Finnish Administrative & Historical Regions**: Added full spatial triad (`local`, `localFrom`, `localTo`) and 11-case declension support across all 19 official Finnish administrative regions (*maakunnat*) and 4 historical/former regions (*Häme*, *Karjala*, *Savo*, *Itä-Uusimaa*), including external-local-case regions (*Ahvenanmaa*, *Pirkanmaa*, *Pohjanmaa*, *Uusimaa*), congruent *Uusimaa* (*Uudellamaalla*), Kotus Type 48 *Häme* (*Hämeessä*, *Hämettä*, *Hämeeseen*), and hyphenated sub-region compounds (*Varsinais-Suomi*, *Kanta-Häme*, *Päijät-Häme*, *Etelä-Pohjanmaa*, *Länsi-Uusimaa*).
+
+### Fixed
+- **Geopolitical State & Plural Archipelago Secondary Cases**: Completed all 11 grammatical cases (including `adessive`, `ablative`, `allative`, `essive`, and `translative`) for multi-word state compounds (*Yhdistynyt kuningaskunta*, *Yhdistyneet arabiemiraatit*, *Dominikaaninen tasavalta*) and plural countries/archipelagos (*Alankomaat*, *Yhdysvallat*, *Filippiinit*).
+- **Swedish-Origin `-ö` Municipalities & Toponyms**: Added Kotus Type 20 (*filee*) partitive (`-tä`) and illative (`-hön`) declension for Swedish-origin `-ö` municipalities (*Brändö* $\to$ *Brändötä*, *Brändöhön*; *Eckerö*, *Föglö*, *Vårdö*) and unlisted Swedish archipelago `-ö` places (*Bergö*, *Fårö*) without affecting native Finnish `-ö` toponyms or personal names (*Hämeenkyrö*, *Kihniö*, *Wäinö*).
+- **`Keuruu` External Local Cases**: Classified *Keuruu* under external local cases (*Keuruulla*, *Keuruulta*, *Keuruulle*) while preserving its grammatical illative (*Keuruuseen*).
+
+### Performance
+- **Smaller Bundle Footprints Across Subpaths**: Replaced static per-case place override tables with algorithmic `StemParadigm` generation and compacted shared morphology lookup tables and regexes, reducing minified footprints across entry points (`taivuta` root `31.94 kB` $\to$ `24.02 kB`, `taivuta/place` `23.69 kB` $\to$ `15.81 kB`, `taivuta/person` `11.92 kB` $\to$ `10.45 kB`, `taivuta/morphology` `10.66 kB` $\to$ `8.93 kB`, `taivuta/preferences` `9.44 kB` $\to$ `8.74 kB`).
+
+### Security
+- **Interactive Demo DOM Hardening & Dev Toolchain Maintenance**: Replaced `.innerHTML` rendering in the browser demo (`demo/index.html`) with safe DOM text APIs (`createElement` / `textContent` / `replaceChildren`), expanded adversarial regression tests for algorithmic place and state resolvers, and updated transitive devDependency overrides (`cross-spawn >= 7.0.7`, `minimatch >= 11.0.8`).
+
+---
+
 ## [0.3.2] - 2026-11-27
 
 ### Security
