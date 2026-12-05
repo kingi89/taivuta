@@ -57,7 +57,8 @@ function getVowelHarmony(word: string): VowelHarmony
 ```ts
 getVowelHarmony("Turku");        // "back" (Turussa)
 getVowelHarmony("Helsinki");     // "front" (Helsingissä)
-getVowelHarmony("Marja-Liisa");  // "front" (governed by "Liisa")
+getVowelHarmony("Marja-Liisa");  // "back" (governed by "a" in "Liisa")
+getVowelHarmony("Elli-Noora");   // "back" (front-to-back compound, governed by "Noora")
 getVowelHarmony("Yrjömatti");    // "back" (governed by "a" in "matti")
 getVowelHarmony("Oripää");       // "front" (governed by "ä" in "pää")
 ```

@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   checkLinksInContent,
   findInternalLeaks,
@@ -8,6 +10,14 @@ import {
   verifyApiSurfaceAndLeaks,
   verifyMarkdownLinks
 } from '../scripts/verify-docs.ts';
+import {
+  extractCodeBlocks,
+  transformInlineAssertions,
+  verifyExampleBlocks,
+  verifyExecutableExamples
+} from '../scripts/verify-doc-examples.ts';
+
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('Documentation Structural Verifier (scripts/verify-docs.ts)', () => {
   it('slugifies GFM headings including ampersands, inline code, and Finnish letters', () => {
@@ -54,5 +64,88 @@ describe('Documentation Structural Verifier (scripts/verify-docs.ts)', () => {
     assert.equal(errors.length, 2);
     assert.match(errors[0] ?? '', /broken link target "docs\/does-not-exist\.md"/);
     assert.match(errors[1] ?? '', /missing anchor "#non-existent-heading"/);
+  });
+});
+
+describe('Documentation Example Verifier (scripts/verify-doc-examples.ts)', () => {
+  it('extracts executable JS/TS blocks and skips non-code, ignored, and API signature fences', () => {
+    const md = [
+      '```bash',
+      'npm install taivuta',
+      '```',
+      '```ts ignore',
+      'broken()',
+      '```',
+      '```ts',
+      'inflect("Turku", "inessive"); // "Turussa"',
+      '```'
+    ].join('\n');
+
+    const guideBlocks = extractCodeBlocks(md, 'docs/user-guide.md');
+    assert.equal(guideBlocks.length, 1);
+    assert.equal(guideBlocks[0]?.startLine, 8);
+    assert.equal(guideBlocks[0]?.lang, 'ts');
+
+    const apiMd = [
+      '```ts',
+      "import { inflect } from 'taivuta';",
+      '```',
+      '```ts',
+      'function inflect(word: string): string',
+      '```',
+      '```ts',
+      'inflect("Turku", "inessive"); // "Turussa"',
+      '```'
+    ].join('\n');
+    const apiBlocks = extractCodeBlocks(apiMd, 'docs/api/root.md');
+    assert.equal(apiBlocks.length, 1);
+    assert.equal(apiBlocks[0]?.startLine, 8);
+  });
+
+  it('instruments literal inline expectations while skipping console logs and prose comments', () => {
+    const snippet = [
+      'const a = inflect("Erkki", "genitive"); // "Erkin"',
+      'inflect(',
+      '  "Turku",',
+      '  "inessive"',
+      '); // "Turussa"',
+      'isReady(); // true',
+      'getNull(); // null',
+      'console.log(a); // prints "Erkin"',
+      'noop(); // ordinary prose note'
+    ].join('\n');
+
+    const { code, assertionCount } = transformInlineAssertions(snippet);
+    assert.equal(assertionCount, 4);
+    assert.match(code, /__assertEq\(a, "Erkin", 1\);/);
+    assert.match(code, /__assertEq\(\(inflect\(/);
+    assert.match(code, /__assertEq\(\(isReady\(\)\), true, 6\);/);
+    assert.match(code, /__assertEq\(\(getNull\(\)\), null, 7\);/);
+    assert.doesNotMatch(code, /console\.log.*__assertEq/);
+  });
+
+  it('typechecks and executes all repository documentation code examples cleanly', () => {
+    const result = verifyExecutableExamples(ROOT_DIR);
+    assert.deepEqual(result.errors, []);
+    assert.ok(result.blockCount > 0);
+    assert.ok(result.assertionCount > 0);
+  });
+
+  it('flags mismatched inline assertions and invalid TypeScript types in example blocks', () => {
+    const result = verifyExampleBlocks(
+      [
+        {
+          relFile: 'docs/fake.md',
+          lang: 'ts',
+          startLine: 10,
+          code: 'import { inflect } from \'taivuta\';\ninflect(\'Erkki\', \'genitive\'); // "Wrong"\ninflect(\'Erkki\', \'not-a-case\');'
+        }
+      ],
+      ROOT_DIR
+    );
+
+    assert.equal(result.errors.length, 2);
+    assert.match(result.errors[0] ?? '', /^docs\/fake\.md:12 TS error:/);
+    assert.match(result.errors[1] ?? '', /^docs\/fake\.md:11 expected "Wrong", got "Erkin"$/);
   });
 });

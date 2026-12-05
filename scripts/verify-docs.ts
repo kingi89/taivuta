@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { generateApiDocsMap, SUBPATH_SPECS } from './generate-api-docs.ts';
+import { verifyExecutableExamples } from './verify-doc-examples.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -343,10 +344,12 @@ export function verifyApiSurfaceAndLeaks(rootDir: string = defaultProjectRoot): 
 }
 
 function main(): void {
+  const exampleResult = verifyExecutableExamples(defaultProjectRoot);
   const errors = [
     ...verifyApiDocsFreshness(defaultProjectRoot),
     ...verifyApiSurfaceAndLeaks(defaultProjectRoot),
-    ...verifyMarkdownLinks(defaultProjectRoot)
+    ...verifyMarkdownLinks(defaultProjectRoot),
+    ...exampleResult.errors
   ];
 
   if (errors.length > 0) {
@@ -356,7 +359,9 @@ function main(): void {
     process.exit(1);
   }
 
-  console.log('✅ Verified API doc freshness, public surface coverage, zero internal leaks, and Markdown links.');
+  console.log(
+    `✅ Verified API doc freshness, public surface coverage, zero internal leaks, Markdown links, and ${exampleResult.blockCount} executable code blocks (${exampleResult.assertionCount} assertions).`
+  );
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
