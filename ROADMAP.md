@@ -68,7 +68,10 @@ This document outlines the strategic milestones, architectural direction, and re
 - [ ] **Foreign Personal Name Morphology & Silent-Final Edge Cases (`[ICE-002]`, `[ICE-003]`, `[BUG-017]`)**: Safe handling for foreign *-tti* names (*Donizetti*, *Pavarotti*), preventing foreign given names (*Elaine*, *Corinne*, *Njoki*) from colliding with Finnish nature-noun surname paradigms, and resolving `'Guy'` in `SILENT_FINAL_REGEX`.
 - [ ] **Hyphenated Farmstead Surname Disambiguation (`[ICE-004]`)**: Distinguish standalone `Iso-` and `Uusi-` surnames (*Iso-Anttilan*, *Uusi-Pietilän*) from congruently inflecting compound toponyms (*Iso-Britannia*, *Uusi-Seelanti*) when `role: 'person'` is omitted.
 
-### Milestone 10: Production Release v1.0.0 (Release Candidate) — 📋 Planned
+### Milestone 10: Extended Place Name & Urban Toponym Morphology (v0.7.0) — 📋 Planned
+- [ ] **Finnish Streets, Squares & Urban Toponyms (`[TASK-006]`)**: Extend place morphology and entity role detection beyond country/municipality lists to handle Finnish street, road, square, and urban microtoponym suffixes (`-katu`, `-tie`, `-kuja`, `-polku`, `-raitti`, `-bulevardi`, `-väylä`, `-tori`, `-aukio`, `-ranta`, `-silta`) using Kotus external local cases (*Mannerheimintiellä*, *Aleksanterinkadulla*, *Kauppatorilla*).
+
+### Milestone 11: Production Release v1.0.0 (Release Candidate) — 📋 Planned
 - [ ] Formal API freeze with stable semver guarantees.
 - [ ] Production npm packaging, provenance signing, and release validation.
 - [ ] Performance and adversarial fuzz benchmark verifying sub-millisecond execution and zero crashes over 100,000+ name and randomized Unicode inputs (`[ICE-001]`).
