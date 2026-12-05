@@ -29,7 +29,7 @@ npm run build && npm run demo
 
 ## 2. Quality Gates (Non-Negotiable)
 
-Every contribution must pass all 7 automated quality gates before being merged:
+Every contribution must pass all 8 automated quality gates before being merged:
 
 ```bash
 npm run check
@@ -51,6 +51,7 @@ The check script executes:
    - Function Coverage: $\ge 95\%$
 6. `npm run verify:bundle`: Automated assertion of subpath bundle size limits and zero dataset leaks.
 7. `npm run verify:runtime`: Compiled ESM & CJS subpath smoke verification (Node `>=18.0.0` compatible).
+8. `npm run verify:docs`: Automated verification of generated `docs/api/*.md` freshness, public case/option coverage, zero internal symbol leaks, Markdown links/anchors, and executable documentation examples.
 
 ---
 
@@ -99,6 +100,7 @@ All deprecations must be recorded under the `### Deprecated` section of `CHANGEL
   - `refactor(scope): ...` for internal structural improvements
   - `test(scope): ...` for test additions
   - `docs: ...` for documentation updates
+- **Documentation Sync**: Whenever you change public exports, option semantics, inflection defaults, edge-case fallbacks, or subpath boundaries, run `npm run docs:api` and update `README.md`, `docs/*.md`, `llms.txt`, and `ARCHITECTURE.md` as applicable so `npm run verify:docs` stays green.
 - **PR Submission**: Ensure `npm run check` passes locally before submitting your Pull Request.
 
 ---

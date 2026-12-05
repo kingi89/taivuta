@@ -21,7 +21,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | :--- | :--- | :--- | :--- |
 | `[DOC-001]` | Synchronize `ARCHITECTURE.md` with Current Engine Implementation | P1 | ✅ Completed (rewrote `ARCHITECTURE.md` for contributors with accurate 6-subpath DAG, `StemParadigm` contract, 11+3 case inventory, regex-anchored gradation, layered person/place/preferences/template architecture, and quick-navigation guide). |
 | `[DOC-002]` | Author Comprehensive User & Preferences Guides (`docs/`) | P1 | ✅ Completed (refined `README.md` pitch, added `docs/getting-started.md`, `docs/user-guide.md`, `docs/preferences-guide.md`, root `llms.txt`, and `scripts/generate-api-docs.ts` generating deterministic `docs/api/*.md` across all 6 subpaths). |
-| `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P1 | Add a zero-dependency script wired into `npm run check` that extracts and validates code examples from `README.md`, `docs/*.md`, and TSDoc `@example` blocks. |
+| `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P1 | ✅ Completed (added zero-dependency `scripts/verify-docs.ts` and `scripts/verify-doc-examples.ts` wired as Gate 8 of `npm run check`, verifying `docs/api/*.md` freshness, public case/option coverage, zero internal symbol leaks, Markdown links/anchors, and executable/typechecked code examples, plus documentation sync triggers in `CONTRIBUTING.md`). |
 | `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | Freeze `NATURE_NOUN_RULES` (and rule objects) in `src/morphology/nature-nouns.ts` and protect `WORD_DERIVED_GIVEN_NAMES` in `src/preferences/ambiguous-names.data.ts` against accidental downstream mutation. |
 | `[BUG-018]` | Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()` | P2 | Update `hasPersonOptions()` in `src/cases/inflect.ts` so explicit `tarStem`, `colon`, or `harmony` options are honored instead of being silently dropped on place-like tokens. |
 | `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | Add trailing `$` anchors to the `tt` and `kk` checks in `src/morphology/gradation.ts` so earlier-syllable geminates do not suppress final-syllable qualitative gradation in compounds. |
@@ -57,12 +57,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.5.0)
-
-### `[TEST-004]` Automated Documentation Example Verification (`scripts/verify-docs.ts`)
-- **Priority**: `P1`
-- **Affected Components**: `scripts/verify-docs.ts`, `package.json`, `CONTRIBUTING.md`
-- **Problem**: Code examples in `README.md`, `docs/*.md`, and TSDoc `@example` blocks can drift out of sync with public signatures or inflection outputs as morphology rules evolve.
-- **Desired Behavior**: Add a zero-dependency `scripts/verify-docs.ts` runner integrated into `npm run check` that extracts TypeScript/JavaScript examples from `README.md`, `docs/*.md`, and `src/**/*.ts` TSDoc `@example` blocks, verifies compilation/execution against the built package and inline comment expectations (e.g., `// "Matin"`), and fails with relative paths and line numbers on mismatches.
 
 ### `[SEC-005]` Freeze Exported Static Registries Against Runtime Mutation
 - **Priority**: `P2`
