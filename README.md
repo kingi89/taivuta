@@ -110,7 +110,7 @@ See [SECURITY.md](SECURITY.md) for all 7 consumer trust guarantees, supported ve
 ### Deprecation Policy
 - Deprecated APIs will remain functional for at least one minor release cycle during `0.y.z` development, and until the next major version after `1.0.0`.
 - Deprecated methods emit runtime warnings strictly in non-production environments (`process.env.NODE_ENV !== 'production'`) to keep production builds lean and silent.
-- For complete details, see our [API Evolution & Deprecation Policy](CONTRIBUTING.md#api-evolution--deprecation-policy).
+- For complete details, see our [API Evolution & Deprecation Policy](CONTRIBUTING.md#3-api-evolution--deprecation-policy).
 
 ---
 
