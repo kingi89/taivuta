@@ -1,0 +1,35 @@
+# taivuta
+
+> Zero-dependency TypeScript library for Finnish proper noun inflection, place local-case detection (`sisä-` vs. `ulkopaikallissijat`), name-holder disambiguation, and template interpolation.
+
+## Code Generation Rules
+
+- **Zero Runtime Dependencies**: `taivuta` ships with `dependencies: {}` and supports ESM (`import`), CommonJS (`require()`), and TypeScript (`>= ES2022`, Node `>= 18`).
+- **Exact Subpath Imports Only**: Import strictly from the 6 public package entry points (`taivuta`, `taivuta/person`, `taivuta/place`, `taivuta/preferences`, `taivuta/template`, `taivuta/morphology`). Never import internal files under `src/`.
+- **Smart Place Cases**: Always prefer `'local'` (*in/at*), `'localFrom'` (*from*), and `'localTo'` (*to*) for place names instead of hardcoding `'inessive'`/`'adessive'`, so municipalities (*Helsingissä* vs. *Tampereella*) resolve automatically.
+- **Disambiguating Single-Word Names**: Pass `{ role: 'givenName' | 'surname' | 'person' | 'place' }` (or `{$var:case:role}` in `format()`) when single-word nature surnames (*Lahti*, *Niemi*, *Tuuli*) could be mistaken for places or given names.
+- **Name-Holder Preferences**: `taivuta` works with zero configuration using Kotus linguistic defaults; when onboarding users, store `option.params` (from `detectNameDisambiguation()`) and pass it to `inflect()`, `inflectPerson()`, `format()`, or `t`.
+- **Encode-After-Inflect Security Boundary**: `taivuta` outputs plain Unicode text verbatim (without HTML/SQL escaping, synthesizing Kotus typographic `’` `U+2019` and `:` `U+003A` where appropriate). Always HTML-escape or validate URLs **after** calling `taivuta`.
+
+## Guides
+
+- [Quickstart (README)](README.md): Library pitch, hero quickstart, subpath footprint budgets, and documentation map.
+- [Getting Started](docs/getting-started.md): Novice-friendly setup in ESM, CommonJS, and TypeScript with English-intent case cheat sheet and UI recipes.
+- [User Guide](docs/user-guide.md): Comprehensive reference for all 11+3 cases, options, template syntax, modular subpaths, and edge-case/fallback behavior.
+- [Preferences & Disambiguation Guide](docs/preferences-guide.md): Onboarding UI detection, storing user declension choices (`taivuta/preferences`), and runtime application.
+- [Security Policy](SECURITY.md): Output-encoding boundaries, `1,000,000`-char ceiling, non-throwing contract, and vulnerability reporting.
+
+## API Reference
+
+- [API Reference Index](docs/api/README.md): Overview of all 6 published subpaths and public semver boundary.
+- [`taivuta` (Root)](docs/api/root.md): Unified `inflect()`, `detectEntityRole()`, `format()`, `t`, `createTemplateEngine()`, and re-exported person/place/morphology APIs.
+- [`taivuta/person`](docs/api/person.md): Lightweight personal-name inflection (`inflectPerson()`, `getPersonParadigm()`, `resolvePersonPreference()`).
+- [`taivuta/place`](docs/api/place.md): Municipality, region, country, and toponym inflection (`inflectPlace()`, `detectLocalCase()`).
+- [`taivuta/preferences`](docs/api/preferences.md): Ambiguity detection (`detectNameDisambiguation()`, `isAmbiguousName()`, `getNamePreferenceOptions()`).
+- [`taivuta/template`](docs/api/template.md): Minimal dependency-injected formatter factory (`createTemplateEngine()`).
+- [`taivuta/morphology`](docs/api/morphology.md): Low-level vowel harmony, consonant gradation, stem analysis, and `StemParadigm` primitives.
+
+## Optional
+
+- [Architecture & Design Principles](ARCHITECTURE.md): Contributor overview of module DAG, `StemParadigm`, and domain engines.
+- [Changelog](CHANGELOG.md): Release history and upcoming deprecations.

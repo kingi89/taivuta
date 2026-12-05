@@ -7,20 +7,25 @@
 
 ---
 
-## Overview
+## Why `taivuta`?
 
-When localizing applications into Finnish, inserting proper nouns into templates frequently results in awkward or unidiomatic phrasing to avoid grammatical inflection (e.g. *"Käyttäjällä Erkki on tänään syntymäpäivä"* or *"Matkusta kohteeseen Tampere"*). 
+In Finnish, names and places change endings depending on grammatical role—and cities follow different spatial conventions (*Helsinki* uses *"in"* $\to$ *Helsingissä*, while *Tampere* uses *"on"* $\to$ *Tampereella*). Apps without proper inflection end up with stiff, robotic phrasing:
 
-**`taivuta`** generates native-sounding Finnish messages (*"Tänään on Erkin syntymäpäivä"*, *"Matkusta Tampereelle"* or *"Turkuun"*) by automatically handling Finnish nominal morphology, consonant gradation (*astevaihtelu*), and local case detection (*sisä-* vs *ulkopaikallissijat*).
+| UI Intent | Without `taivuta` | With `taivuta` |
+| :--- | :--- | :--- |
+| `"Erkki's birthday"` | *"Käyttäjällä Erkki on syntymäpäivä"* | *"Tänään on **Erkin** syntymäpäivä!"* |
+| `"Travel to Tampere / Helsinki"` | *"Matkusta kohteeseen Tampere"* | *"Matkusta **Tampereelle**!"* / *"**Helsinkiin**!"* |
+| `"Send a message to Satu"` | *"Viesti käyttäjälle Satu"* | *"Lähetä viesti **Sadulle**!"* (or ***Satulle**!*) |
+
+**`taivuta`** handles Finnish inflection and place-case selection behind a dead-simple API—no Finnish grammar knowledge required.
 
 ### Key Features
 
-- **Zero Runtime Dependencies**: Published package contains zero external dependencies (`dependencies: {}`).
-- **Modular Subpath Architecture**: Import only what you need (`taivuta/person`, `taivuta/place`, `taivuta/template`, `taivuta/morphology`) to keep bundle footprints minimal.
-- **Place Name Inflection & Local Case Detection**: Automatically determines whether a place uses internal local cases (*Turussa*) or external local cases (*Tampereella*), covering all official Finnish municipalities and geographic toponyms.
-- **Person Name Inflection**: Handles consonant gradation (*k/p/t*), vowel harmony, *s*-stems, *-nen* surnames, nature noun surnames, and foreign names.
-- **Template Engine**: Formats strings using expressive syntax (`{$name:case[:role]}`) or tagged template literals (`` t`...` ``), with an isolated factory (`createTemplateEngine`) for zero-dataset custom builds.
-- **Dual Module Output**: First-class ESM (`.mjs`) and CommonJS (`.cjs`) builds with TypeScript declaration maps (`.d.ts`).
+- **Zero Finnish Prerequisite**: Express intent cleanly (`genitive`, `allative`, `local`, `localFrom`, `localTo`) without writing grammar rules.
+- **Zero Runtime Dependencies**: Ships with `dependencies: {}` and pure, non-mutating, non-throwing functions.
+- **Smart Place Cases**: Covers all official Finnish municipalities, administrative regions, countries, and toponyms automatically.
+- **Opt-In Name-Holder Preferences**: Sensible linguistic defaults out of the box, with `taivuta/preferences` when users want a choice (*Satu* $\to$ *Sadulle* vs. *Satulle*).
+- **Modular & Dual-Format**: First-class ESM (`.mjs`), CommonJS (`.cjs`), and TypeScript (`.d.ts`) across 6 tree-shakeable subpaths.
 
 ---
 
@@ -34,93 +39,27 @@ npm install taivuta
 
 ## Quickstart
 
-### 1. Unified Inflection & Templates
-
 ```typescript
 import { inflect, format, t } from 'taivuta';
 
-// Automatic role detection (person vs. place)
+// Inflect a person or place in one call
 inflect('Erkki', 'genitive');                  // "Erkin"
-inflect('Virtanen', 'partitive');              // "Virtasta"
 inflect('Tampere', 'local');                   // "Tampereella"
 inflect('Helsinki', 'localTo');                // "Helsinkiin"
 
-// Template string formatting
+// Format UI strings safely in a single pass
 format('Tänään on {$user:genitive} syntymäpäivä!', { user: 'Erkki' });
 // "Tänään on Erkin syntymäpäivä!"
 
 format('Tervetuloa {$city:localTo}!', { city: 'Tampere' });
 // "Tervetuloa Tampereelle!"
 
-// Tagged template literals
-const user = 'Liisa';
-const city = 'Rovaniemi';
-t`Onnea ${[user, 'genitive']} päivänä! Terveisiä ${[city, 'localFrom']}!`;
-// "Onnea Liisan päivänä! Terveisiä Rovaniemeltä!"
-
-// Nameholder inflection preferences
-format('Lähetä viesti {$user:allative}!', { user: 'Satu' }, {
-  preferences: { user: 'no-gradation' }
-}); // "Lähetä viesti Satulle!" (instead of default "Sadulle")
+// Or compose inline with the tagged template helper
+t`Terveisiä ${['Rovaniemi', 'localFrom']}!`;
+// "Terveisiä Rovaniemeltä!"
 ```
 
-### 2. Name Holder Preferences & Disambiguation (`taivuta/preferences`)
-
-In Finnish, not all personal names can be unambiguously inflected by grammar rules alone:
-- **The Name Holder is the Authority**: Under Finnish linguistic customs, the name holder themselves is the ultimate authority on how their own name inflects. For example, one person named *Satu* might prefer traditional consonant gradation (*"Sadulle"*), while another prefers ungradated inflection (*"Satulle"*). Similarly, *Lucas* can be declined as *Lucasin* or *Lucaksen*.
-- **Opt-in Preference Handling**: `taivuta` supports detecting these ambiguities during user onboarding or profile creation, and applying the user's stored preference when generating messages.
-- **Zero Configuration Needed**: If your application does not collect user preferences or you cannot bother with disambiguation, that is completely fine! `taivuta` automatically applies safe, idiomatic linguistic defaults that sound natural in everyday Finnish.
-
-When building user onboarding or account settings, use `taivuta/preferences` to detect ambiguous names and prompt the user:
-
-```typescript
-import { detectNameDisambiguation, getNamePreferenceOptions } from 'taivuta/preferences';
-import { format, t } from 'taivuta';
-
-// 1. Detect during sign-in or profile saving
-const disambiguation = detectNameDisambiguation('Satu');
-if (disambiguation?.isAmbiguous) {
-  // Present options to the user in a radio button group:
-  // Option 1: "Sadun, Sadulle" (default / consonant gradation)
-  // Option 2: "Satun, Satulle" (no gradation)
-  console.log(disambiguation.options.map(opt => opt.label));
-}
-
-// 2. Apply stored preference in UI notifications and messages
-const selectedPreference = 'no-gradation';
-
-// Using format()
-format('Lähetä paketti {$user:allative}!', { user: 'Satu' }, {
-  preferences: { user: selectedPreference }
-}); // "Lähetä paketti Satulle!"
-
-// Using tagged template literal t
-t`Soita ${['Satu', 'allative', { preference: selectedPreference }]}!`;
-// "Soita Satulle!"
-```
-
-### 3. Modular Subpaths
-
-For bundle-constrained applications, import dedicated subpaths directly:
-
-```typescript
-// Person names only (omits municipality dataset, < 12 kB budget)
-import { inflectPerson } from 'taivuta/person';
-inflectPerson('Matti', 'genitive');            // "Matin"
-inflectPerson('Tuomas', 'illative');           // "Tuomakseen"
-
-// Place names and local cases (< 25 kB budget)
-import { inflectPlace, detectLocalCase } from 'taivuta/place';
-detectLocalCase('Tampere');                    // "on"  (Tampereella)
-inflectPlace('Turku', 'local');                // "Turussa"
-
-// Featherweight template engine bound to a custom inflector (< 2 kB budget)
-import { createTemplateEngine } from 'taivuta/template';
-const { format: formatPerson } = createTemplateEngine(inflectPerson);
-formatPerson('Hei {$name:allative}!', { name: 'Satu' }); // "Hei Sadulle!"
-```
-
-For advanced morphology primitives (`weakenConsonants`, `StemParadigm`, `assembleCase`), see [Architecture & Design Principles](ARCHITECTURE.md).
+Want to support optional user-chosen name preferences (*Sadulle* vs. *Satulle*) or import minimal subpaths (`taivuta/person`, `taivuta/place`, `taivuta/template`)? See the **[Getting Started Guide](docs/getting-started.md)** or **[Preferences Guide](docs/preferences-guide.md)**.
 
 ---
 
@@ -152,12 +91,15 @@ See [SECURITY.md](SECURITY.md) for all 7 consumer trust guarantees, supported ve
 
 ## Documentation & Guides
 
-- [Architecture & Design Principles](ARCHITECTURE.md): Deep dive into the `StemParadigm` morphological engine, consonant gradation anchoring, and modular bundle boundaries.
-- [Security Policy](SECURITY.md): Consumer trust guarantees, output-encoding boundaries, supported versions, and vulnerability reporting.
-- [Contributing Guide](CONTRIBUTING.md): Development environment setup, quality gates, and pull request conventions.
-- [Changelog](CHANGELOG.md): Detailed release history adhering to Keep a Changelog.
-- [Attribution & Sources](ATTRIBUTION.md): Citations and licenses for linguistic open data sources.
-- [Authors](AUTHORS): Maintainers and contributors.
+- **[Getting Started](docs/getting-started.md)**: 5-minute setup guide for ESM, CommonJS, and TypeScript—start inflecting without knowing Finnish.
+- **[User Guide](docs/user-guide.md)**: Complete case reference, options, template syntax, modular subpaths, and edge-case/fallback contracts.
+- **[Preferences & Disambiguation Guide](docs/preferences-guide.md)**: Onboarding UX, storing user choices, and applying name-holder preferences (`taivuta/preferences`).
+- **[API Reference](docs/api/README.md)** ([`llms.txt`](llms.txt)): Complete public TypeScript & JavaScript API reference across all 6 subpaths.
+- **[Security Policy](SECURITY.md)**: Consumer trust guarantees, output-encoding boundaries, supported versions, and vulnerability reporting.
+- **[Architecture & Design Principles](ARCHITECTURE.md)**: Contributor overview of the `StemParadigm` morphological engine and subpath DAG.
+- **[Contributing Guide](CONTRIBUTING.md)**: Development environment setup, quality gates, and pull request conventions.
+- **[Changelog](CHANGELOG.md)**: Detailed release history adhering to Keep a Changelog.
+- **[Attribution & Sources](ATTRIBUTION.md)** & **[Authors](AUTHORS)**: Open data citations, licenses, and maintainers.
 
 ---
 
