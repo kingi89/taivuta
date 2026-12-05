@@ -35,6 +35,9 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[DOC-006]` | Surface Core Functions First in `docs/api/root.md` & Fix TSDoc Gaps (Agentic-First) | P2 | Update `scripts/generate-api-docs.ts` so `docs/api/root.md` and `docs/api/README.md` lead with core functions (`inflect`, `format`, `t`, `inflectPerson`, `inflectPlace`, `detectLocalCase`, `detectEntityRole`, `createTemplateEngine`) above advanced morphology primitives, enrich `GrammaticalCase`/`PlaceLocalCase` TSDoc comments with plain-English UI intents for `.d.ts`/AI-agent discovery (single canonical `CaseName` union, no duplicate aliases), fix missing/mismatched `@param` tags on `inflectPerson`/`format` and `KELA` → `KELAlle` casing, and refresh `llms.txt`. |
 | `[DOC-007]` | Add "Which Import Should I Use?" Subpath Decision Guide | P2 | Add a concise 5-row goal-to-import chooser table at the top of `docs/user-guide.md` §1 (linked from `docs/getting-started.md`) mapping common developer scenarios to the right subpath without exposing internal browser IIFE bundles. |
 | `[DOC-008]` | Add Real-World App & i18n Integration Recipes | P2 | Add concise copy-pasteable integration patterns for React/JSX, `i18next` / `react-i18next` custom formatters, and transactional HTML email templates (demonstrating encode-after-inflect) in `docs/user-guide.md` or `docs/integrations.md`, linked from `README.md` and `llms.txt`. |
+| `[BUG-028]` | Fix `tsup` Parallel `clean` Race, Consolidate DTS Pass & Verify `"exports"` Files | P2 | Set `clean: false` in `tsup.config.ts`, pre-clean `dist/` once synchronously before `tsup` in `package.json`, consolidate ESM/CJS/DTS entries into a single `dts: true` pass to prevent parallel Rollup DTS contention/races, and verify every `package.json` `"exports"` target (`.d.ts`, `.mjs`, `.cjs`) exists on disk in `scripts/verify-bundle.ts`. |
+| `[OPT-006]` | Batch Consumer TS Verification into Single `ts.createProgram()` in `verify-doc-examples.ts` | P2 | Mount all consumer TypeScript documentation snippets as distinct virtual module files in one `CompilerHost` and one `ts.createProgram()` call in `scripts/verify-doc-examples.ts` (avoiding ~18 redundant full `lib`/types parses per run) to cut `npm run verify:docs` from ~7.2 s to ~1.5 s. |
+| `[OPT-007]` | Eliminate Redundant Doc Verification & Double Test Suite Runs in `npm run check` | P2 | Keep `tests/verify-docs.test.ts` focused on fast unit and synthetic positive/negative checks (leaving full-repo doc verification to Gate 8), reuse `generateApiDocsMap()` in `tests/generate-api-docs.test.ts` instead of calling it 4 times, and remove redundant double test execution between `npm run test` and `npm run test:coverage` inside `npm run check` (cutting total check time from ~76 s to ~11–14 s). |
 
 ### Planned Queue — Milestone v0.6.0: Personal Name Morphology & Disambiguation
 
@@ -146,6 +149,24 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 - **Affected Components**: `docs/user-guide.md` (or `docs/integrations.md`), `README.md`, `llms.txt`
 - **Problem**: Developers wiring `taivuta` into UI frameworks or i18n pipelines lack short, practical integration snippets.
 - **Desired Behavior**: Add concise, runnable-style integration recipes for React/JSX, `i18next` / `react-i18next` custom formatters, and transactional HTML emails (demonstrating encode-after-inflect), linked from `README.md` and `llms.txt`.
+
+### `[BUG-028]` Fix `tsup` Parallel `clean` Race, Consolidate DTS Pass & Verify `"exports"` Files
+- **Priority**: `P2`
+- **Affected Components**: `tsup.config.ts`, `package.json`, `scripts/verify-bundle.ts`
+- **Problem**: `tsup.config.ts` runs three build configs concurrently into `dist/` with `clean: true` on Config #1 while Config #2 concurrently emits subpath `.d.ts`/`.d.cts` files (`build` takes ~5.0 s nominally and up to ~118 s under contention). Under higher CPU load, Config #1's cleanup can wipe subpath declarations after Config #2 writes them, leaving `dist/*/*.d.ts` missing without failing `verify:bundle` or `verify:runtime`.
+- **Desired Behavior**: Set `clean: false` in `tsup.config.ts`, clean `dist/` synchronously before invoking `tsup` in `package.json`, merge ESM/CJS/DTS entries into one `dts: true` build config (leaving `dts: false` on IIFE entries), and assert in `scripts/verify-bundle.ts` that every `types`, `import`, and `require` file in `package.json` `"exports"` exists on disk.
+
+### `[OPT-006]` Batch Consumer TS Verification into Single `ts.createProgram()` in `verify-doc-examples.ts`
+- **Priority**: `P2`
+- **Affected Components**: `scripts/verify-doc-examples.ts`, `tests/verify-docs.test.ts`
+- **Problem**: `typecheckConsumerTsBlock()` creates ~18 separate `ts.createProgram()` instances sequentially, re-parsing `lib.es2022.d.ts`, `@types/node`, and `dist/**/*.d.ts` on every snippet (`verify:docs` takes ~7.2 s on nominal load).
+- **Desired Behavior**: Mount all consumer `ts` example blocks as isolated virtual modules (`__doc_example_0__.ts`..`__doc_example_N__.ts`) in a single `CompilerHost` and single `ts.createProgram()` call, cutting `npm run verify:docs` to ~1.5 s while keeping per-block file/line error reporting identical.
+
+### `[OPT-007]` Eliminate Redundant Doc Verification & Double Test Suite Runs in `npm run check`
+- **Priority**: `P2`
+- **Affected Components**: `tests/verify-docs.test.ts`, `tests/generate-api-docs.test.ts`, `package.json`, `CONTRIBUTING.md`
+- **Problem**: `npm run check` takes ~75.8 s nominally (`test` 8.9 s + `test:coverage` 49.0 s + `verify:docs` 7.2 s) because `tests/verify-docs.test.ts` re-runs full-repo `verifyApiDocsFreshness()`, `verifyApiSurfaceAndLeaks()`, and `verifyExecutableExamples()` inside both `test` and V8-instrumented `test:coverage` (even though `scripts/` contributes 0% to `src/**` coverage and Gate 8 already runs full `verify:docs`), `tests/generate-api-docs.test.ts` calls `generateApiDocsMap()` 4 times, and `npm run check` executes all 243 tests twice back-to-back.
+- **Desired Behavior**: Keep `tests/verify-docs.test.ts` focused on fast unit + synthetic positive/negative tests of the verifier helpers, reuse a single `generateApiDocsMap()` call in `tests/generate-api-docs.test.ts`, and eliminate duplicate execution of `npm run test` and `npm run test:coverage` inside `npm run check` (retaining standalone `npm test`), targeting ~11–14 s total `npm run check` duration.
 
 ---
 
