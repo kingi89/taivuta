@@ -20,7 +20,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | ID | Title | Priority | Target Outcome & Constraints |
 | :--- | :--- | :--- | :--- |
 | `[DOC-001]` | Synchronize `ARCHITECTURE.md` with Current Engine Implementation | P1 | ✅ Completed (rewrote `ARCHITECTURE.md` for contributors with accurate 6-subpath DAG, `StemParadigm` contract, 11+3 case inventory, regex-anchored gradation, layered person/place/preferences/template architecture, and quick-navigation guide). |
-| `[DOC-002]` | Author Comprehensive User & Preferences Guides (`docs/`) | P1 | Create `docs/user-guide.md` (all cases, options, template syntax, role hints, and edge-case/fallback contract matrix) and `docs/preferences-guide.md` (onboarding UX and persistence recipes), linked from `README.md`. |
+| `[DOC-002]` | Author Comprehensive User & Preferences Guides (`docs/`) | P1 | ✅ Completed (refined `README.md` pitch, added `docs/getting-started.md`, `docs/user-guide.md`, `docs/preferences-guide.md`, root `llms.txt`, and `scripts/generate-api-docs.ts` generating deterministic `docs/api/*.md` across all 6 subpaths). |
 | `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P1 | Add a zero-dependency script wired into `npm run check` that extracts and validates code examples from `README.md`, `docs/*.md`, and TSDoc `@example` blocks. |
 | `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | Freeze `NATURE_NOUN_RULES` (and rule objects) in `src/morphology/nature-nouns.ts` and protect `WORD_DERIVED_GIVEN_NAMES` in `src/preferences/ambiguous-names.data.ts` against accidental downstream mutation. |
 | `[BUG-018]` | Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()` | P2 | Update `hasPersonOptions()` in `src/cases/inflect.ts` so explicit `tarStem`, `colon`, or `harmony` options are honored instead of being silently dropped on place-like tokens. |
@@ -57,15 +57,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.5.0)
-
-### `[DOC-002]` Author Comprehensive User & Preferences Guides (`docs/`)
-- **Priority**: `P1`
-- **Affected Components**: `docs/user-guide.md`, `docs/preferences-guide.md`, `README.md`
-- **Problem**: `README.md` covers quick-start usage, but consumers lack in-depth reference documentation for all supported cases, options, template syntax, entity role hints, non-throwing edge-case fallbacks, and end-to-end preference onboarding and storage workflows.
-- **Desired Behavior**:
-  - Author `docs/user-guide.md` covering the full 11+3 case reference, `inflect()` / `inflectPerson()` / `inflectPlace()` options, template syntax (`format()`, `t`, `createFormatter()`), role hints (`'person'`, `'givenName'`, `'surname'`, `'place'`, `'auto'`), and an explicit edge-case/fallback contract matrix.
-  - Author `docs/preferences-guide.md` covering `detectNameDisambiguation()`, multi-dimensional options, onboarding UX flows, serialization/persistence of option IDs and `params`, and safe defaults.
-  - Link both guides prominently from `README.md`.
 
 ### `[TEST-004]` Automated Documentation Example Verification (`scripts/verify-docs.ts`)
 - **Priority**: `P1`
