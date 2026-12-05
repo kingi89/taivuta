@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Deprecated
+- **`TOPONYM_SUFFIX_REGEX` (`taivuta/place`)**: Marked `@internal` and deprecated for consumers; this suffix matcher is an internal implementation detail and will be removed from the public `taivuta/place` export in `v0.6.0`.
+- **`WORD_DERIVED_GIVEN_NAMES` (`taivuta/preferences`)**: Marked `@internal` and deprecated for consumers; use `detectNameDisambiguation()`, `isAmbiguousName()`, and `getNamePreferenceOptions()` instead. This export will be removed from `taivuta/preferences` in `v0.6.0`.
+
+---
+
 ## [0.4.0] - 2026-12-04
 
 ### Added

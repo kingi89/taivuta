@@ -43,6 +43,9 @@ export interface InflectPlaceOptions {
 
 /**
  * Common toponymic settlement and landscape suffixes.
+ *
+ * @internal
+ * @deprecated Since v0.5.0. Internal implementation detail; will be removed from `taivuta/place` exports in v0.6.0.
  */
 export const TOPONYM_SUFFIX_REGEX = /(?:järvi|joki|mäki|vesi|koski|salmi|saari|saaret|niemi|vaara|harju|kangas|suo|lampi|nummi|kylä|linna|lahti|maa|rannikko)$/i;
 

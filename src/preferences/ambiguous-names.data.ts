@@ -13,6 +13,9 @@
  * - Suvi -> Suvin vs. Suven
  * - Lumi -> Lumin vs. Lumen (partitive Lumia vs. Lunta)
  * - Sini -> Sinin vs. Sinen
+ *
+ * @internal
+ * @deprecated Since v0.5.0. Internal implementation detail; will be removed from `taivuta/preferences` exports in v0.6.0.
  */
 export const WORD_DERIVED_GIVEN_NAMES: ReadonlySet<string> = new Set([
   'tuuli',

@@ -12,7 +12,9 @@ const INTERNAL_ONLY_SYMBOLS = [
   'isKnownPersonPreferenceId',
   'EXTERNAL_CASE_MUNICIPALITIES',
   'resolveStandardPlace',
-  'fallbackString'
+  'fallbackString',
+  'TOPONYM_SUFFIX_REGEX',
+  'WORD_DERIVED_GIVEN_NAMES'
 ];
 
 describe('API Markdown Documentation Generator', () => {
@@ -43,7 +45,8 @@ describe('API Markdown Documentation Generator', () => {
     assert.match(placeDoc, /detectLocalCase\("Helsinki"\)/);
 
     assert.match(prefsDoc, /### `detectNameDisambiguation\(\)`/);
-    assert.match(prefsDoc, /### `WORD_DERIVED_GIVEN_NAMES`/);
+    assert.match(prefsDoc, /Proper noun or handle to inspect\./);
+    assert.match(docs.get('person.md') ?? '', /\| 'translative'; \/\/ -ksi/);
   });
 
   it('excludes internal implementation helpers and absolute local paths', () => {

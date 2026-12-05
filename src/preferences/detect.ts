@@ -205,6 +205,19 @@ function buildCartesianOptions(name: string, dimensions: readonly AmbiguityDimen
   return deduplicateOptions(results);
 }
 
+function collectDimensions(name: string): AmbiguityDimension[] {
+  const head = extractInflectingHead(name);
+  const candidates = [
+    detectGradationDimension(head),
+    detectSStemDimension(head),
+    detectTarStemDimension(head),
+    detectVocalicVariantDimension(head),
+    detectAcronymDimension(name, head),
+    detectSymbolHarmonyDimension(name)
+  ];
+  return candidates.filter((dim): dim is AmbiguityDimension => dim !== null);
+}
+
 /**
  * Detects whether a proper noun has morphological inflection ambiguity requiring
  * name-holder disambiguation, returning structured dimensions and ready-to-render options.
@@ -229,19 +242,6 @@ function buildCartesianOptions(name: string, dimensions: readonly AmbiguityDimen
  * }
  * ```
  */
-function collectDimensions(name: string): AmbiguityDimension[] {
-  const head = extractInflectingHead(name);
-  const candidates = [
-    detectGradationDimension(head),
-    detectSStemDimension(head),
-    detectTarStemDimension(head),
-    detectVocalicVariantDimension(head),
-    detectAcronymDimension(name, head),
-    detectSymbolHarmonyDimension(name)
-  ];
-  return candidates.filter((dim): dim is AmbiguityDimension => dim !== null);
-}
-
 export function detectNameDisambiguation(name: string): NameDisambiguation | null {
   const trimmed = sanitizeInput(name);
   if (!trimmed) {

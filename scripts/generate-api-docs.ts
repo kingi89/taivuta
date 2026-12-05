@@ -231,6 +231,23 @@ function formatParamTable(
   });
 }
 
+function getTrailingCommentSuffix(typeDecl: ts.TypeAliasDeclaration): string {
+  const sfText = typeDecl.getSourceFile().text;
+  const ranges = ts.getTrailingCommentRanges(sfText, typeDecl.end);
+  if (!ranges || ranges.length === 0) {
+    return '';
+  }
+  const first = ranges[0];
+  if (!first || first.kind !== ts.SyntaxKind.SingleLineCommentTrivia) {
+    return '';
+  }
+  const between = sfText.slice(typeDecl.end, first.pos);
+  if (between.includes('\n')) {
+    return '';
+  }
+  return ` ${sfText.slice(first.pos, first.end)}`;
+}
+
 function getTypeParamsSuffix(
   typeParameters: ts.NodeArray<ts.TypeParameterDeclaration> | undefined
 ): string {
@@ -323,7 +340,8 @@ function parseExportSymbol(
     const typeParams = getTypeParamsSuffix(typeDecl.typeParameters);
     const body = typeDecl.type.getText().trim();
     const sep = body.startsWith('|') ? '\n  ' : ' ';
-    const declarationText = `type ${name}${typeParams} =${sep}${body}`;
+    const trailing = getTrailingCommentSuffix(typeDecl);
+    const declarationText = `type ${name}${typeParams} =${sep}${body};${trailing}`;
     return { kind: 'type', name, typeParams, summary, deprecated, declarationText, examples };
   }
 
@@ -395,7 +413,7 @@ function renderInterfaceSection(iface: ParsedInterfaceDoc): string {
 function renderTypeAliasSection(alias: ParsedTypeAliasDoc): string {
   const lines: string[] = [`### \`${alias.name}${alias.typeParams}\`\n`];
   appendDeprecatedAndSummary(lines, alias.summary, alias.deprecated);
-  lines.push('```ts\n' + `${alias.declarationText};` + '\n```\n');
+  lines.push('```ts\n' + alias.declarationText + '\n```\n');
   for (const ex of alias.examples) {
     lines.push(`${ex}\n`);
   }
