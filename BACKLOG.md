@@ -19,7 +19,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 | ID | Title | Priority | Target Outcome & Constraints |
 | :--- | :--- | :--- | :--- |
-| `[DOC-001]` | Synchronize `ARCHITECTURE.md` with Current Engine Implementation | P1 | Update `StemParadigm` interface documentation, supported 11+3 case inventory, final-syllable regex gradation explanation, and `-lahti` internal local case classification in `ARCHITECTURE.md`. |
+| `[DOC-001]` | Synchronize `ARCHITECTURE.md` with Current Engine Implementation | P1 | ✅ Completed (rewrote `ARCHITECTURE.md` for contributors with accurate 6-subpath DAG, `StemParadigm` contract, 11+3 case inventory, regex-anchored gradation, layered person/place/preferences/template architecture, and quick-navigation guide). |
 | `[DOC-002]` | Author Comprehensive User & Preferences Guides (`docs/`) | P1 | Create `docs/user-guide.md` (all cases, options, template syntax, role hints, and edge-case/fallback contract matrix) and `docs/preferences-guide.md` (onboarding UX and persistence recipes), linked from `README.md`. |
 | `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P1 | Add a zero-dependency script wired into `npm run check` that extracts and validates code examples from `README.md`, `docs/*.md`, and TSDoc `@example` blocks. |
 | `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | Freeze `NATURE_NOUN_RULES` (and rule objects) in `src/morphology/nature-nouns.ts` and protect `WORD_DERIVED_GIVEN_NAMES` in `src/preferences/ambiguous-names.data.ts` against accidental downstream mutation. |
@@ -57,16 +57,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.5.0)
-
-### `[DOC-001]` Synchronize `ARCHITECTURE.md` with Current Engine Implementation
-- **Priority**: `P1`
-- **Affected Components**: `ARCHITECTURE.md`
-- **Problem**: Several sections of `ARCHITECTURE.md` have drifted from the current engine implementation:
-  1. Section 2 states *"four decoupled subpaths"* while the Mermaid diagram and module table document all 6 subpaths (`taivuta`, `person`, `place`, `preferences`, `template`, `morphology`).
-  2. Section 3 `StemParadigm` shows an outdated 4-tuple with stale property names (`partitiveForm`, `illativeForm`, `harmony`) and omits `nominative`, `defaultSpatialCase`, optional `genitive`, and optional `isPlural`. Its `assembleCase` list also mentions `Abessive`, whereas `taivuta` intentionally supports 11 primary grammatical cases plus 3 contextual spatial cases (`local`, `localFrom`, `localTo`).
-  3. Section 4 describes a `splitSyllables()`-based pipeline, whereas `weakenConsonants()` uses final-syllable-anchored regular expressions.
-  4. Section 5 lists `-lahti` under external suffixes, whereas `-lahti` uses internal local cases in `src/morphology/nature-nouns.ts`.
-- **Desired Behavior**: Update Sections 1–5 of `ARCHITECTURE.md` to accurately document the 6-subpath DAG, current `StemParadigm` interface (`src/morphology/paradigm.ts`), 11+3 case inventory (`src/morphology/assembler.ts`), regex-anchored gradation (`src/morphology/gradation.ts`), and nature-noun/toponym local case rules (`src/morphology/nature-nouns.ts`, `src/place/`).
 
 ### `[DOC-002]` Author Comprehensive User & Preferences Guides (`docs/`)
 - **Priority**: `P1`
