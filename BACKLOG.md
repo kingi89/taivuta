@@ -22,6 +22,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[DOC-001]` | Synchronize `ARCHITECTURE.md` with Current Engine Implementation | P1 | ✅ Completed (rewrote `ARCHITECTURE.md` for contributors with accurate 6-subpath DAG, `StemParadigm` contract, 11+3 case inventory, regex-anchored gradation, layered person/place/preferences/template architecture, and quick-navigation guide). |
 | `[DOC-002]` | Author Comprehensive User & Preferences Guides (`docs/`) | P1 | ✅ Completed (refined `README.md` pitch, added `docs/getting-started.md`, `docs/user-guide.md`, `docs/preferences-guide.md`, root `llms.txt`, and `scripts/generate-api-docs.ts` generating deterministic `docs/api/*.md` across all 6 subpaths). |
 | `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P1 | ✅ Completed (added zero-dependency `scripts/verify-docs.ts` and `scripts/verify-doc-examples.ts` wired as Gate 8 of `npm run check`, verifying `docs/api/*.md` freshness, public case/option coverage, zero internal symbol leaks, Markdown links/anchors, and executable/typechecked code examples, plus documentation sync triggers in `CONTRIBUTING.md`). |
+| `[DOC-004]` | Sharpen `README.md` & `package.json` First Impression ("Lightweight & Dead-Simple") | P1 | Reframe `README.md` and `package.json` tagline to plain Finnish person/place name inflection, add a prominent live demo link, lighten the lower half of `README.md` (keeping hard subpath bundle budget ceilings), and expand `package.json` discovery keywords. |
 | `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | Freeze `NATURE_NOUN_RULES` (and rule objects) in `src/morphology/nature-nouns.ts` and protect `WORD_DERIVED_GIVEN_NAMES` in `src/preferences/ambiguous-names.data.ts` against accidental downstream mutation. |
 | `[BUG-018]` | Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()` | P2 | Update `hasPersonOptions()` in `src/cases/inflect.ts` so explicit `tarStem`, `colon`, or `harmony` options are honored instead of being silently dropped on place-like tokens. |
 | `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | Add trailing `$` anchors to the `tt` and `kk` checks in `src/morphology/gradation.ts` so earlier-syllable geminates do not suppress final-syllable qualitative gradation in compounds. |
@@ -30,6 +31,10 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[SEC-006]` | Strict Boolean Validation for Top-Level `colon`, `doubleOnly`, and `singleKLoss` Options | P2 | Validate `typeof options.colon === 'boolean'` in `src/person/inflect-person.ts` and `=== true` for `doubleOnly`/`singleKLoss` in `src/morphology/gradation.ts` so truthy non-boolean values (e.g. `{ colon: 'false' }`) cannot synthesize `:` on clean inputs or alter gradation, with coupled tests in `tests/security.test.ts`. |
 | `[SEC-007]` | Enforce `Object.hasOwn()` on Preference `params` and `localCase` Property Checks | P2 | Replace prototype-walking `'localCase' in item` and `'params' in item` checks with `Object.hasOwn()`/`safeGet()` in `src/cases/inflect.ts` and `src/person/stem-person.ts` so custom prototypes cannot inject preference fields, with regression coverage in `tests/security.test.ts`. |
 | `[SEC-008]` | Enforce `MAX_INPUT_LENGTH` Ceiling in `assembleCase()` | P2 | Return `paradigm.nominative` unchanged in `src/morphology/assembler.ts` when `paradigm.nominative.length > MAX_INPUT_LENGTH` so oversized fallback paradigms from `getPersonParadigm()`/`getPlaceParadigm()` remain strictly uninflected, with coverage in `tests/security.test.ts`. |
+| `[DOC-005]` | Fix Markdown Portability (`→` on npmjs.com) & Guide Linguistic/Copy Polish | P2 | Replace LaTeX math (`$\to$`, `$O(N)$`) across `README.md` and `docs/*.md` with plain Unicode arrows/text for npmjs.com rendering, fix the `'partitive'` row in `docs/user-guide.md`, replace `'Tampereessa'` overrides with `'Isomäki'`, and trim leftover phrasing/inline bundle numbers in `getting-started.md` and `user-guide.md`. |
+| `[DOC-006]` | Surface Core Functions First in `docs/api/root.md` & Fix TSDoc Gaps | P2 | Update `scripts/generate-api-docs.ts` so `docs/api/root.md` and `docs/api/README.md` lead with core functions (`inflect`, `format`, `t`, `inflectPerson`, `inflectPlace`, `detectLocalCase`, `detectEntityRole`, `createTemplateEngine`) above advanced morphology primitives, fix missing/mismatched `@param` tags on `inflectPerson`/`format` and `KELA` → `KELAlle` casing in TSDoc, and refresh `llms.txt`. |
+| `[DOC-007]` | Add "Which Import Should I Use?" Subpath Decision Guide | P2 | Add a concise 5-row goal-to-import chooser table at the top of `docs/user-guide.md` §1 (linked from `docs/getting-started.md`) mapping common developer scenarios to the right subpath without exposing internal browser IIFE bundles. |
+| `[DOC-008]` | Add Real-World App & i18n Integration Recipes | P2 | Add concise copy-pasteable integration patterns for React/JSX, `i18next` / `react-i18next` custom formatters, and transactional HTML email templates (demonstrating encode-after-inflect) in `docs/user-guide.md` or `docs/integrations.md`, linked from `README.md` and `llms.txt`. |
 
 ### Planned Queue — Milestone v0.6.0: Personal Name Morphology & Disambiguation
 
@@ -106,6 +111,36 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 - **Problem**: `getPersonParadigm()` and `getPlaceParadigm()` return an unanalyzed `StemParadigm` when input exceeds `MAX_INPUT_LENGTH` (`1,000,000` chars), but calling `assembleCase()` directly on that fallback paradigm (or a manually constructed oversized paradigm) still appends case suffixes instead of returning `paradigm.nominative` unchanged.
 - **Desired Behavior**: In `assembleCase()`, return `paradigm.nominative` unchanged whenever `paradigm.nominative.length > MAX_INPUT_LENGTH`, ensuring consistent `1,000,000`-character uninflected behavior across all `taivuta/morphology` and paradigm entry points. Add regression coverage in `tests/security.test.ts`.
 
+### `[DOC-004]` Sharpen `README.md` & `package.json` First Impression ("Lightweight & Dead-Simple")
+- **Priority**: `P1`
+- **Affected Components**: `README.md`, `package.json`
+- **Problem**: The current tagline (*"Finnish proper noun inflection and local case detection library"*), lack of a live demo CTA in `README.md`, and enterprise-heavy lower sections (Unicode code points, $O(N)$ notation, mixed consumer/contributor links, deprecation policy prose) obscure the lightweight, dead-simple developer experience on first glance.
+- **Desired Behavior**: Reframe the tagline in `README.md` and `package.json` around plain Finnish person and place name inflection, add a prominent live demo link (`https://kingi89.github.io/taivuta/`) near the top of `README.md`, condense the lower half of `README.md` while keeping the hard subpath bundle budget ceilings (`< 32 kB`, `< 12 kB`, etc.), and expand `package.json` `"keywords"`.
+
+### `[DOC-005]` Fix Markdown Portability (`→` on npmjs.com) & Guide Linguistic/Copy Polish
+- **Priority**: `P2`
+- **Affected Components**: `README.md`, `docs/getting-started.md`, `docs/user-guide.md`, `docs/preferences-guide.md`
+- **Problem**: Raw LaTeX (`$\to$`, `$O(N)$`) fails to render on npmjs.com, `docs/user-guide.md` lists non-partitive UI examples on the `'partitive'` row and unnatural `"Tampereessa"` override examples, `docs/getting-started.md` still repeats *"even if you do not speak Finnish"*, and `docs/user-guide.md` mentions inline bundle sizes that can drift.
+- **Desired Behavior**: Replace LaTeX math with plain Unicode `→` and `O(N)` / plain prose across `README.md` and `docs/*.md`, replace `'partitive'` intents in `docs/user-guide.md` with authentic Finnish partitive examples, use `'Isomäki'` for district `localCase` override examples, and trim the leftover phrasing and inline bundle sizes.
+
+### `[DOC-006]` Surface Core Functions First in `docs/api/root.md` & Fix TSDoc Gaps
+- **Priority**: `P2`
+- **Affected Components**: `scripts/generate-api-docs.ts`, `src/person/inflect-person.ts`, `src/index.ts`, `src/cases/types.ts`, `llms.txt`, `tests/generate-api-docs.test.ts`, `docs/api/*.md`
+- **Problem**: Generated `docs/api/root.md` lists `getStatus()` and 7 low-level morphology primitives before `inflect()`, `format()`, and `t()`; `inflectPerson()` and `format()` show blank `@param` description cells in generated tables; `PersonPreferenceParams.colon` TSDoc shows `KELA → Kelalle` instead of `KELAlle`; and `llms.txt` opens with Finnish grammar jargon.
+- **Desired Behavior**: Reorder `docs/api/root.md` (and `docs/api/README.md` summary order) to present Core API functions first ahead of Advanced Morphology Primitives & Metadata (with a quick jump list), align `@param` docs and TSDoc examples in source, regenerate `docs/api/*.md`, and refresh `llms.txt` opening copy.
+
+### `[DOC-007]` Add "Which Import Should I Use?" Subpath Decision Guide
+- **Priority**: `P2`
+- **Affected Components**: `docs/user-guide.md`, `docs/getting-started.md`
+- **Problem**: New developers lack an immediate goal-to-subpath lookup before reading full environment setup examples.
+- **Desired Behavior**: Add a concise 5-row chooser table at the top of `docs/user-guide.md` §1 (linked from `docs/getting-started.md`) mapping developer goals to `taivuta`, `taivuta/person`, `taivuta/place`, `taivuta/template`, `taivuta/preferences`, and `taivuta/morphology`, while keeping `dist/index.global.js` internal and undocumented.
+
+### `[DOC-008]` Add Real-World App & i18n Integration Recipes
+- **Priority**: `P2`
+- **Affected Components**: `docs/user-guide.md` (or `docs/integrations.md`), `README.md`, `llms.txt`
+- **Problem**: Developers wiring `taivuta` into UI frameworks or i18n pipelines lack short, practical integration snippets.
+- **Desired Behavior**: Add concise, runnable-style integration recipes for React/JSX, `i18next` / `react-i18next` custom formatters, and transactional HTML emails (demonstrating encode-after-inflect), linked from `README.md` and `llms.txt`.
+
 ---
 
 ## 3. Icebox (P3: Future Explorations)
@@ -113,3 +148,5 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 - **`[ICE-006]` All-Caps Nature-Noun Casing Preservation (`JÄRVI`)**: Investigate preserving uppercase stem characters in `capitalizeForm()` (`src/morphology/nature-nouns.ts`) so all-uppercase tokens like `JÄRVI` do not drop casing to `Järven`.
 - **`[ICE-007]` Stacked `Uusi-` + Solid `Uusi*` Place Compounds (`Uusi-Uusikaupunki`)**: Consider delegating the trailing head in `inflectCompoundPrefixes()` (`src/place/inflect-place.ts`) through `inflectUnhyphenatedPrefixCompound()` before `resolveStandardPlace()`.
 - **`[ICE-008]` Publish Consumer Docs & `llms.txt` on GitHub Pages**: Extend `.github/workflows/deploy-demo.yml` to publish `docs/` (including generated `docs/api/`) and `llms.txt` alongside the interactive demo on GitHub Pages.
+- **`[ICE-009]` Demo-to-Docs Loop & Live Copyable Code Snippet in `demo/index.html`**: Add header links from the interactive demo back to `README.md`, `docs/getting-started.md`, and `docs/preferences-guide.md`, and render a live copyable one-liner reflecting the current demo input and options (pairs with `[ICE-008]`).
+- **`[ICE-010]` Explore Exposing Browser IIFE Global Bundle (`dist/index.global.js`)**: Evaluate supporting and documenting `dist/index.global.js` (and `dist/preferences/index.global.js`) as an official `<script>` / CDN global distribution target rather than an internal demo-only build artifact.
