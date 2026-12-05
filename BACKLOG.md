@@ -127,3 +127,4 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 - **`[ICE-006]` All-Caps Nature-Noun Casing Preservation (`JÄRVI`)**: Investigate preserving uppercase stem characters in `capitalizeForm()` (`src/morphology/nature-nouns.ts`) so all-uppercase tokens like `JÄRVI` do not drop casing to `Järven`.
 - **`[ICE-007]` Stacked `Uusi-` + Solid `Uusi*` Place Compounds (`Uusi-Uusikaupunki`)**: Consider delegating the trailing head in `inflectCompoundPrefixes()` (`src/place/inflect-place.ts`) through `inflectUnhyphenatedPrefixCompound()` before `resolveStandardPlace()`.
+- **`[ICE-008]` Publish Consumer Docs & `llms.txt` on GitHub Pages**: Extend `.github/workflows/deploy-demo.yml` to publish `docs/` (including generated `docs/api/`) and `llms.txt` alongside the interactive demo on GitHub Pages.

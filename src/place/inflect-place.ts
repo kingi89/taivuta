@@ -88,21 +88,6 @@ function normalizeForeignAccents(name: string): string {
     .replace(/č/g, 'c');
 }
 
-/**
- * Detects whether a Finnish place name conventionally takes internal local cases
- * (sisäpaikallissijat: inessiivi, elatiivi, illatiivi) or external local cases
- * (ulkopaikallissijat: adessiivi, ablatiivi, allatiivi).
- *
- * @param place - The nominative place name (e.g. "Helsinki", "Tampere", "Alajärvi").
- * @returns 'in' for internal cases, 'on' for external cases.
- *
- * @example
- * ```ts
- * detectLocalCase("Helsinki"); // "in" (Helsingissä)
- * detectLocalCase("Tampere");  // "on" (Tampereella)
- * detectLocalCase("Alajärvi"); // "on" (Alajärvellä)
- * ```
- */
 function hasExternalLocalCase(place: string): boolean {
   const normalized = normalizeForeignAccents(place);
   return (
@@ -148,6 +133,21 @@ function detectHyphenatedHeadCase(place: string): LocalCaseType | null {
   return detectKnownPlaceCase(place.slice(hyphenIdx + 1));
 }
 
+/**
+ * Detects whether a Finnish place name conventionally takes internal local cases
+ * (sisäpaikallissijat: inessiivi, elatiivi, illatiivi) or external local cases
+ * (ulkopaikallissijat: adessiivi, ablatiivi, allatiivi).
+ *
+ * @param place - The nominative place name (e.g. "Helsinki", "Tampere", "Alajärvi").
+ * @returns 'in' for internal cases, 'on' for external cases.
+ *
+ * @example
+ * ```ts
+ * detectLocalCase("Helsinki"); // "in" (Helsingissä)
+ * detectLocalCase("Tampere");  // "on" (Tampereella)
+ * detectLocalCase("Alajärvi"); // "on" (Alajärvellä)
+ * ```
+ */
 export function detectLocalCase(place: string): LocalCaseType {
   const trimmed = sanitizeInput(place);
   if (!trimmed) {
