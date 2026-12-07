@@ -158,40 +158,71 @@ function loadCompilerOptions(rootDir: string): ts.CompilerOptions {
   return ts.parseJsonConfigFileContent(configFile.config, ts.sys, rootDir).options;
 }
 
-function typecheckConsumerTsBlock(
-  block: CodeBlock,
+interface IndexedBlock {
+  readonly index: number;
+  readonly block: CodeBlock;
+}
+
+function isConsumerTsBlock(block: CodeBlock): boolean {
+  return (
+    !block.relFile.startsWith('docs/api/') &&
+    (block.lang === 'ts' || block.lang === 'typescript') &&
+    /\bimport\b/.test(block.code)
+  );
+}
+
+function typecheckConsumerTsBlocks(
+  entries: readonly IndexedBlock[],
   rootDir: string,
   baseOptions: ts.CompilerOptions
-): string[] {
-  const virtualFile = path.join(rootDir, '__doc_example__.ts');
+): Map<number, string[]> {
+  const errorsByIndex = new Map<number, string[]>();
+  if (entries.length === 0) {
+    return errorsByIndex;
+  }
+
+  const virtualFiles = new Map<string, IndexedBlock>();
+  for (const entry of entries) {
+    virtualFiles.set(path.resolve(rootDir, `__doc_example_${entry.index}__.ts`), entry);
+  }
+
   const host = ts.createCompilerHost(baseOptions, true);
   const origGetSourceFile = host.getSourceFile.bind(host);
   const origFileExists = host.fileExists.bind(host);
 
   host.fileExists = (fileName): boolean =>
-    path.resolve(fileName) === virtualFile || origFileExists(fileName);
+    virtualFiles.has(path.resolve(fileName)) || origFileExists(fileName);
   host.getSourceFile = (fileName, target, onError, shouldCreate): ts.SourceFile | undefined => {
-    if (path.resolve(fileName) === virtualFile) {
-      return ts.createSourceFile(fileName, block.code, target, true);
+    const entry = virtualFiles.get(path.resolve(fileName));
+    if (entry) {
+      return ts.createSourceFile(fileName, entry.block.code, target, true);
     }
     return origGetSourceFile(fileName, target, onError, shouldCreate);
   };
 
-  const program = ts.createProgram([virtualFile], baseOptions, host);
-  const sf = program.getSourceFile(virtualFile);
-  if (!sf) {
-    return [];
+  const program = ts.createProgram([...virtualFiles.keys()], baseOptions, host);
+  for (const [virtualPath, { index, block }] of virtualFiles.entries()) {
+    const sf = program.getSourceFile(virtualPath);
+    if (!sf) {
+      continue;
+    }
+    const diags = [
+      ...program.getSyntacticDiagnostics(sf),
+      ...program.getSemanticDiagnostics(sf)
+    ];
+    if (diags.length > 0) {
+      errorsByIndex.set(
+        index,
+        diags.map((diag) => {
+          const line = diag.file && diag.start !== undefined
+            ? diag.file.getLineAndCharacterOfPosition(diag.start).line
+            : 0;
+          return `${block.relFile}:${block.startLine + line} TS error: ${ts.flattenDiagnosticMessageText(diag.messageText, ' ')}`;
+        })
+      );
+    }
   }
-  const diags = [
-    ...program.getSyntacticDiagnostics(sf),
-    ...program.getSemanticDiagnostics(sf)
-  ];
-  return diags.map((diag) => {
-    const line = diag.file && diag.start !== undefined
-      ? diag.file.getLineAndCharacterOfPosition(diag.start).line
-      : 0;
-    return `${block.relFile}:${block.startLine + line} TS error: ${ts.flattenDiagnosticMessageText(diag.messageText, ' ')}`;
-  });
+  return errorsByIndex;
 }
 
 function formatExpectError(relFile: string, absLine: number, actual: unknown, expected: unknown): string {
@@ -250,17 +281,29 @@ export function verifyExampleBlocks(
     Object.assign(ambientApi, req(spec.specifier));
   }
 
-  const compilerOptions = loadCompilerOptions(rootDir);
+  const consumerTsEntries: IndexedBlock[] = [];
+  for (let i = 0; i < blocks.length; i += 1) {
+    const block = blocks[i];
+    if (block && isConsumerTsBlock(block)) {
+      consumerTsEntries.push({ index: i, block });
+    }
+  }
+
+  const tsErrorsByIndex = consumerTsEntries.length > 0
+    ? typecheckConsumerTsBlocks(consumerTsEntries, rootDir, loadCompilerOptions(rootDir))
+    : new Map<number, string[]>();
+
   const errors: string[] = [];
   let assertionCount = 0;
 
-  for (const block of blocks) {
-    if (
-      !block.relFile.startsWith('docs/api/') &&
-      (block.lang === 'ts' || block.lang === 'typescript') &&
-      /\bimport\b/.test(block.code)
-    ) {
-      errors.push(...typecheckConsumerTsBlock(block, rootDir, compilerOptions));
+  for (let i = 0; i < blocks.length; i += 1) {
+    const block = blocks[i];
+    if (!block) {
+      continue;
+    }
+    const tsErrors = tsErrorsByIndex.get(i);
+    if (tsErrors) {
+      errors.push(...tsErrors);
     }
     const res = executeExampleBlock(block, ambientApi, req);
     errors.push(...res.errors);

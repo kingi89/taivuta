@@ -131,21 +131,29 @@ describe('Documentation Example Verifier (scripts/verify-doc-examples.ts)', () =
     assert.ok(result.assertionCount > 0);
   });
 
-  it('flags mismatched inline assertions and invalid TypeScript types in example blocks', () => {
+  it('isolates batched consumer TS blocks and attributes mismatched assertions and TS errors per block', () => {
     const result = verifyExampleBlocks(
       [
+        {
+          relFile: 'docs/valid.md',
+          lang: 'ts',
+          startLine: 1,
+          code: "import { inflect } from 'taivuta';\nconst word = 'Erkki';\ninflect(word, 'genitive'); // \"Erkin\""
+        },
         {
           relFile: 'docs/fake.md',
           lang: 'ts',
           startLine: 10,
-          code: 'import { inflect } from \'taivuta\';\ninflect(\'Erkki\', \'genitive\'); // "Wrong"\ninflect(\'Erkki\', \'not-a-case\');'
+          code: "import { inflect } from 'taivuta';\nconst word = 'Erkki';\ninflect(word, 'genitive'); // \"Wrong\"\ninflect(word, 'not-a-case');"
         }
       ],
       ROOT_DIR
     );
 
+    assert.equal(result.blockCount, 2);
+    assert.equal(result.assertionCount, 2);
     assert.equal(result.errors.length, 2);
-    assert.match(result.errors[0] ?? '', /^docs\/fake\.md:12 TS error:/);
-    assert.match(result.errors[1] ?? '', /^docs\/fake\.md:11 expected "Wrong", got "Erkin"$/);
+    assert.match(result.errors[0] ?? '', /^docs\/fake\.md:13 TS error:/);
+    assert.match(result.errors[1] ?? '', /^docs\/fake\.md:12 expected "Wrong", got "Erkin"$/);
   });
 });
