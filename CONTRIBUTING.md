@@ -29,7 +29,7 @@ npm run build && npm run demo
 
 ## 2. Quality Gates (Non-Negotiable)
 
-Every contribution must pass all 8 automated quality gates before being merged:
+Every contribution must pass all 7 automated quality gates before being merged:
 
 ```bash
 npm run check
@@ -44,14 +44,13 @@ The check script executes:
    - File Length: `max-lines <= 250` (excluding datasets and test fixtures).
    - Parameters: `max-params <= 3`.
 3. `npm run build`: Clean dual ESM (`.mjs`), CommonJS (`.cjs`), and declaration map (`.d.ts`) bundles.
-4. `npm test`: Native test runner (`node:test`) with 100% passing tests.
-5. `npm run test:coverage`: High-watermark code coverage thresholds:
+4. `npm run test:coverage`: Native test runner (`node:test`) with 100% passing tests and high-watermark code coverage thresholds (run standalone `npm test` for fast iteration without coverage instrumentation):
    - Line Coverage: $\ge 95\%$
    - Branch Coverage: $\ge 90\%$
    - Function Coverage: $\ge 95\%$
-6. `npm run verify:bundle`: Automated assertion of subpath bundle size limits and zero dataset leaks.
-7. `npm run verify:runtime`: Compiled ESM & CJS subpath smoke verification (Node `>=18.0.0` compatible).
-8. `npm run verify:docs`: Automated verification of generated `docs/api/*.md` freshness, public case/option coverage, zero internal symbol leaks, Markdown links/anchors, and executable documentation examples.
+5. `npm run verify:bundle`: Automated assertion of subpath bundle size limits and zero dataset leaks.
+6. `npm run verify:runtime`: Compiled ESM & CJS subpath smoke verification (Node `>=18.0.0` compatible).
+7. `npm run verify:docs`: Automated verification of generated `docs/api/*.md` freshness, public case/option coverage, zero internal symbol leaks, Markdown links/anchors, and executable documentation examples.
 
 ---
 

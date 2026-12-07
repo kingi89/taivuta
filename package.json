@@ -90,7 +90,7 @@
     "verify:runtime": "node scripts/verify-runtime.mjs",
     "verify:docs": "node --experimental-strip-types scripts/verify-docs.ts",
     "docs:api": "node --experimental-strip-types scripts/generate-api-docs.ts",
-    "check": "npm run typecheck && npm run lint && npm run build && npm run test && npm run test:coverage && npm run verify:bundle && npm run verify:runtime && npm run verify:docs",
+    "check": "npm run typecheck && npm run lint && npm run build && npm run test:coverage && npm run verify:bundle && npm run verify:runtime && npm run verify:docs",
     "prepublishOnly": "npm run check",
     "extract:names": "node --experimental-strip-types scripts/extract-dvv-names.ts",
     "generate:matrix": "node --experimental-strip-types scripts/generate-names-matrix.ts",

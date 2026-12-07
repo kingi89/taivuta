@@ -5,16 +5,12 @@ import { fileURLToPath } from 'node:url';
 import {
   checkLinksInContent,
   findInternalLeaks,
-  slugifyHeading,
-  verifyApiDocsFreshness,
-  verifyApiSurfaceAndLeaks,
-  verifyMarkdownLinks
+  slugifyHeading
 } from '../scripts/verify-docs.ts';
 import {
   extractCodeBlocks,
   transformInlineAssertions,
-  verifyExampleBlocks,
-  verifyExecutableExamples
+  verifyExampleBlocks
 } from '../scripts/verify-doc-examples.ts';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,14 +26,6 @@ describe('Documentation Structural Verifier (scripts/verify-docs.ts)', () => {
     assert.equal(slugifyHeading('Öljy ja Ääkköset'), 'öljy-ja-ääkköset');
   });
 
-  it('passes API freshness parity across docs/api/*.md', () => {
-    assert.deepEqual(verifyApiDocsFreshness(), []);
-  });
-
-  it('covers 100% of cases and public options without internal symbol leaks', () => {
-    assert.deepEqual(verifyApiSurfaceAndLeaks(), []);
-  });
-
   it('detects leaked internal implementation symbols cleanly', () => {
     const internal = new Set(['classifyProperNoun', 'WORD_DERIVED_GIVEN_NAMES', 'sanitizeInput']);
     assert.deepEqual(findInternalLeaks('Use inflect() cleanly.', internal), []);
@@ -45,10 +33,6 @@ describe('Documentation Structural Verifier (scripts/verify-docs.ts)', () => {
       findInternalLeaks('Calls classifyProperNoun() and WORD_DERIVED_GIVEN_NAMES.', internal),
       ['classifyProperNoun', 'WORD_DERIVED_GIVEN_NAMES']
     );
-  });
-
-  it('resolves all relative links and heading anchors across consumer and API docs', () => {
-    assert.deepEqual(verifyMarkdownLinks(), []);
   });
 
   it('flags broken relative file links and missing heading anchors', () => {
@@ -122,13 +106,6 @@ describe('Documentation Example Verifier (scripts/verify-doc-examples.ts)', () =
     assert.match(code, /__assertEq\(\(isReady\(\)\), true, 6\);/);
     assert.match(code, /__assertEq\(\(getNull\(\)\), null, 7\);/);
     assert.doesNotMatch(code, /console\.log.*__assertEq/);
-  });
-
-  it('typechecks and executes all repository documentation code examples cleanly', () => {
-    const result = verifyExecutableExamples(ROOT_DIR);
-    assert.deepEqual(result.errors, []);
-    assert.ok(result.blockCount > 0);
-    assert.ok(result.assertionCount > 0);
   });
 
   it('isolates batched consumer TS blocks and attributes mismatched assertions and TS errors per block', () => {

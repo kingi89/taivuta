@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test';
+import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateApiDocsMap, SUBPATH_SPECS } from '../scripts/generate-api-docs.ts';
 
@@ -18,8 +18,14 @@ const INTERNAL_ONLY_SYMBOLS = [
 ];
 
 describe('API Markdown Documentation Generator', () => {
+  let sharedDocs: Map<string, string>;
+
+  before(() => {
+    sharedDocs = generateApiDocsMap();
+  });
+
   it('generates README.md and one file per published subpath deterministically', () => {
-    const first = generateApiDocsMap();
+    const first = sharedDocs;
     const second = generateApiDocsMap();
 
     assert.deepEqual([...first.keys()].sort(), [...EXPECTED_FILES].sort());
@@ -30,7 +36,7 @@ describe('API Markdown Documentation Generator', () => {
   });
 
   it('documents public entry exports including callable consts and detectLocalCase TSDoc', () => {
-    const docs = generateApiDocsMap();
+    const docs = sharedDocs;
     const rootDoc = docs.get('root.md') ?? '';
     const placeDoc = docs.get('place.md') ?? '';
     const prefsDoc = docs.get('preferences.md') ?? '';
@@ -50,7 +56,7 @@ describe('API Markdown Documentation Generator', () => {
   });
 
   it('excludes internal implementation helpers and absolute local paths', () => {
-    const docs = generateApiDocsMap();
+    const docs = sharedDocs;
 
     for (const [filename, content] of docs.entries()) {
       for (const internalSymbol of INTERNAL_ONLY_SYMBOLS) {
