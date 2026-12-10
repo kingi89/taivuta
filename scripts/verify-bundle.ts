@@ -27,8 +27,17 @@ interface BundleSpec {
   readonly forbiddenStrings?: readonly string[];
 }
 
-interface PackageJson {
+const REQUIRED_EXPORT_CONDITIONS = ['types', 'import', 'require'] as const;
+
+/**
+ * Subset of `package.json` fields validated by bundle and export verification.
+ */
+export interface PackageJson {
   readonly version?: unknown;
+  readonly main?: unknown;
+  readonly module?: unknown;
+  readonly types?: unknown;
+  readonly exports?: unknown;
 }
 
 interface PackageLockJson {
@@ -157,6 +166,111 @@ function verifyVersionParity(): boolean {
   return true;
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function checkTargetFile(label: string, target: string, rootDir: string): string | null {
+  const resolvedRoot = path.resolve(rootDir);
+  const fullPath = path.resolve(resolvedRoot, target);
+  if (fullPath !== resolvedRoot && !fullPath.startsWith(`${resolvedRoot}${path.sep}`)) {
+    return `Export target escapes package root for ${label}: ${target}`;
+  }
+  if (!fs.existsSync(fullPath)) {
+    return `Missing export target for ${label}: ${target}`;
+  }
+  const stat = fs.statSync(fullPath);
+  if (!stat.isFile() || stat.size === 0) {
+    return `Empty or non-file export target for ${label}: ${target}`;
+  }
+  return null;
+}
+
+/**
+ * Validates that top-level entry points (`main`, `module`, `types`) and every
+ * subpath condition (`types`, `import`, `require`) in `package.json` exist on disk.
+ *
+ * @param pkg - Parsed `package.json` manifest object.
+ * @param rootDir - Package root directory used to resolve target paths.
+ * @returns List of human-readable export errors (empty when all targets exist).
+ * @example
+ * ```ts
+ * findMissingExportTargets({
+ *   exports: { '.': { types: './dist/index.d.ts', import: './dist/index.mjs', require: './dist/index.cjs' } }
+ * });
+ * ```
+ */
+export function findMissingExportTargets(
+  pkg: PackageJson,
+  rootDir: string = projectRoot
+): string[] {
+  const errors: string[] = [];
+
+  for (const field of ['main', 'module', 'types'] as const) {
+    const value = pkg[field];
+    if (value === undefined) {
+      continue;
+    }
+    if (typeof value !== 'string' || value.trim().length === 0) {
+      errors.push(`Invalid "${field}" entry path in package.json.`);
+      continue;
+    }
+    const issue = checkTargetFile(`"${field}"`, value, rootDir);
+    if (issue) {
+      errors.push(issue);
+    }
+  }
+
+  if (!isPlainRecord(pkg.exports) || Object.keys(pkg.exports).length === 0) {
+    errors.push('Missing or empty "exports" map in package.json.');
+    return errors;
+  }
+
+  for (const [subpath, entry] of Object.entries(pkg.exports)) {
+    if (!isPlainRecord(entry)) {
+      errors.push(`Invalid export map entry for "${subpath}" in package.json.`);
+      continue;
+    }
+
+    for (const cond of REQUIRED_EXPORT_CONDITIONS) {
+      const condValue = Object.hasOwn(entry, cond) ? entry[cond] : undefined;
+      if (typeof condValue !== 'string' || condValue.trim().length === 0) {
+        errors.push(`Missing "${cond}" export target for "${subpath}" in package.json.`);
+      }
+    }
+
+    for (const [cond, target] of Object.entries(entry)) {
+      if (typeof target !== 'string' || target.trim().length === 0) {
+        continue;
+      }
+      const issue = checkTargetFile(`"${subpath}" (${cond})`, target, rootDir);
+      if (issue) {
+        errors.push(issue);
+      }
+    }
+  }
+
+  return errors;
+}
+
+function verifyPackageExports(): boolean {
+  const pkg = readJsonFile<PackageJson>('package.json');
+  if (!pkg) {
+    return false;
+  }
+
+  const missing = findMissingExportTargets(pkg, projectRoot);
+  if (missing.length > 0) {
+    for (const issue of missing) {
+      console.error(`❌ ${issue}`);
+    }
+    return false;
+  }
+
+  console.log('✅ Package exports verified (all main/module/types and subpath exports exist on disk)');
+  return true;
+}
+
 function findForbiddenSymbols(
   content: string,
   forbiddenStrings?: readonly string[]
@@ -230,9 +344,10 @@ function verifyBundles(): boolean {
 
 function main(): void {
   const versionOk = verifyVersionParity();
+  const exportsOk = verifyPackageExports();
   const bundlesOk = verifyBundles();
 
-  if (!versionOk || !bundlesOk) {
+  if (!versionOk || !exportsOk || !bundlesOk) {
     console.error('\n❌ Verification failed.\n');
     process.exit(1);
   }

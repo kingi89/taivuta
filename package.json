@@ -81,7 +81,7 @@
     "AUTHORS"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "node --experimental-strip-types scripts/clean-dist.ts && tsup",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "node --experimental-strip-types --test tests/**/*.test.ts",
