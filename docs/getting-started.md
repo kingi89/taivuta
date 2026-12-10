@@ -1,6 +1,6 @@
 # Getting Started with `taivuta`
 
-This guide gets you from installation to natural Finnish UI messages in minutes—even if you do not speak Finnish.
+This guide gets you from installation to natural Finnish UI messages in minutes.
 
 ---
 
@@ -56,7 +56,7 @@ format('Tänään on {$user:genitive} syntymäpäivä!', { user: 'Erkki' });
 
 ## 2. Pick a Case by English Intent
 
-You do not need to memorize Finnish grammar. Over 90% of UI messages use these five intents:
+Most everyday UI messages use these five intents:
 
 | What You Mean in English | Use This Case | Example Input | Result |
 | :--- | :--- | :--- | :--- |
@@ -149,7 +149,7 @@ See the [Preferences & Disambiguation Guide](preferences-guide.md) to let users 
 
 ## 4. Three Things Worth Knowing Up Front
 
-1. **Output strings may transform inputs — always encode after inflecting**: Because Finnish grammar modifies word endings, `taivuta` may remove, change, or insert characters (`Erkki` $\to$ `Erkin` drops a `k`, `Kaj` $\to$ `Kaj’n` adds an apostrophe, `KELA` $\to$ `KELA:lle` adds a colon). Do not assume the original input appears verbatim inside the output, and always apply HTML escaping or URL validation **after** calling `taivuta`.
+1. **Output strings may transform inputs — always encode after inflecting**: Because Finnish grammar modifies word endings, `taivuta` may remove, change, or insert characters (`Erkki` → `Erkin` drops a `k`, `Kaj` → `Kaj’n` adds an apostrophe, `KELA` → `KELA:lle` adds a colon). Do not assume the original input appears verbatim inside the output, and always apply HTML escaping or URL validation **after** calling `taivuta`.
 2. **Context matters**: The more context your app passes, the better `taivuta` inflects. A full name like `'Matti Niemi'` or an explicit `{ role }` hint (`'givenName'`, `'surname'`, `'person'`, `'place'`) removes guesswork on words that have multiple roles.
 3. **Built-in safety limits**: In everyday usage, you are unlikely to ever hit any restriction—`taivuta`'s built-in limits and safe fallbacks only kick in on truly unreasonable inputs (such as million-character strings or malformed non-string values); see the [Security Policy](../SECURITY.md) for details.
 

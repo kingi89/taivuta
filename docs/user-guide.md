@@ -42,7 +42,7 @@ const to = inflectPlace('Tampere', 'localTo');      // "Tampereelle" ("to Tamper
 
 ### Lightweight Browser CRM (Shown in ESM, `taivuta/person` + `taivuta/template`)
 
-When a frontend app only addresses people, pair `taivuta/person` (`< 12 kB`) with `createTemplateEngine()` (`< 2 kB`) to exclude the Finnish municipality and toponym dataset:
+When a frontend app only addresses people, pair `taivuta/person` with `createTemplateEngine()` from `taivuta/template` to exclude the Finnish municipality and toponym dataset:
 
 ```javascript
 import { inflectPerson } from 'taivuta/person';
@@ -83,7 +83,7 @@ You can also try all 11 cases on any name or place with example sentences in the
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `'nominative'` | Base form / subject (*"Matti"*) | `Matti` | `Helsinki` | `Tampere` | *nominatiivi* |
 | `'genitive'` | Possessive (*"Matti's"*) | `Matin` | `Helsingin` | `Tampereen` | *genetiivi* |
-| `'partitive'` | Object / greeting (*"Hello, Matti!"*, *"Welcome to Helsinki"*) | `Mattia` | `Helsinkiä` | `Tamperetta` | *partitiivi* |
+| `'partitive'` | Object of action (*"Follow Matti"* / *"Applies to Tampere"*) | `Mattia` | `Helsinkiä` | `Tamperetta` | *partitiivi* |
 | `'inessive'` | Physically inside (*"in Matti / Helsinki"*) | `Matissa` | `Helsingissä` | `Tampereessa` | *inessiivi* |
 | `'elative'` | Out of / from inside / about (*"about Matti"*, *"from Helsinki"*) | `Matista` | `Helsingistä` | `Tampereesta` | *elatiivi* |
 | `'illative'` | Into (*"into Helsinki"*) | `Mattiin` | `Helsinkiin` | `Tampereeseen` | *illatiivi* |
@@ -124,16 +124,16 @@ Pass `FormatOptions.preferences` to apply user preferences per template variable
 ```typescript
 import { format } from 'taivuta';
 
-format('Lähetä viesti {$user:allative} ({$city:local})!', {
+format('Lähetä viesti {$user:allative} ({$area:local})!', {
   user: 'Satu',
-  city: 'Tampere'
+  area: 'Isomäki'
 }, {
   preferences: {
     user: 'no-gradation',
-    city: { localCase: 'in' }
+    area: { localCase: 'in' }
   }
 });
-// "Lähetä viesti Satulle (Tampereessa)!"
+// "Lähetä viesti Satulle (Isomäessä)!"
 ```
 
 ### Tagged Template Literals (`t`)
@@ -159,7 +159,7 @@ t`Tervetuloa! ${[user, 'genitive', { sStem: true }]} juna lähtee ${[city, 'loca
 | :--- | :--- | :--- | :--- |
 | `role` | `'auto' \| 'person' \| 'place' \| 'givenName' \| 'surname'` | `inflect()`, `inflectPerson()` (`'auto' \| 'givenName' \| 'surname'`) | Tells `taivuta` whether input is a first name, surname, person, or place. |
 | `localCase` | `'in' \| 'on'` | `inflect()`, `inflectPlace()` | Overrides automatic internal (`-ssa`) vs. external (`-lla`) place selection. |
-| `gradation` | `boolean` | `inflect()`, `inflectPerson()` | Enables (`true`) or prevents (`false`) consonant weakening (*Satu* $\to$ *Sadun* vs. *Satun*). |
+| `gradation` | `boolean` | `inflect()`, `inflectPerson()` | Enables (`true`) or prevents (`false`) consonant weakening (*Satu* → *Sadun* vs. *Satun*). |
 | `sStem` | `boolean` | `inflect()`, `inflectPerson()` | Forces `-ksen` (`true`: *Lucaksen*) vs. `-in` (`false`: *Lucasin*) for `-s` names. |
 | `tarStem` | `boolean` | `inflect()`, `inflectPerson()` | Forces `-ttare-` (`true`: *Ilmattaren*) vs. `-tari-` (`false`: *Ilmatarin*) for `-tar/-tär` names. |
 | `vocalicStemVariant` | `'nominative' \| 'inflected'` | `inflect()`, `inflectPerson()` | Keeps `-i` (`'nominative'`: *Tuulin*) or alternates to `-e` (`'inflected'`: *Tuulen*). |
@@ -174,8 +174,8 @@ import { inflect, inflectPerson } from 'taivuta';
 // Explicit role disambiguation on a place-like surname ("Niemi's")
 inflect('Niemi', 'genitive', { role: 'surname' }); // "Niemen"
 
-// Override place spatial convention ("in Tampere" literally inside borders)
-inflect('Tampere', 'local', { localCase: 'in' }); // "Tampereessa"
+// Override district spatial heuristic ("in Isomäki" instead of default "Isomäellä")
+inflect('Isomäki', 'local', { localCase: 'in' }); // "Isomäessä"
 
 // Person-specific morphology controls
 inflectPerson('Lucas', 'genitive', { sStem: true });               // "Lucaksen" ("Lucas's")
@@ -188,16 +188,16 @@ inflectPerson('Agent007', 'adessive', { harmony: 'front' });       // "Agent007:
 
 ## 5. Unexpected Outcomes, Edge Cases & Safety Boundaries
 
-1. **Inflection alters inputs — always encode after inflecting**: Grammar changes may drop double consonants (`Erkki` $\to$ `Erkin`), alter stems (`Helsinki` $\to$ `Helsingissä`), insert a typographic apostrophe (`Kaj` $\to$ `Kaj’n`), or insert a colon (`STT` $\to$ `STT:hen`). Never assume the input string remains intact inside the output. `taivuta` outputs plain Unicode text verbatim (`<a>` $\to$ `<a>:ssa`) without HTML escaping or URL sanitization—and both `format()` and `t` substitute variables in a **strict single pass** (literal `{$...}` inside substituted values is never re-evaluated). Always encode or validate **after** inflection (see [Security Policy](../SECURITY.md)).
+1. **Inflection alters inputs — always encode after inflecting**: Grammar changes may drop double consonants (`Erkki` → `Erkin`), alter stems (`Helsinki` → `Helsingissä`), insert a typographic apostrophe (`Kaj` → `Kaj’n`), or insert a colon (`STT` → `STT:hen`). Never assume the input string remains intact inside the output. `taivuta` outputs plain Unicode text verbatim (`<a>` → `<a>:ssa`) without HTML escaping or URL sanitization—and both `format()` and `t` substitute variables in a **strict single pass** (literal `{$...}` inside substituted values is never re-evaluated). Always encode or validate **after** inflection (see [Security Policy](../SECURITY.md)).
 2. **Context improves role guessing**: When `role` is omitted, `detectEntityRole()` infers `'person'` vs. `'place'` from structural patterns and registries. Full names (`'Matti Lahti'`) always classify as `'person'`, whereas isolated words ending in Finnish geographic elements (`'Lahti'`, `'Niemi'`) default to `'place'`. Pass `{ role: 'surname' }` or `{ role: 'givenName' }` whenever your app already knows the field type.
-3. **Automatic colons (`:`) on acronyms, handles, and vowel-less tokens**: Single letters (`X:ään`), periods after isolated letters (`P.:lle`), vowel-less acronyms (`STT:hen`), handles ending in digits/symbols (`Agent007:lla`), and strings without Finnish vowels (`https:n`) automatically attach a colon (`:`) before the ending. All-caps pronounceable words (`KELA` $\to$ `KELAlle` by default) can opt into colons via `{ colon: true }` or preference `'acronym'`.
+3. **Automatic colons (`:`) on acronyms, handles, and vowel-less tokens**: Single letters (`X:ään`), periods after isolated letters (`P.:lle`), vowel-less acronyms (`STT:hen`), handles ending in digits/symbols (`Agent007:lla`), and strings without Finnish vowels (`https:n`) automatically attach a colon (`:`) before the ending. All-caps pronounceable words (`KELA` → `KELAlle` by default) can opt into colons via `{ colon: true }` or preference `'acronym'`.
 4. **Typographic apostrophe (`’`, `U+2019`) on silent-final foreign names**: Foreign names ending in a silent letter (`Kaj`, `Bordeaux`, `Dumas`) synthesize the Finnish orthographic apostrophe `’` (`U+2019`, e.g. `Kaj’n`, `Bordeaux’ssa`) rather than ASCII `'`.
 5. **Internal vs. external place conventions**: Finnish cities, regions, and islands use either internal (*Helsingissä*, *Helsinkiin*) or external (*Tampereella*, *Tampereelle*) local cases based on established Kotus conventions. Always use `'local'`, `'localFrom'`, `'localTo'`, or override explicitly via `{ localCase: 'in' | 'on' }`.
 6. **Built-in safety limits & non-throwing fallbacks**: Normal user inputs never hit `taivuta`'s resource limits—built-in boundaries only trigger on truly unreasonable inputs (see [Security Policy](../SECURITY.md)). Public entry points never throw:
 
 | Input Condition | Runtime Fallback Behavior |
 | :--- | :--- |
-| Empty or whitespace-only string (`'   '`) | Returns `''` (`detectLocalCase` $\to$ `'in'`, `detectEntityRole` $\to$ `'person'`). |
+| Empty or whitespace-only string (`'   '`) | Returns `''` (`detectLocalCase` → `'in'`, `detectEntityRole` → `'person'`). |
 | Non-string runtime value (`null`, `undefined`, object, boxed `new String`) | Returns `''` (empty string) without throwing (`format()`/`t` accept finite numbers). |
 | Unknown case identifier (e.g. `'invalid'` or `'toString'`) | Returns the trimmed input unchanged (`'Matti'`). |
 | Proper noun exceeding `1,000,000` UTF-16 code units | Returns the trimmed input unchanged in constant time. |

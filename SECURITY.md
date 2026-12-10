@@ -8,7 +8,7 @@
 
 1. **"Just works" unless truly unreasonable**: Handles everyday and unusual proper nouns predictably, and explicitly documents all unreasonable boundaries (see [Input Boundaries & Resource Limits](#input-boundaries--resource-limits)).
 2. **Never exploits or exposes consumer vulnerabilities**: While `taivuta` does not sanitize or fix vulnerabilities in the calling application, it never exploits or amplifies them. For example, inflecting `"<a>"` never escapes HTML (`<a>:ssa`), and inflecting `"&lt;a&gt;"` never unescapes it (`&lt;a&gt;:ssa`). Special care is taken whenever introducing, altering, or removing syntactically sensitive punctuation, template interpolation is strictly single-pass, and `Object.prototype` or internal metadata keys are never leaked.
-3. **Proportional, bounded resource usage**: Runs in linear $O(N)$ time with memory proportional to input length—no catastrophic backtracking (ReDoS), no unbounded recursion on repeated prefixes or trailing punctuation, and no infinite suffix loops (e.g. inflecting `":ssa"` returns `":ssassa"` rather than looping indefinitely).
+3. **Proportional, bounded resource usage**: Runs in linear O(N) time with memory proportional to input length—no catastrophic backtracking (ReDoS), no unbounded recursion on repeated prefixes or trailing punctuation, and no infinite suffix loops (e.g. inflecting `":ssa"` returns `":ssassa"` rather than looping indefinitely).
 4. **Graceful error handling — never crashes the calling app**: Every public API validates runtime inputs and options and returns safe fallbacks (the input unchanged, `''`, or a documented default) without throwing unhandled exceptions (e.g. invalid options or `null` inputs do not throw).
 5. **Boring, containing no surprises**: Pure, non-mutating, zero-runtime-dependency functions (`dependencies: {}`) with consistent whitespace trimming and well-documented edge-case behavior.
 6. **Trustworthy releases**: Releases are never knowingly published in breach of these guarantees. Every release passes type checking, zero-warning linting, dual ESM/CJS builds, unit and adversarial regression tests (`tests/security.test.ts`), high-watermark coverage thresholds, subpath bundle isolation, compiled ESM/CJS runtime checks across supported Node versions, version parity verification, `npm audit` review, and `npm pack --dry-run` inspection.
@@ -19,10 +19,10 @@
 ## Security Boundary & Shared Responsibility
 
 ### What `taivuta` Is Responsible For (In Scope)
-- **Raw character integrity**: Preserves caller characters verbatim without implicit HTML/SQL escaping (`inflect('<a>', 'inessive')` $\to$ `'<a>:ssa'`) or unescaping (`inflect('&lt;a&gt;', 'inessive')` $\to$ `'&lt;a&gt;:ssa'`).
+- **Raw character integrity**: Preserves caller characters verbatim without implicit HTML/SQL escaping (`inflect('<a>', 'inessive')` → `'<a>:ssa'`) or unescaping (`inflect('&lt;a&gt;', 'inessive')` → `'&lt;a&gt;:ssa'`).
 - **Single-pass template evaluation**: `format()` and `t` substitute variables in a single pass and never re-evaluate `{$...}` tokens inside substituted values.
 - **Careful punctuation synthesis**: Only appends Finnish letters, Kotus typographic apostrophes (**`’`**, `U+2019`) rather than ASCII `'` (`U+0027`), and ASCII colons (**`:`**, `U+003A`) for acronyms, abbreviations, digits/symbols, vowel-less tokens, and `{ colon: true }`.
-- **Safe runtime behavior**: Prevents `Object.prototype` and internal metadata lookups, avoids mutating inputs or global objects, returns non-throwing fallbacks, and maintains $O(N)$ time up to `1,000,000` characters.
+- **Safe runtime behavior**: Prevents `Object.prototype` and internal metadata lookups, avoids mutating inputs or global objects, returns non-throwing fallbacks, and maintains O(N) time up to `1,000,000` characters.
 
 ### What the Consumer Is Responsible For (Out of Scope)
 - **Encode-After-Inflect**: `taivuta` outputs plain Unicode text—never HTML, SQL, shell commands, or validated URLs. Calling applications **must** apply context-appropriate escaping (`textContent`, template auto-escaping), SQL parameterization, or URL validation **after** calling `taivuta`, never before.
@@ -57,7 +57,7 @@
 
 - **Proper-Noun Length Ceiling (`1,000,000` characters)**: Proper nouns exceeding `1,000,000` UTF-16 code units are treated as unreasonable and returned unchanged (detection helpers return safe defaults: `'in'`, `'person'`, `null`, or `false`). Template strings passed to `format()` remain unbounded in length, while each substituted value still enforces the `1,000,000`-character proper-noun ceiling.
 - **Primitive `string` Contract**: Inflection and detection entry points accept primitive `string` values only and do not coerce objects via `.toString()` (including boxed `new String(...)`). `format()` and `t` intentionally accept finite numbers alongside primitive strings.
-- **Consistent Whitespace Trimming**: Proper-noun entry points consistently trim leading and trailing whitespace (`'  Helsinki  '` $\to$ `'Helsingissä'`), whereas `format()` and `t` preserve outer template whitespace.
+- **Consistent Whitespace Trimming**: Proper-noun entry points consistently trim leading and trailing whitespace (`'  Helsinki  '` → `'Helsingissä'`), whereas `format()` and `t` preserve outer template whitespace.
 
 ---
 

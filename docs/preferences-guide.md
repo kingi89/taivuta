@@ -79,7 +79,7 @@ When the user selects an option, save **`option.params`** (for example as JSON o
 ```
 
 Why **`option.params`** is best for persistence:
-- It works uniformly for both single-axis names (`Satu` $\to$ `{ "gradation": false }`) and multi-axis handles (`SATU` $\to$ `{ "gradation": false, "colon": false }`).
+- It works uniformly for both single-axis names (`Satu` → `{ "gradation": false }`) and multi-axis handles (`SATU` → `{ "gradation": false, "colon": false }`).
 - You can pass the stored JSON object directly to `inflect()`, `inflectPerson()`, `format()`, and `t`.
 - Single-dimension string IDs (`'gradation'`, `'no-gradation'`, `'s-stem'`, `'vocalic'`, `'tar-stem'`, `'tar-vocalic'`, `'nominative'`, `'inflected'`, `'acronym'`, `'word'`, `'harmony-front'`, `'harmony-back'`) also work directly when you prefer flat strings.
 
@@ -129,7 +129,7 @@ format('Asun {$area:local}.', { area: 'Isomäki' }, {
 | `'gradation'` | Weakening vs. keeping stem consonants | `'Satu'`, `'Taika'`, `'Janette'` | `Sadun` vs. `Satun`; `Taian` vs. `Taikan`; `Janetelle` vs. `Janettelle` |
 | `'s-stem'` | Finnish `-kse-` ending vs. direct `-i-` ending on `-s` names | `'Lucas'` | `Lucaksen` vs. `Lucasin` |
 | `'tar-stem'` | Traditional `-ttare-` ending vs. `-i-` ending on `-tar/-tär` names | `'Ilmatar'` | `Ilmattaren` vs. `Ilmatarin` |
-| `'vocalic-variant'` | Keeping `-i` vs. shifting `-i` $\to$ `-e` on nature-word given names | `'Tuuli'` | `Tuulin` vs. `Tuulen` |
+| `'vocalic-variant'` | Keeping `-i` vs. shifting `-i` → `-e` on nature-word given names | `'Tuuli'` | `Tuulin` vs. `Tuulen` |
 | `'acronym-colon'` | Reading an all-caps name as an acronym (`:`) vs. a regular word | `'KELA'` | `KELA:lle` vs. `KELAlle` |
 | `'vowel-harmony'` | Front vs. back suffix vowels on handles ending in digits (e.g. `7`) | `'Agent007'` | `Agent007:llä` vs. `Agent007:lla` |
 
