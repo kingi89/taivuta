@@ -274,6 +274,15 @@
       font-weight: 500;
     }
 
+    .detection-box {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      font-size: 0.92rem;
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+
     .code-panel {
       background: #172b4d;
       color: #f4f5f7;
@@ -424,7 +433,17 @@
               <button type="button" class="chip" onclick="setName('New York')">New York</button>
             </div>
 
-            <div class="output-box" style="margin-bottom: 12px;" id="detection-box"></div>
+            <label for="role-select">Entity role</label>
+            <select id="role-select">
+              <option value="auto" selected>Auto-detect (default)</option>
+              <option value="person">Person name (role: "person")</option>
+              <option value="place">Place name (role: "place")</option>
+            </select>
+            <p class="help-text">
+              Auto-detection (<code>detectEntityRole</code>) is a lightweight heuristic and can misclassify unfamiliar names (e.g. foreign countries or toponymic surnames). Inflection usually still works—<code>local*</code> cases always apply place rules—or select a role above to override.
+            </p>
+
+            <div class="output-box detection-box" id="detection-box"></div>
 
             <div class="example-callout" id="case-example-box">
               <p><strong>💡 Usage Example:</strong> (Click any row on the right to inspect)</p>
@@ -614,6 +633,7 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
 
     // TAB 1: Inflection Explorer
     const nameInput = document.getElementById('name-input');
+    const roleSelect = document.getElementById('role-select');
     const paradigmTbody = document.getElementById('paradigm-tbody');
     const detectionBox = document.getElementById('detection-box');
     const exampleFi = document.getElementById('example-fi');
@@ -699,20 +719,39 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
       updateParadigm();
     }
 
-    function renderDetectionBox(role, localPref) {
-      const nodes = [
-        createEl('div', {}, [
-          'Entity detection: ',
-          createEl('span', {
-            className: `badge ${role === 'place' ? 'badge-place' : 'badge-person'}`
-          }, [role === 'place' ? 'Place name' : 'Person name'])
-        ])
-      ];
+    function getSelectedRole() {
+      const val = roleSelect ? roleSelect.value : 'auto';
+      return val === 'person' || val === 'place' ? val : 'auto';
+    }
+
+    function renderDetectionBox(selectedRole, detectedRole, localPref) {
+      const effectiveRole = selectedRole === 'auto' ? detectedRole : selectedRole;
+      const roleLabel = effectiveRole === 'place' ? 'Place name' : 'Person name';
+      const detectedLabel = detectedRole === 'place' ? 'Place name' : 'Person name';
+
+      const statusChildren = selectedRole === 'auto'
+        ? [
+            'Entity detection (heuristic): ',
+            createEl('span', {
+              className: `badge ${effectiveRole === 'place' ? 'badge-place' : 'badge-person'}`
+            }, [roleLabel])
+          ]
+        : [
+            'Entity role: ',
+            createEl('span', {
+              className: `badge ${effectiveRole === 'place' ? 'badge-place' : 'badge-person'}`
+            }, [roleLabel]),
+            createEl('span', { style: 'color: var(--text-muted); font-size: 0.84rem; margin-left: 6px;' }, [
+              `(manual override \u00b7 auto-detected: ${detectedLabel})`
+            ])
+          ];
+
+      const nodes = [createEl('div', {}, statusChildren)];
 
       if (localPref) {
         const prefLabel = localPref === 'on' ? 'external (adessive/allative)' : 'internal (inessive/illative)';
         nodes.push(
-          createEl('div', { style: 'margin-top:4px;' }, [
+          createEl('div', {}, [
             'Natural local case: ',
             createEl('span', { className: 'badge' }, [prefLabel]),
             ' \u2014 ',
@@ -732,12 +771,15 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
       const name = nameInput.value.trim();
       if (!name || typeof inflect !== 'function') return;
 
-      const role = detectEntityRole ? detectEntityRole(name) : 'person';
-      const localPref = role === 'place' && detectLocalCase ? detectLocalCase(name) : null;
-      renderDetectionBox(role, localPref);
+      const selectedRole = getSelectedRole();
+      const detectedRole = detectEntityRole ? detectEntityRole(name) : 'person';
+      const effectiveRole = selectedRole === 'auto' ? detectedRole : selectedRole;
+      const inflectOptions = selectedRole === 'auto' ? undefined : { role: selectedRole };
+      const localPref = effectiveRole === 'place' && detectLocalCase ? detectLocalCase(name) : null;
+      renderDetectionBox(selectedRole, detectedRole, localPref);
 
       const rows = CASES.map(c => {
-        const inflected = inflect(name, c.id);
+        const inflected = inflectOptions ? inflect(name, c.id, inflectOptions) : inflect(name, c.id);
         const isSelected = c.id === selectedCaseId;
         return createEl('tr', {
           className: `paradigm-row ${isSelected ? 'selected' : ''}`,
@@ -751,11 +793,13 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
       paradigmTbody.replaceChildren(...rows);
 
       const c = CASES.find(item => item.id === selectedCaseId) || CASES[0];
-      const form = inflect(name, c.id);
+      const form = inflectOptions ? inflect(name, c.id, inflectOptions) : inflect(name, c.id);
       const ex = c.example(name, form);
       exampleFi.textContent = ex.fi;
       exampleEn.textContent = ex.en;
-      explorerCodeSample.textContent = `inflect(${JSON.stringify(name)}, ${JSON.stringify(selectedCaseId)}); // ${JSON.stringify(form)}`;
+      explorerCodeSample.textContent = inflectOptions
+        ? `inflect(${JSON.stringify(name)}, ${JSON.stringify(selectedCaseId)}, { role: ${JSON.stringify(selectedRole)} }); // ${JSON.stringify(form)}`
+        : `inflect(${JSON.stringify(name)}, ${JSON.stringify(selectedCaseId)}); // ${JSON.stringify(form)}`;
     }
 
     function setName(name) {
@@ -764,6 +808,7 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
     }
 
     nameInput.addEventListener('input', updateParadigm);
+    if (roleSelect) roleSelect.addEventListener('change', updateParadigm);
 
     // TAB 2: Template Formatter
     const templateInput = document.getElementById('template-input');

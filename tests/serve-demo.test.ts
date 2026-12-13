@@ -248,4 +248,21 @@ describe('Demo HTML Content Audit (demo/index.html) [DOC-003]', () => {
     assert.equal(footerHtml.includes('href="https://github.com/kingi89/taivuta/blob/main/ROADMAP.md"'), true);
     assert.equal(footerHtml.includes('rel="noopener noreferrer"'), true);
   });
+
+  it('provides a manual entity-role selector with heuristic note wired to inflect()', () => {
+    const html = fs.readFileSync(path.join(projectRoot, 'demo', 'index.html'), 'utf8');
+
+    const selectMatch = html.match(/<select id="role-select">[\s\S]*?<\/select>/);
+    assert.ok(selectMatch, 'Expected <select id="role-select"> element');
+    const selectHtml = selectMatch[0];
+
+    assert.equal(selectHtml.includes('<option value="auto"'), true);
+    assert.equal(selectHtml.includes('<option value="person"'), true);
+    assert.equal(selectHtml.includes('<option value="place"'), true);
+
+    assert.equal(html.includes('<code>detectEntityRole</code>'), true);
+    assert.equal(html.includes('<code>local*</code> cases always apply place rules'), true);
+    assert.equal(html.includes("document.getElementById('role-select')"), true);
+    assert.equal(html.includes('{ role: selectedRole }'), true);
+  });
 });
