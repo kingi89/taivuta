@@ -230,3 +230,22 @@ describe('Demo HTML Safe DOM Rendering Audit (demo/index.html) [SEC-003]', () =>
     }
   });
 });
+
+describe('Demo HTML Content Audit (demo/index.html) [DOC-003]', () => {
+  it('displays the updated preferences bundle budget and bleeding-edge development build footer', () => {
+    const html = fs.readFileSync(path.join(projectRoot, 'demo', 'index.html'), 'utf8');
+
+    assert.equal(html.includes('< 15 kB'), false);
+    assert.equal(html.includes('&lt; 10 kB'), true);
+
+    const footerMatch = html.match(/<footer class="demo-footer">[\s\S]*?<\/footer>/);
+    assert.ok(footerMatch, 'Expected <footer class="demo-footer"> element');
+    const footerHtml = footerMatch[0];
+
+    assert.equal(footerHtml.includes('bleeding-edge'), true);
+    assert.equal(footerHtml.includes('<code>main</code>'), true);
+    assert.equal(footerHtml.includes('href="https://www.npmjs.com/package/taivuta"'), true);
+    assert.equal(footerHtml.includes('href="https://github.com/kingi89/taivuta/blob/main/ROADMAP.md"'), true);
+    assert.equal(footerHtml.includes('rel="noopener noreferrer"'), true);
+  });
+});

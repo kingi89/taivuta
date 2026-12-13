@@ -363,6 +363,25 @@
       border-radius: 4px;
       overflow-x: auto;
     }
+
+    .demo-footer {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .demo-footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .demo-footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -520,12 +539,21 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
         <div class="example-callout" style="margin-top: 16px;">
           <p><strong>💡 Architectural Separation:</strong></p>
           <p style="font-size: 0.85rem; color: var(--text);">
-            Disambiguation detection logic lives in the lightweight <code>taivuta/preferences</code> subpath (< 15 kB).
+            Disambiguation detection logic lives in the lightweight <code>taivuta/preferences</code> subpath (&lt; 10 kB).
             Customer-facing message and template renderers only import <code>format</code> or <code>t</code> from <code>taivuta</code>, keeping runtime bundle footprints minimal.
           </p>
         </div>
       </div>
     </div>
+
+    <footer class="demo-footer">
+      <strong>Development build:</strong> This interactive demo runs on the bleeding-edge
+      <code>main</code> branch of <code>taivuta</code> and may include unreleased changes not yet
+      available in the latest
+      <a href="https://www.npmjs.com/package/taivuta" target="_blank" rel="noopener noreferrer">npm release</a>
+      (see the
+      <a href="https://github.com/kingi89/taivuta/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">project roadmap</a>).
+    </footer>
   </div>
 
   <script src="dist/index.global.js"></script>
