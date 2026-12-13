@@ -152,6 +152,30 @@ describe('Consonant Gradation (weakenConsonants)', () => {
     assert.equal(weakenConsonants('Pekka', { doubleOnly: true }), 'Peka');
   });
 
+  it('anchors tt/kk geminate exclusion guards to the stem-final syllable [BUG-019]', () => {
+    // Earlier-syllable tt/kk must not suppress stem-final qualitative gradation
+    assert.equal(weakenConsonants('Kettukatu'), 'Kettukadu');
+    assert.equal(weakenConsonants('Aittaluoto'), 'Aittaluodo');
+    assert.equal(weakenConsonants('Niittyluoto'), 'Niittyluodo');
+    assert.equal(weakenConsonants('Anttikatu'), 'Anttikadu');
+
+    assert.equal(weakenConsonants('Hiekkapolku'), 'Hiekkapolu');
+    assert.equal(weakenConsonants('Kukkaselkä'), 'Kukkaselä');
+    assert.equal(weakenConsonants('Kirkkosarka'), 'Kirkkosara');
+    assert.equal(weakenConsonants('Pekkataika', { singleKLoss: true }), 'Pekkataia');
+
+    // Stem-final tt/kk still prevents secondary qualitative weakening
+    assert.equal(weakenConsonants('Matti'), 'Mati');
+    assert.equal(weakenConsonants('Kerttu'), 'Kertu');
+    assert.equal(weakenConsonants('Karkki'), 'Karki');
+    assert.equal(weakenConsonants('Palkka'), 'Palka');
+    assert.equal(weakenConsonants('Maikka', { singleKLoss: true }), 'Maika');
+
+    // Known limitation ([BUG-029]): Kotus Type 7 -kärki/-kylki/-kurki e-stem toponyms
+    // need rj/lj + e (Kirkkokärjen), not r/l + i
+    assert.equal(weakenConsonants('Kirkkokärki'), 'Kirkkokäri');
+  });
+
   it('handles edge cases gracefully', () => {
     assert.equal(weakenConsonants(''), '');
     assert.equal(weakenConsonants('A'), 'A');

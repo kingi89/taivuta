@@ -25,7 +25,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[DOC-004]` | Sharpen `README.md` & `package.json` First Impression ("Lightweight & Dead-Simple") | P1 | ✅ Completed (reframed `README.md` and `package.json` tagline around Finnish person/place name inflection, added prominent live demo CTA, documented CI-verified place benchmarks and proper-noun vs. full-text NLP scope without overclaiming, condensed lower sections while retaining hard subpath bundle ceilings, removed npmjs-incompatible LaTeX in `README.md`, and expanded `package.json` keywords). |
 | `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | ✅ Completed (deep-froze and deprecated `NATURE_NOUN_RULES`/`NatureNounRule`, decoupled internal preference lookup from `WORD_DERIVED_GIVEN_NAMES` while freezing its exported `Set` with throwing mutators, froze deprecated `TOPONYM_SUFFIX_REGEX`, regenerated API docs, and added runtime immutability tests in `tests/security.test.ts` and `tests/generate-api-docs.test.ts`). |
 | `[BUG-018]` | Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()` | P2 | ✅ Completed (added strict `hasPersonPreferenceParams()` value validation across all 6 person preference params — `tarStem`, `colon`, `harmony`, `gradation`, `sStem`, `vocalicStemVariant` — in `hasPersonOptions()` and `isPersonPreferenceItem()` inside `src/cases/inflect.ts`, normalized explicit `role: 'auto'` on multi-word full names in `src/person/inflect-person.ts`, and added regression tests in `tests/template.test.ts` and `tests/person.test.ts`). |
-| `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | Add trailing `$` anchors to the `tt` and `kk` checks in `src/morphology/gradation.ts` so earlier-syllable geminates do not suppress final-syllable qualitative gradation in compounds. |
+| `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | ✅ Completed (anchored the `tt` and `kk` geminate exclusion regexes with `$` in `weakenQualitative()` inside `src/morphology/gradation.ts` so earlier-syllable geminates do not block stem-final qualitative gradation, with regression tests in `tests/morphology.test.ts`). |
 | `[BUG-020]` | Validate `options.localCase` Override in `assembleCase()` | P2 | Check `options.localCase === 'in' \|\| options.localCase === 'on'` in `src/morphology/assembler.ts` so invalid strings fall back to `paradigm.defaultSpatialCase` instead of coercing to `'in'`. |
 | `[DOC-003]` | Interactive Demo Improvements & Stale Budget Copy (`demo/index.html`) | P2 | Update the `taivuta/preferences` budget callout (`< 15 kB` → `< 10 kB`), add a manual entity-role selector (`auto` / `person` / `place`) in the Inflection Explorer clarifying that heuristic misclassification does not necessarily break inflection (e.g. `local*` cases on *"Papua-Uusi-Guinea"*), and add a visible notice (e.g. footer) stating the demo runs on the bleeding-edge (`main`) build rather than necessarily the latest npm release. |
 | `[SEC-006]` | Strict Boolean Validation for Top-Level `colon`, `doubleOnly`, and `singleKLoss` Options | P2 | Validate `typeof options.colon === 'boolean'` in `src/person/inflect-person.ts` and `=== true` for `doubleOnly`/`singleKLoss` in `src/morphology/gradation.ts` so truthy non-boolean values (e.g. `{ colon: 'false' }`) cannot synthesize `:` on clean inputs or alter gradation, with coupled tests in `tests/security.test.ts`. |
@@ -59,6 +59,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | ID | Title | Priority | Target Outcome & Constraints |
 | :--- | :--- | :--- | :--- |
 | `[TASK-006]` | Finnish Street, Square & Urban Toponym Inflection (`-katu`, `-tie`, `-tori`, `-aukio`) | P1 | Extend place morphology and role detection beyond country/municipality registries to handle Finnish street, road, square, and urban microtoponym formatives (`-katu`, `-tie`, `-kuja`, `-polku`, `-raitti`, `-bulevardi`, `-väylä`, `-tori`, `-aukio`, `-ranta`, `-silta`) with Kotus external local cases (`-lla/-lta/-lle`, e.g. *Mannerheimintiellä*, *Aleksanterinkadulla*, *Kauppatorilla*) and `'place'` role classification within subpath budgets. |
+| `[BUG-029]` | Kotus Type 7 `-kärki` / `-kylki` / `-kurki` Toponym Declension (`Kirkkokärki` → `Kirkkokärjen`) | P2 | Support Kotus Type 7 (*ovi*) `e`-stem + `rk`/`lk` → `rj`/`lj` qualitative gradation for nature/toponym formatives such as `-kärki` (*Kirkkokärki* → *Kirkkokärjen*, *Kirkkokärjessä*), `-kylki`, and `-kurki` instead of `-i`-stem `r`/`l` weakening (*Kirkkokärin*). |
 
 ### Planned Queue — Milestone v1.0.0-RC: Production Release Candidate
 
@@ -71,12 +72,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.5.0)
-
-### `[BUG-019]` Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()`
-- **Priority**: `P2`
-- **Affected Components**: `src/morphology/gradation.ts`, `tests/gradation.test.ts`
-- **Problem**: In `weakenQualitative()`, the `/tt[aeiouyäö]/i` and `/kk[aeiouyäö]/i` exclusion guards lack trailing `$` anchors (unlike the cluster guard `/(?:nkk|mpp|ltt|rtt|ntt)[aeiouyäö]$/i`), causing an earlier-syllable `tt` or `kk` in compound stems to suppress legitimate final-syllable qualitative gradation (`t -> d` or `lk/rk -> l/r`).
-- **Desired Behavior**: Anchor both exclusion regexes to the stem-final syllable (`tt[aeiouyäö]$` and `kk[aeiouyäö]$`) so earlier geminates never inhibit final-syllable qualitative weakening, and add regression tests in `tests/gradation.test.ts`.
 
 ### `[BUG-020]` Validate `options.localCase` Override in `assembleCase()`
 - **Priority**: `P2`

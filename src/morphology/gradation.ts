@@ -92,16 +92,16 @@ function weakenQualitative(stem: string, original: string, singleKLoss = false):
     );
   }
 
-  // Single t -> d between vowels only if the original did not have a geminate tt
-  if (!/tt[aeiouyäö]/i.test(original)) {
+  // Single t -> d between vowels only if the original did not have a stem-final geminate tt
+  if (!/tt[aeiouyäö]$/i.test(original)) {
     result = result.replace(/([aeiouyäö])t([aeiouyäö])$/i, '$1d$2');
   }
 
-  // Single k after vowel and liquid only if the original did not have a geminate kk.
+  // Single k after vowel and liquid only if the original did not have a stem-final geminate kk.
   // Kotus type 9 intervocalic single k-loss (k -> Ø) across diphthongs ending in -a/-ä (e.g. Taika -> Taian)
   // applies when singleKLoss is explicitly enabled (word-derived given names). Place names (Jamaika)
   // and modern given names ending in single vowels (Aki, Mika, Riku, Reko, Jouko) resist k-loss.
-  if (!/kk[aeiouyäö]/i.test(original)) {
+  if (!/kk[aeiouyäö]$/i.test(original)) {
     result = result.replace(/([aeiouyäö][rl])k([aeiouyäö])$/i, '$1$2');
     if (singleKLoss) {
       result = result.replace(/(ai|ei|au|eu|ui|yi|äi|öi|ou|ey|iy|äy|öy)k([aä])$/i, '$1$2');
