@@ -91,6 +91,39 @@ describe('Canonical StemParadigm & assembleCase()', () => {
     assert.equal(assembleCase(tampere, 'localTo', { localCase: 'in' }), 'Tampereeseen');
   });
 
+  it('falls back to paradigm.defaultSpatialCase when options.localCase is invalid or inherited [BUG-020]', () => {
+    const helsinki: StemParadigm = createStemParadigm('Helsinki', {
+      strong: 'Helsinki',
+      weak: 'Helsingi',
+      partitive: 'Helsinkiä',
+      illative: 'Helsinkiin'
+    }, { defaultSpatialCase: 'in' });
+    assert.equal(assembleCase(helsinki, 'local', { localCase: 'on' }), 'Helsingillä');
+    assert.equal(assembleCase(helsinki, 'localFrom', { localCase: 'on' }), 'Helsingiltä');
+    assert.equal(assembleCase(helsinki, 'localTo', { localCase: 'on' }), 'Helsingille');
+
+    const tampere: StemParadigm = createStemParadigm('Tampere', {
+      strong: 'Tampere',
+      weak: 'Tamperee',
+      partitive: 'Tamperetta',
+      illative: 'Tampereeseen'
+    }, { defaultSpatialCase: 'on' });
+    const invalidOptions: readonly unknown[] = [
+      { localCase: 'invalid' },
+      { localCase: '' },
+      { localCase: 'ON' },
+      { localCase: true },
+      { localCase: null },
+      { localCase: undefined },
+      Object.create({ localCase: 'in' })
+    ];
+    for (const opts of invalidOptions) {
+      assert.equal(assembleCase(tampere, 'local', opts as never), 'Tampereella');
+      assert.equal(assembleCase(tampere, 'localFrom', opts as never), 'Tampereelta');
+      assert.equal(assembleCase(tampere, 'localTo', opts as never), 'Tampereelle');
+    }
+  });
+
   it('handles edge and fallback cases safely without throwing', () => {
     // @ts-expect-error - testing invalid paradigm input
     assert.equal(assembleCase(null, 'genitive'), '');

@@ -193,6 +193,16 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.equal(assembleCase(emptyStemsParadigm, 'genitive'), 'Mattin');
     assert.equal(assembleCase(emptyStemsParadigm, 'local'), 'Mattissa');
 
+    const tampereOnParadigm = createStemParadigm('Tampere', {
+      strong: 'Tampere',
+      weak: 'Tamperee',
+      partitive: 'Tamperetta',
+      illative: 'Tampereeseen'
+    }, { defaultSpatialCase: 'on' });
+    assert.equal(assembleCase(tampereOnParadigm, 'local', { localCase: 'invalid' } as never), 'Tampereella');
+    assert.equal(assembleCase(tampereOnParadigm, 'localFrom', { localCase: '' } as never), 'Tampereelta');
+    assert.equal(assembleCase(tampereOnParadigm, 'localTo', Object.create({ localCase: 'in' }) as never), 'Tampereelle');
+
     const symbolStemsParadigm = createStemParadigm('Matti', {
       strong: Symbol('x'),
       weak: Object.create(null),

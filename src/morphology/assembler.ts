@@ -47,7 +47,11 @@ function buildContextualCase(
   paradigm: StemParadigm,
   options: AssembleCaseOptions
 ): string {
-  const pref = options.localCase ?? paradigm.defaultSpatialCase;
+  const override = safeGet<unknown>(options, 'localCase');
+  const pref: LocalCaseType =
+    override === 'in' || override === 'on'
+      ? override
+      : paradigm.defaultSpatialCase;
   const concreteCase = resolveContextualCase(targetCase, pref);
   return assembleCase(paradigm, concreteCase, options);
 }
