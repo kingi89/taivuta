@@ -263,6 +263,12 @@ describe('Demo HTML Content Audit (demo/index.html) [DOC-003]', () => {
     assert.equal(html.includes('<code>detectEntityRole</code>'), true);
     assert.equal(html.includes('<code>local*</code> cases always apply place rules'), true);
     assert.equal(html.includes("document.getElementById('role-select')"), true);
+    assert.equal(html.includes('id="role-auto-help"'), true);
+    assert.equal(html.includes("roleAutoHelp.hidden = selectedRole !== 'auto'"), true);
+    assert.equal(html.includes('id="role-case-warning"'), true);
+    assert.equal(html.includes('PLACE_LOCAL_CASES'), true);
+    assert.equal(html.includes('EXPLICIT_LOCAL_CASES'), true);
+    assert.equal(html.includes('renderRoleCaseWarning'), true);
     assert.equal(html.includes('{ role: selectedRole }'), true);
   });
 });

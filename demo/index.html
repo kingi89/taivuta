@@ -439,7 +439,7 @@
               <option value="person">Person name (role: "person")</option>
               <option value="place">Place name (role: "place")</option>
             </select>
-            <p class="help-text">
+            <p class="help-text" id="role-auto-help">
               Auto-detection (<code>detectEntityRole</code>) is a lightweight heuristic and can misclassify unfamiliar names (e.g. foreign countries or toponymic surnames). Inflection usually still works—<code>local*</code> cases always apply place rules—or select a role above to override.
             </p>
 
@@ -454,6 +454,7 @@
                 <code>inflect("Tampere", "localTo"); // "Tampereelle"</code>
               </div>
             </div>
+            <div id="role-case-warning" class="alert alert-warning" style="margin-top: 12px; margin-bottom: 0;" hidden></div>
           </div>
 
           <div>
@@ -634,12 +635,17 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
     // TAB 1: Inflection Explorer
     const nameInput = document.getElementById('name-input');
     const roleSelect = document.getElementById('role-select');
+    const roleAutoHelp = document.getElementById('role-auto-help');
+    const roleCaseWarning = document.getElementById('role-case-warning');
     const paradigmTbody = document.getElementById('paradigm-tbody');
     const detectionBox = document.getElementById('detection-box');
     const exampleFi = document.getElementById('example-fi');
     const exampleEn = document.getElementById('example-en');
     const explorerCodeSample = document.getElementById('explorer-code-sample');
     let selectedCaseId = 'localTo';
+
+    const PLACE_LOCAL_CASES = new Set(['local', 'localFrom', 'localTo']);
+    const EXPLICIT_LOCAL_CASES = new Set(['inessive', 'elative', 'illative', 'adessive', 'ablative', 'allative']);
 
     const CASES = [
       {
@@ -767,11 +773,66 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
       detectionBox.replaceChildren(...nodes);
     }
 
+    function renderRoleCaseWarning(selectedRole, caseId) {
+      if (!roleCaseWarning) return;
+      if (selectedRole === 'person' && PLACE_LOCAL_CASES.has(caseId)) {
+        roleCaseWarning.hidden = false;
+        roleCaseWarning.replaceChildren(
+          createEl('strong', {}, ['⚠️ Place-only case selected: ']),
+          'Contextual ',
+          createEl('code', {}, ['local*']),
+          ' cases (',
+          createEl('code', {}, ['local']),
+          ', ',
+          createEl('code', {}, ['localFrom']),
+          ', ',
+          createEl('code', {}, ['localTo']),
+          ') are intended for place names only and always apply place rules even with ',
+          createEl('code', {}, ['role: "person"']),
+          '. For people, use explicit cases such as ',
+          createEl('code', {}, ['adessive']),
+          ', ',
+          createEl('code', {}, ['ablative']),
+          ', or ',
+          createEl('code', {}, ['allative']),
+          '.'
+        );
+        return;
+      }
+      if (selectedRole === 'place' && EXPLICIT_LOCAL_CASES.has(caseId)) {
+        roleCaseWarning.hidden = false;
+        roleCaseWarning.replaceChildren(
+          createEl('strong', {}, [
+            '⚠️ Consider using ',
+            createEl('code', {}, ['local*']),
+            ' for places: '
+          ]),
+          'Prefer ',
+          createEl('code', {}, ['local']),
+          ', ',
+          createEl('code', {}, ['localFrom']),
+          ', or ',
+          createEl('code', {}, ['localTo']),
+          ' so ',
+          createEl('code', {}, ['taivuta']),
+          ' automatically picks the natural internal/external case for each place. Direct ',
+          createEl('code', {}, [caseId]),
+          ' on a place has valid (though rarer) use cases—keep it when you intentionally want that fixed form.'
+        );
+        return;
+      }
+      roleCaseWarning.hidden = true;
+      roleCaseWarning.replaceChildren();
+    }
+
     function updateParadigm() {
+      const selectedRole = getSelectedRole();
+      if (roleAutoHelp) roleAutoHelp.hidden = selectedRole !== 'auto';
+      renderRoleCaseWarning(selectedRole, selectedCaseId);
+
       const name = nameInput.value.trim();
       if (!name || typeof inflect !== 'function') return;
 
-      const selectedRole = getSelectedRole();
       const detectedRole = detectEntityRole ? detectEntityRole(name) : 'person';
       const effectiveRole = selectedRole === 'auto' ? detectedRole : selectedRole;
       const inflectOptions = selectedRole === 'auto' ? undefined : { role: selectedRole };
