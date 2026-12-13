@@ -24,15 +24,18 @@ import {
   isFinnishTarName,
   decomposeCompound,
   needsColon,
-  inflectColonWord
+  inflectColonWord,
+  NATURE_NOUN_RULES
 } from '../src/morphology/index.ts';
 import { applyHarmony } from '../src/morphology/vowels.ts';
 import { getPersonParadigm, resolvePersonPreference } from '../src/person/index.ts';
 import { getPlaceParadigm } from '../src/place/stem-places.ts';
+import { TOPONYM_SUFFIX_REGEX } from '../src/place/index.ts';
 import {
   detectNameDisambiguation,
   isAmbiguousName,
-  getNamePreferenceOptions
+  getNamePreferenceOptions,
+  WORD_DERIVED_GIVEN_NAMES
 } from '../src/preferences/index.ts';
 
 function measureMinMs(fn: () => void, samples = 3): number {
@@ -523,5 +526,78 @@ describe('Security & Consumer Trust Invariants', () => {
     const formattedLong = format(longTemplate, { user: 'Matti' });
     assert.equal(formattedLong.length, 1_000_055);
     assert.ok(formattedLong.endsWith('Matin'));
+  });
+
+  it('freezes exported static registries against runtime mutation', () => {
+    assert.equal(Object.isFrozen(NATURE_NOUN_RULES), true);
+    for (const rule of NATURE_NOUN_RULES) {
+      assert.equal(Object.isFrozen(rule), true);
+    }
+    assert.throws(() => {
+      (NATURE_NOUN_RULES as unknown as unknown[]).push({ suffix: 'test' });
+    }, TypeError);
+    assert.throws(() => {
+      (NATURE_NOUN_RULES as unknown as Record<number, unknown>)[0] = {};
+    }, TypeError);
+    assert.throws(() => {
+      (NATURE_NOUN_RULES as unknown as { length: number }).length = 0;
+    }, TypeError);
+    const firstRule = NATURE_NOUN_RULES[0];
+    assert.ok(firstRule);
+    assert.throws(() => {
+      (firstRule as unknown as { weak: string }).weak = 'hacked';
+    }, TypeError);
+    assert.equal(matchNatureNoun('Lahti')?.weakVocalicStem, 'Lahde');
+    assert.equal(inflectPlace('Lahti', 'local'), 'Lahdessa');
+
+    assert.equal(WORD_DERIVED_GIVEN_NAMES instanceof Set, true);
+    assert.equal(Object.isFrozen(WORD_DERIVED_GIVEN_NAMES), true);
+    assert.equal(WORD_DERIVED_GIVEN_NAMES.size, 7);
+    assert.equal(WORD_DERIVED_GIVEN_NAMES.has('tuuli'), true);
+    assert.deepEqual([...WORD_DERIVED_GIVEN_NAMES], [
+      'tuuli',
+      'meri',
+      'pilvi',
+      'helmi',
+      'suvi',
+      'lumi',
+      'sini'
+    ]);
+    assert.throws(() => {
+      (WORD_DERIVED_GIVEN_NAMES as unknown as Set<string>).add('matti');
+    }, TypeError);
+    assert.throws(() => {
+      (WORD_DERIVED_GIVEN_NAMES as unknown as Set<string>).delete('tuuli');
+    }, TypeError);
+    assert.throws(() => {
+      (WORD_DERIVED_GIVEN_NAMES as unknown as Set<string>).clear();
+    }, TypeError);
+    assert.throws(() => {
+      (WORD_DERIVED_GIVEN_NAMES as unknown as { extra: boolean }).extra = true;
+    }, TypeError);
+    assert.throws(() => {
+      Object.defineProperty(WORD_DERIVED_GIVEN_NAMES, 'clear', { value: () => undefined });
+    }, TypeError);
+    assert.equal(WORD_DERIVED_GIVEN_NAMES.size, 7);
+    assert.equal(WORD_DERIVED_GIVEN_NAMES.has('tuuli'), true);
+    assert.equal(detectNameDisambiguation('Tuuli')?.isAmbiguous, true);
+    assert.equal(isAmbiguousName('Tuuli'), true);
+
+    assert.equal(Object.isFrozen(TOPONYM_SUFFIX_REGEX), true);
+    assert.equal(TOPONYM_SUFFIX_REGEX.test('Alajärvi'), true);
+    assert.equal(TOPONYM_SUFFIX_REGEX.test('Helsinki'), false);
+    assert.throws(() => {
+      (TOPONYM_SUFFIX_REGEX as { lastIndex: number }).lastIndex = 5;
+    }, TypeError);
+    assert.throws(() => {
+      (TOPONYM_SUFFIX_REGEX as unknown as { test: () => boolean }).test = () => false;
+    }, TypeError);
+    assert.throws(() => {
+      (TOPONYM_SUFFIX_REGEX as unknown as { extra: boolean }).extra = true;
+    }, TypeError);
+    assert.throws(() => {
+      (TOPONYM_SUFFIX_REGEX as unknown as { compile: (pattern: string) => void }).compile('x');
+    }, TypeError);
+    assert.equal(TOPONYM_SUFFIX_REGEX.test('Alajärvi'), true);
   });
 });

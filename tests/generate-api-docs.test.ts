@@ -14,7 +14,9 @@ const INTERNAL_ONLY_SYMBOLS = [
   'resolveStandardPlace',
   'fallbackString',
   'TOPONYM_SUFFIX_REGEX',
-  'WORD_DERIVED_GIVEN_NAMES'
+  'WORD_DERIVED_GIVEN_NAMES',
+  'NATURE_NOUN_RULES',
+  'NatureNounRule'
 ];
 
 describe('API Markdown Documentation Generator', () => {

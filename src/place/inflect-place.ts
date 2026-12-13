@@ -47,7 +47,17 @@ export interface InflectPlaceOptions {
  * @internal
  * @deprecated Since v0.5.0. Internal implementation detail; will be removed from `taivuta/place` exports in v0.6.0.
  */
-export const TOPONYM_SUFFIX_REGEX = /(?:järvi|joki|mäki|vesi|koski|salmi|saari|saaret|niemi|vaara|harju|kangas|suo|lampi|nummi|kylä|linna|lahti|maa|rannikko)$/i;
+export const TOPONYM_SUFFIX_REGEX: RegExp = Object.freeze(
+  Object.defineProperty(
+    /(?:järvi|joki|mäki|vesi|koski|salmi|saari|saaret|niemi|vaara|harju|kangas|suo|lampi|nummi|kylä|linna|lahti|maa|rannikko)$/i,
+    'compile',
+    {
+      value(): never {
+        throw new TypeError('TOPONYM_SUFFIX_REGEX is read-only');
+      }
+    }
+  )
+);
 
 const NATURE_EXTERNAL_SUFFIXES = /(?:järvi|joki|mäki|vesi|koski|salmi|saari|saaret|niemi|vaara|harju|kangas|suo|lampi|nummi|rannikko)$/i;
 

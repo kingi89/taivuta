@@ -23,7 +23,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[DOC-002]` | Author Comprehensive User & Preferences Guides (`docs/`) | P1 | ✅ Completed (refined `README.md` pitch, added `docs/getting-started.md`, `docs/user-guide.md`, `docs/preferences-guide.md`, root `llms.txt`, and `scripts/generate-api-docs.ts` generating deterministic `docs/api/*.md` across all 6 subpaths). |
 | `[TEST-004]` | Automated Documentation Example Verification (`scripts/verify-docs.ts`) | P1 | ✅ Completed (added zero-dependency `scripts/verify-docs.ts` and `scripts/verify-doc-examples.ts` wired as Gate 8 of `npm run check`, verifying `docs/api/*.md` freshness, public case/option coverage, zero internal symbol leaks, Markdown links/anchors, and executable/typechecked code examples, plus documentation sync triggers in `CONTRIBUTING.md`). |
 | `[DOC-004]` | Sharpen `README.md` & `package.json` First Impression ("Lightweight & Dead-Simple") | P1 | ✅ Completed (reframed `README.md` and `package.json` tagline around Finnish person/place name inflection, added prominent live demo CTA, documented CI-verified place benchmarks and proper-noun vs. full-text NLP scope without overclaiming, condensed lower sections while retaining hard subpath bundle ceilings, removed npmjs-incompatible LaTeX in `README.md`, and expanded `package.json` keywords). |
-| `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | Freeze `NATURE_NOUN_RULES` (and rule objects) in `src/morphology/nature-nouns.ts` and protect `WORD_DERIVED_GIVEN_NAMES` in `src/preferences/ambiguous-names.data.ts` against accidental downstream mutation. |
+| `[SEC-005]` | Freeze Exported Static Registries Against Runtime Mutation | P2 | ✅ Completed (deep-froze and deprecated `NATURE_NOUN_RULES`/`NatureNounRule`, decoupled internal preference lookup from `WORD_DERIVED_GIVEN_NAMES` while freezing its exported `Set` with throwing mutators, froze deprecated `TOPONYM_SUFFIX_REGEX`, regenerated API docs, and added runtime immutability tests in `tests/security.test.ts` and `tests/generate-api-docs.test.ts`). |
 | `[BUG-018]` | Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()` | P2 | Update `hasPersonOptions()` in `src/cases/inflect.ts` so explicit `tarStem`, `colon`, or `harmony` options are honored instead of being silently dropped on place-like tokens. |
 | `[BUG-019]` | Anchor `tt`/`kk` Geminate Exclusion Regexes in `weakenQualitative()` | P2 | Add trailing `$` anchors to the `tt` and `kk` checks in `src/morphology/gradation.ts` so earlier-syllable geminates do not suppress final-syllable qualitative gradation in compounds. |
 | `[BUG-020]` | Validate `options.localCase` Override in `assembleCase()` | P2 | Check `options.localCase === 'in' \|\| options.localCase === 'on'` in `src/morphology/assembler.ts` so invalid strings fall back to `paradigm.defaultSpatialCase` instead of coercing to `'in'`. |
@@ -71,12 +71,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications (v0.5.0)
-
-### `[SEC-005]` Freeze Exported Static Registries Against Runtime Mutation
-- **Priority**: `P2`
-- **Affected Components**: `src/morphology/nature-nouns.ts`, `src/preferences/ambiguous-names.data.ts`, `tests/security.test.ts`
-- **Problem**: `NATURE_NOUN_RULES` (the exported array and its rule objects) and `WORD_DERIVED_GIVEN_NAMES` (`Set`) rely only on compile-time TypeScript `readonly` / `ReadonlySet` types, leaving them mutable at runtime by JavaScript consumers or type-casted code.
-- **Desired Behavior**: Deep-freeze `NATURE_NOUN_RULES` (each expanded `NatureNounRule` object and the outer array via `Object.freeze()`) and protect `WORD_DERIVED_GIVEN_NAMES` from runtime `.add()`, `.delete()`, and `.clear()` mutation while staying within subpath bundle budgets. Add regression tests in `tests/security.test.ts`.
 
 ### `[BUG-018]` Include `tarStem`, `colon`, and `harmony` in `hasPersonOptions()`
 - **Priority**: `P2`

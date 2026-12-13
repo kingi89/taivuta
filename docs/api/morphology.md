@@ -9,7 +9,7 @@
 ## Import
 
 ```ts
-import { getVowelHarmony, harmonize, isBackSpokenLetter, weakenConsonants, analyzeStem, isFinnishTarName, matchNatureNoun, matchNatureNounSurname, inflectNatureNounSurname, createStemParadigm, assembleCase, decomposeCompound, needsColon, inflectColonWord, NATURE_NOUN_RULES } from 'taivuta/morphology';
+import { getVowelHarmony, harmonize, isBackSpokenLetter, weakenConsonants, analyzeStem, isFinnishTarName, matchNatureNoun, matchNatureNounSurname, inflectNatureNounSurname, createStemParadigm, assembleCase, decomposeCompound, needsColon, inflectColonWord } from 'taivuta/morphology';
 ```
 
 ## Functions
@@ -312,16 +312,6 @@ inflectColonWord("HJK", "inessive");      // "HJK:ssa"
 inflectColonWord("Agent007", "adessive", { harmony: 'front' }); // "Agent007:llä"
 ```
 
-## Constants
-
-### `NATURE_NOUN_RULES`
-
-Universal registry of ancient Finnish nature nouns and landscape formatives.
-
-```ts
-const NATURE_NOUN_RULES: readonly NatureNounRule[];
-```
-
 ## Interfaces
 
 ### `GradationOptions`
@@ -357,20 +347,6 @@ Stem information for nature noun surnames (backward compatibility interface).
 | `weakStem` | `string` | No | The weak vocalic stem (e.g. 'Nieme', 'Lahde', 'Mäe') |
 | `partitive` | `string` | No | Complete partitive form |
 | `illativeSuffix` | `string` | No | Suffix to append to strongStem for illative (e.g. 'en', 'seen') |
-
-### `NatureNounRule`
-
-Descriptor rule for inflecting a nature noun suffix.
-
-| Property | Type | Optional | Description |
-| :--- | :--- | :--- | :--- |
-| `suffix` | `string` | No | Suffix in lowercase (e.g. 'järvi', 'lahti', 'mäki') |
-| `weak` | `string` | No | Weak stem suffix (e.g. 'järve', 'lahde', 'mäe') |
-| `strong` | `string` | No | Strong stem suffix (e.g. 'järve', 'lahte', 'mäke') |
-| `partitive` | `string` | No | Complete partitive suffix (e.g. 'järveä', 'lahtea', 'mäkeä') |
-| `illative` | `string` | No | Complete illative suffix (e.g. 'järveen', 'lahteen', 'mäkeen') |
-| `harmony` | `VowelHarmony` | No | Vowel harmony class of the suffix |
-| `defaultSpatialCase` | `LocalCaseType` | No | Default spatial case preference ('in' vs 'on') |
 
 ### `StemParadigm`
 

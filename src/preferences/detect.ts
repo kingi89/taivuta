@@ -7,7 +7,7 @@ import type {
 } from '../cases/types.ts';
 import { isFinnishTarName } from '../morphology/tar-names.ts';
 import { sanitizeInput } from '../morphology/guards.ts';
-import { WORD_DERIVED_GIVEN_NAMES } from './ambiguous-names.data.ts';
+import { isWordDerivedGivenName } from './ambiguous-names.data.ts';
 import { buildPreferenceExamples, type InflectionExamples } from './examples.ts';
 
 // Matches qualitative gradation patterns (stops mp, nt, lt, rt, single t/p, and Kotus type 9 diphthong + k).
@@ -86,7 +86,7 @@ function detectTarStemDimension(head: string): AmbiguityDimension | null {
 }
 
 function detectVocalicVariantDimension(name: string): AmbiguityDimension | null {
-  if (!WORD_DERIVED_GIVEN_NAMES.has(name.toLowerCase())) {
+  if (!isWordDerivedGivenName(name.toLowerCase())) {
     return null;
   }
   const choices: readonly DimensionChoice[] = [
