@@ -49,6 +49,29 @@ describe('Unified inflect() Function', () => {
     assert.equal(inflect('Tampere', 'local', { localCase: 'in' }), 'Tampereessa');
   });
 
+  it('routes explicit person-specific options to inflectPerson() on place-like tokens [BUG-018]', () => {
+    assert.equal(inflect('Etelä-Ilmatar', 'genitive', { tarStem: true }), 'Etelä-Ilmattaren');
+    assert.equal(inflect('Iso-Ilmatar', 'genitive', { tarStem: false }), 'Iso-Ilmatarin');
+    assert.equal(inflect('Lahti', 'genitive', { colon: true }), 'Lahti:n');
+    assert.equal(inflect('Tampere', 'allative', { colon: true }), 'Tampere:lle');
+    assert.equal(inflect('Pohjois-KELA', 'allative', { colon: true }), 'Pohjois-KELA:lle');
+    assert.equal(inflect('Pohjois-KELA', 'allative', { colon: false }), 'Pohjois-KELAlle');
+    assert.equal(inflect('Pohjois-007', 'adessive', { harmony: 'back' }), 'Pohjois-007:lla');
+    assert.equal(inflect('Pohjois-007', 'adessive', { harmony: 'front' }), 'Pohjois-007:llä');
+    assert.equal(inflect('Kypros', 'genitive', { sStem: false }), 'Kyprosin');
+    assert.equal(inflect('Mäki', 'genitive', { vocalicStemVariant: 'nominative' }), 'Mäkin');
+    assert.equal(inflect('Tampere', 'genitive', { gradation: false }), 'Tamperen');
+
+    assert.equal(inflect('Tampere', 'inessive', { colon: 'false' as never }), 'Tampereessa');
+    assert.equal(inflect('Tampere', 'inessive', { tarStem: 1 as never }), 'Tampereessa');
+    assert.equal(inflect('Tampere', 'inessive', { harmony: 'invalid' as never }), 'Tampereessa');
+    assert.equal(inflect('Tampere', 'inessive', { gradation: 'yes' as never }), 'Tampereessa');
+    assert.equal(inflect('Tampere', 'inessive', { sStem: 'no' as never }), 'Tampereessa');
+    assert.equal(inflect('Tampere', 'inessive', { vocalicStemVariant: 'other' as never }), 'Tampereessa');
+    assert.equal(inflect('Tampere', 'inessive', { preference: { colon: 'false' as never } }), 'Tampereessa');
+    assert.equal(inflect('Tampere', 'inessive', Object.create({ tarStem: true }) as never), 'Tampereessa');
+  });
+
   it('handles edge cases safely without throwing exceptions', () => {
     assert.equal(inflect('', 'genitive'), '');
     assert.equal(inflect('Helsinki', 'nominative'), 'Helsinki');

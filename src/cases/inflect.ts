@@ -17,10 +17,28 @@ import type {
 import { inflectPerson } from '../person/inflect-person.ts';
 import { isKnownPersonPreferenceId } from '../person/stem-person.ts';
 import { inflectPlace, detectLocalCase, type InflectPlaceOptions } from '../place/inflect-place.ts';
-import { fallbackString, isRecord, isValidCaseName, sanitizeInput } from '../morphology/guards.ts';
+import { fallbackString, isRecord, isValidCaseName, safeGet, sanitizeInput } from '../morphology/guards.ts';
 import { classifyProperNoun } from './classify.ts';
 
-const PERSON_PREF_KEYS = ['gradation', 'sStem', 'tarStem', 'vocalicStemVariant', 'colon', 'harmony'] as const;
+/**
+ * Option layers in `inflect()`:
+ * - options (`InflectOptions` / `InflectPersonOptions`): full call-site configuration (`role`, `preference`, plus flattened params)
+ * - preference (`GeneralPreference` / `PersonPreference`): `options.preference` input (preset ID, params object, `PreferenceOption`, or array)
+ * - preference params (`PersonPreferenceParams`): the 6 concrete person flags (`gradation`, `sStem`, `tarStem`, `vocalicStemVariant`, `colon`, `harmony`), accepted flat on `options` or inside `options.preference`
+ */
+const BOOLEAN_PERSON_PARAM_KEYS = ['gradation', 'sStem', 'tarStem', 'colon'] as const;
+
+function hasPersonPreferenceParams(record: object): boolean {
+  if (BOOLEAN_PERSON_PARAM_KEYS.some((key) => typeof safeGet<unknown>(record, key) === 'boolean')) {
+    return true;
+  }
+  const variant = safeGet<unknown>(record, 'vocalicStemVariant');
+  if (variant === 'nominative' || variant === 'inflected') {
+    return true;
+  }
+  const harmony = safeGet<unknown>(record, 'harmony');
+  return harmony === 'front' || harmony === 'back';
+}
 
 function isContextualLocalCase(targetCase: CaseName): boolean {
   return targetCase === 'local' || targetCase === 'localFrom' || targetCase === 'localTo';
@@ -91,7 +109,7 @@ function isPersonPreferenceItem(item: GeneralPreferenceInput): boolean {
   if (!isRecord(params)) {
     return false;
   }
-  return PERSON_PREF_KEYS.some((key) => Object.hasOwn(params, key));
+  return hasPersonPreferenceParams(params);
 }
 
 function hasPersonPreference(preference: GeneralPreference): boolean {
@@ -133,13 +151,8 @@ export function detectEntityRole(name: string): 'person' | 'place' {
 }
 
 function hasPersonOptions(options: InflectOptions): boolean {
-  const hasPersonPref = options.preference !== undefined && hasPersonPreference(options.preference);
-  return (
-    hasPersonPref ||
-    options.vocalicStemVariant !== undefined ||
-    options.sStem !== undefined ||
-    options.gradation !== undefined
-  );
+  const pref = safeGet<GeneralPreference>(options, 'preference');
+  return (pref !== undefined && hasPersonPreference(pref)) || hasPersonPreferenceParams(options);
 }
 
 function hasPlaceOptions(options: InflectOptions): boolean {

@@ -524,6 +524,16 @@ describe('Canonical Person StemParadigm (getPersonParadigm)', () => {
     assert.equal(inflect('Sato', 'genitive', { role: 'surname' }), inflectPerson('Sato', 'genitive', { role: 'surname' }));
   });
 
+  it('treats explicit role: "auto" identically to omitted role on multi-word full names', () => {
+    assert.equal(inflectPerson('Matti Sato', 'genitive', { role: 'auto' }), 'Matti Sadon');
+    assert.equal(inflectPerson('Matti Tuuli', 'genitive', { role: 'auto' }), 'Matti Tuulen');
+    assert.equal(inflectPerson('Matti Leppälä', 'genitive', { role: 'auto' }), 'Matti Leppälän');
+    assert.equal(inflect('Matti Sato', 'genitive', { role: 'auto' }), 'Matti Sadon');
+    assert.equal(inflect('Matti Tuuli', 'genitive', { role: 'auto' }), 'Matti Tuulen');
+    assert.equal(inflect('Matti Leppälä', 'genitive', { role: 'auto' }), 'Matti Leppälän');
+    assert.equal(inflectPerson('Matti Tuuli', 'genitive', { role: 'givenName' }), 'Matti Tuulin');
+  });
+
   it('inflects Finnish Kotus Type 32 -tar/-tär and -tytär names while keeping foreign -tar epenthetic -i- [BUG-016]', () => {
     // Finnish -tar names (Type 32: reverse t -> tt gradation)
     assert.equal(inflectPerson('Ilmatar', 'adessive'), 'Ilmattarella');

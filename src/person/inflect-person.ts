@@ -68,7 +68,7 @@ function inflectFullName(
   const result = [...tokens];
   result[lastIndex] = inflectSingleName(surname, targetCase, {
     ...options,
-    role: options.role ?? 'surname'
+    role: options.role === 'givenName' || options.role === 'surname' ? options.role : 'surname'
   });
 
   return result.join(' ');
