@@ -14,7 +14,7 @@
 
 import { assembleCase } from '../morphology/assembler.ts';
 import { needsColon, inflectColonWord } from '../morphology/colon.ts';
-import { fallbackString, isValidGrammaticalCase, sanitizeInput } from '../morphology/guards.ts';
+import { fallbackString, isValidGrammaticalCase, safeGet, sanitizeInput } from '../morphology/guards.ts';
 import { getPersonParadigm, resolvePersonPreference } from './stem-person.ts';
 import type { GrammaticalCase, InflectPersonOptions } from '../cases/types.ts';
 
@@ -31,7 +31,8 @@ function inflectSingleName(
   targetCase: GrammaticalCase,
   options: InflectPersonOptions
 ): string {
-  const useColon = options.colon ?? needsColon(token);
+  const colonOpt = safeGet<unknown>(options, 'colon');
+  const useColon = typeof colonOpt === 'boolean' ? colonOpt : needsColon(token);
   if (useColon) {
     return inflectColonWord(token, targetCase, { harmony: options.harmony });
   }

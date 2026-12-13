@@ -143,7 +143,8 @@ function normalizeSinglePreference(item: unknown): Partial<InflectPersonOptions>
     return safeGet(STRING_PREFERENCE_OVERRIDES, item) ?? {};
   }
   if (isRecord(item)) {
-    const source = 'params' in item && isRecord(item.params) ? item.params : item;
+    const rawParams = safeGet<unknown>(item, 'params');
+    const source = isRecord(rawParams) ? rawParams : item;
     return extractPersonPrefParams(source);
   }
   return {};
@@ -163,11 +164,11 @@ export function resolvePersonPreference(options: InflectPersonOptions = {}): Inf
   if (!isRecord(options)) {
     return {};
   }
-  if (!options.preference) {
+  const pref = safeGet<unknown>(options, 'preference');
+  if (!pref) {
     return options;
   }
 
-  const pref = options.preference;
   if (Array.isArray(pref)) {
     let merged = { ...options };
     for (const item of pref) {

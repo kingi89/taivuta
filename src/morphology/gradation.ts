@@ -140,8 +140,10 @@ export function weakenConsonants(word: string, options: GradationOptions = {}): 
   let result = weakenGeminates(trimmed);
 
   // Apply qualitative gradation unless caller requested doubleOnly
-  if (!safeOptions.doubleOnly) {
-    result = weakenQualitative(result, trimmed, Boolean(safeOptions.singleKLoss));
+  const doubleOnly = safeGet<unknown>(safeOptions, 'doubleOnly') === true;
+  const singleKLoss = safeGet<unknown>(safeOptions, 'singleKLoss') === true;
+  if (!doubleOnly) {
+    result = weakenQualitative(result, trimmed, singleKLoss);
   }
 
   return result;

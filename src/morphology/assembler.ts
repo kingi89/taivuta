@@ -12,7 +12,7 @@
  * @packageDocumentation
  */
 
-import { asString, CASE_SUFFIXES, isRecord, isValidCaseName, safeGet } from './guards.ts';
+import { asString, CASE_SUFFIXES, isRecord, isValidCaseName, MAX_INPUT_LENGTH, safeGet } from './guards.ts';
 import { applyHarmony } from './vowels.ts';
 import type { StemParadigm } from './paradigm.ts';
 import type { CaseName, LocalCaseType, PlaceLocalCase } from '../cases/types.ts';
@@ -92,6 +92,14 @@ function resolveSpecialCase(paradigm: StemParadigm, targetCase: CaseName): strin
   return null;
 }
 
+function getValidNominative(paradigm: unknown): string | null {
+  if (!isRecord(paradigm)) {
+    return null;
+  }
+  const nom = safeGet<unknown>(paradigm, 'nominative');
+  return typeof nom === 'string' && nom.length > 0 ? nom : null;
+}
+
 /**
  * Assembles the requested grammatical or contextual local case for a given StemParadigm.
  *
@@ -113,11 +121,12 @@ export function assembleCase(
   targetCase: CaseName,
   options: AssembleCaseOptions = {}
 ): string {
-  if (!isRecord(paradigm) || typeof paradigm.nominative !== 'string' || !paradigm.nominative) {
+  const nominative = getValidNominative(paradigm);
+  if (!nominative) {
     return '';
   }
-  if (!isValidCaseName(targetCase) || targetCase === 'nominative') {
-    return paradigm.nominative;
+  if (nominative.length > MAX_INPUT_LENGTH || !isValidCaseName(targetCase) || targetCase === 'nominative') {
+    return nominative;
   }
 
   const special = resolveSpecialCase(paradigm, targetCase);

@@ -58,11 +58,13 @@ function extractLocalCaseFromItem(item: GeneralPreferenceInput): LocalCaseType |
   if (!isRecord(item)) {
     return null;
   }
-  if ('localCase' in item && (item.localCase === 'in' || item.localCase === 'on')) {
-    return item.localCase;
+  const directLocalCase = safeGet<unknown>(item, 'localCase');
+  if (directLocalCase === 'in' || directLocalCase === 'on') {
+    return directLocalCase;
   }
-  if ('params' in item && isRecord(item.params)) {
-    const localCase = item.params.localCase;
+  const rawParams = safeGet<unknown>(item, 'params');
+  if (isRecord(rawParams)) {
+    const localCase = safeGet<unknown>(rawParams, 'localCase');
     if (localCase === 'in' || localCase === 'on') {
       return localCase;
     }
@@ -86,11 +88,13 @@ function resolvePreferenceLocalCase(preference: GeneralPreference): LocalCaseTyp
 }
 
 function buildPlaceOptions(options: InflectOptions): InflectPlaceOptions {
-  if (options.localCase === 'in' || options.localCase === 'on') {
-    return { localCase: options.localCase };
+  const localCaseOpt = safeGet<unknown>(options, 'localCase');
+  if (localCaseOpt === 'in' || localCaseOpt === 'on') {
+    return { localCase: localCaseOpt };
   }
-  if (options.preference !== undefined) {
-    const localCase = resolvePreferenceLocalCase(options.preference);
+  const pref = safeGet<GeneralPreference>(options, 'preference');
+  if (pref !== undefined) {
+    const localCase = resolvePreferenceLocalCase(pref);
     if (localCase !== null) {
       return { localCase };
     }
@@ -105,7 +109,7 @@ function isPersonPreferenceItem(item: GeneralPreferenceInput): boolean {
   if (!isRecord(item)) {
     return false;
   }
-  const params = 'params' in item ? item.params : item;
+  const params = Object.hasOwn(item, 'params') ? item.params : item;
   if (!isRecord(params)) {
     return false;
   }
@@ -156,10 +160,12 @@ function hasPersonOptions(options: InflectOptions): boolean {
 }
 
 function hasPlaceOptions(options: InflectOptions): boolean {
-  if (options.localCase === 'in' || options.localCase === 'on') {
+  const localCaseOpt = safeGet<unknown>(options, 'localCase');
+  if (localCaseOpt === 'in' || localCaseOpt === 'on') {
     return true;
   }
-  return options.preference !== undefined && resolvePreferenceLocalCase(options.preference) !== null;
+  const pref = safeGet<GeneralPreference>(options, 'preference');
+  return pref !== undefined && resolvePreferenceLocalCase(pref) !== null;
 }
 
 function resolveEntityRole(name: string, options: InflectOptions): 'person' | 'place' {

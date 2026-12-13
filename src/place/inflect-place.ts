@@ -17,7 +17,6 @@ import {
 } from './municipalities.data.ts';
 import {
   fallbackString,
-  isRecord,
   isValidCaseName,
   safeGet,
   sanitizeInput
@@ -289,8 +288,9 @@ function inflectHyphenatedHead(place: string, resolvedCase: GrammaticalCase): st
 }
 
 function sanitizePlaceOptions(options: InflectPlaceOptions): InflectPlaceOptions {
-  if (isRecord(options) && (options.localCase === 'in' || options.localCase === 'on')) {
-    return { localCase: options.localCase };
+  const localCase = safeGet<unknown>(options, 'localCase');
+  if (localCase === 'in' || localCase === 'on') {
+    return { localCase };
   }
   return {};
 }
