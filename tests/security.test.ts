@@ -610,4 +610,58 @@ describe('Security & Consumer Trust Invariants', () => {
     }, TypeError);
     assert.equal(TOPONYM_SUFFIX_REGEX.test('Alajärvi'), true);
   });
+
+  it('enforces strict boolean validation for colon, doubleOnly, and singleKLoss [SEC-006]', () => {
+    assert.equal(inflectPerson('Matti', 'genitive', { colon: 'false' as never }), 'Matin');
+    assert.equal(inflectPerson('Matti', 'genitive', { colon: 1 as never }), 'Matin');
+    assert.equal(inflectPerson('Matti', 'genitive', Object.create({ colon: true }) as never), 'Matin');
+    assert.equal(inflectPerson('HJK', 'inessive', { colon: '' as never }), 'HJK:ssa');
+    assert.equal(inflectPerson('HJK', 'inessive', { colon: 0 as never }), 'HJK:ssa');
+
+    assert.equal(weakenConsonants('Hanko', { doubleOnly: 'false' as never }), 'Hango');
+    assert.equal(weakenConsonants('Hanko', Object.create({ doubleOnly: true }) as never), 'Hango');
+    assert.equal(weakenConsonants('Taika', { singleKLoss: 'false' as never }), 'Taika');
+    assert.equal(weakenConsonants('Taika', Object.create({ singleKLoss: true }) as never), 'Taika');
+  });
+
+  it('ignores prototype-inherited preference params and localCase fields [SEC-007]', () => {
+    assert.equal(inflect('Tampere', 'local', Object.create({ localCase: 'in' }) as never), 'Tampereella');
+    assert.equal(inflect('Tampere', 'local', { preference: Object.create({ localCase: 'in' }) } as never), 'Tampereella');
+    assert.equal(inflect('Tampere', 'local', { preference: Object.create({ params: { localCase: 'in' } }) } as never), 'Tampereella');
+    assert.equal(inflect('Tampere', 'local', { preference: { params: Object.create({ localCase: 'in' }) } } as never), 'Tampereella');
+    assert.equal(inflect('Tampere', 'inessive', { preference: Object.create({ params: { gradation: false } }) } as never), 'Tampereessa');
+
+    assert.equal(inflectPlace('Tampere', 'local', Object.create({ localCase: 'in' }) as never), 'Tampereella');
+    assert.equal(inflectPerson('Satu', 'allative', { preference: Object.create({ params: { gradation: false } }) } as never), 'Sadulle');
+    assert.equal(inflectPerson('Satu', 'allative', Object.create({ preference: 'no-gradation' }) as never), 'Sadulle');
+
+    const resolvedInheritedParams = resolvePersonPreference({ preference: Object.create({ params: { gradation: false } }) } as never);
+    assert.equal(resolvedInheritedParams.gradation, undefined);
+    const resolvedInheritedPref = resolvePersonPreference(Object.create({ preference: 'no-gradation' }) as never);
+    assert.equal(resolvedInheritedPref.gradation, undefined);
+  });
+
+  it('enforces MAX_INPUT_LENGTH ceiling in assembleCase() [SEC-008]', () => {
+    const oneMillion = 'a'.repeat(1_000_000);
+    assert.equal(assembleCase(getPersonParadigm(oneMillion), 'genitive'), `${oneMillion}n`);
+
+    const overLimit = 'a'.repeat(1_000_001);
+    const oversizedPerson = getPersonParadigm(overLimit);
+    assert.equal(assembleCase(oversizedPerson, 'genitive'), overLimit);
+    assert.equal(assembleCase(oversizedPerson, 'inessive'), overLimit);
+
+    const oversizedPlace = getPlaceParadigm(overLimit);
+    assert.equal(assembleCase(oversizedPlace, 'local'), overLimit);
+    assert.equal(assembleCase(oversizedPlace, 'localFrom'), overLimit);
+
+    const manualOversized = createStemParadigm(overLimit, {
+      strong: overLimit,
+      weak: overLimit,
+      partitive: `${overLimit}a`,
+      illative: `${overLimit}an`
+    });
+    assert.equal(assembleCase(manualOversized, 'partitive'), overLimit);
+    assert.equal(assembleCase(manualOversized, 'illative'), overLimit);
+    assert.equal(assembleCase(manualOversized, 'essive'), overLimit);
+  });
 });
