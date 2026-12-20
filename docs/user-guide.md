@@ -222,4 +222,5 @@ inflectPerson('Agent007', 'adessive', { harmony: 'front' });       // "Agent007:
 Only symbols exported by the **six `package.json` entry points** are public semantic-versioned API. Internal modules and helpers under `src/` are private implementation details.
 
 - **[API Reference Index](api/README.md)**: Complete TypeScript signatures for [`taivuta`](api/root.md), [`taivuta/person`](api/person.md), [`taivuta/place`](api/place.md), [`taivuta/preferences`](api/preferences.md), [`taivuta/template`](api/template.md), and the advanced low-level [`taivuta/morphology`](api/morphology.md) primitives (`getVowelHarmony()`, `weakenConsonants()`, `analyzeStem()`, `createStemParadigm()`, `assembleCase()`).
+- **[Integration Recipes](integrations.md)**: Copy-pasteable patterns for React/JSX, `i18next` / `react-i18next`, and transactional HTML emails.
 - **[Preferences & Disambiguation Guide](preferences-guide.md)**: How to detect ambiguous names during signup and persist name-holder preferences cleanly.

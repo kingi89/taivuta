@@ -328,6 +328,7 @@ export function verifyExecutableExamples(rootDir: string): {
     'README.md',
     'docs/getting-started.md',
     'docs/user-guide.md',
+    'docs/integrations.md',
     'docs/preferences-guide.md',
     ...SUBPATH_SPECS.map((s) => `docs/api/${s.outputFile}`)
   ];

@@ -26,6 +26,7 @@ const CONSUMER_DOC_FILES = [
   'llms.txt',
   'docs/getting-started.md',
   'docs/user-guide.md',
+  'docs/integrations.md',
   'docs/preferences-guide.md'
 ] as const;
 

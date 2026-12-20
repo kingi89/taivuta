@@ -80,6 +80,7 @@ Import `taivuta` for the full API, or import a focused subpath when bundle size 
 
 - **[Getting Started](docs/getting-started.md)** — 5-minute setup for ESM, CommonJS, and TypeScript with an English-intent case cheat sheet.
 - **[User Guide](docs/user-guide.md)** — Complete reference for all 11+3 cases, options, template syntax, modular subpaths, and edge-case/fallback behavior.
+- **[Integration Recipes](docs/integrations.md)** — Copy-pasteable recipes for React/JSX, `i18next` / `react-i18next`, and transactional HTML emails.
 - **[Preferences Guide](docs/preferences-guide.md)** — Detect ambiguous names during onboarding and store user choices (`taivuta/preferences`).
 - **[API Reference](docs/api/README.md)** — Full TypeScript & JavaScript API reference across all 6 subpaths.
 - **[AI Agent Context (`llms.txt`)](llms.txt)** — Compact code-generation rules and documentation map for LLMs and coding assistants.

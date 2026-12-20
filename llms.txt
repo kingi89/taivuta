@@ -16,6 +16,7 @@
 - [Quickstart (README)](README.md): Library pitch, hero quickstart, subpath footprint budgets, and documentation map.
 - [Getting Started](docs/getting-started.md): Novice-friendly setup in ESM, CommonJS, and TypeScript with English-intent case cheat sheet and UI recipes.
 - [User Guide](docs/user-guide.md): Comprehensive reference for all 11+3 cases, options, template syntax, modular subpaths, and edge-case/fallback behavior.
+- [Integration Recipes](docs/integrations.md): Copy-pasteable recipes for React/JSX, `i18next` / `react-i18next` custom formatters, and transactional HTML emails (encode-after-inflect).
 - [Preferences & Disambiguation Guide](docs/preferences-guide.md): Onboarding UI detection, storing user declension choices (`taivuta/preferences`), and runtime application.
 - [Security Policy](SECURITY.md): Output-encoding boundaries, `1,000,000`-char ceiling, non-throwing contract, and vulnerability reporting.
 
