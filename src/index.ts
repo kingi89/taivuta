@@ -7,7 +7,7 @@
 /**
  * The current semantic version of the taivuta library.
  */
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 /**
  * Returns library metadata and readiness status.

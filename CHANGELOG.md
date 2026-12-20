@@ -7,12 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.5.0] - 2026-12-20
+
+### Added
+- **Comprehensive Consumer Guides & Integration Recipes**: Added [Getting Started](docs/getting-started.md), [User Guide](docs/user-guide.md) (including a "Which Import Should I Use?" subpath chooser), [Preferences & Disambiguation Guide](docs/preferences-guide.md), [Integration Recipes](docs/integrations.md) (React/JSX, `i18next`/`react-i18next`, and transactional HTML emails), [`llms.txt`](llms.txt) for AI coding assistants, and full subpath API reference pages under [`docs/api/`](docs/api/README.md).
+- **Richer TypeScript IDE & Option Types**: Added plain-English UI intent hints to `GrammaticalCase` and `PlaceLocalCase` TSDoc comments, and formalized `InflectPersonOptions extends PersonPreferenceParams` and `InflectOptions extends PersonPreferenceParams, PlacePreferenceParams` in emitted `.d.ts` declarations.
+- **Interactive Browser Demo Role Selector**: Added a manual `auto`/`person`/`place` entity-role selector with contextual case guidance in the interactive browser demo.
+
+### Changed
+- **`local*` Cases with Explicit Person Intent**: Calling `inflect()` or `format()` with `'local'`, `'localFrom'`, or `'localTo'` together with an explicit person `role` (`'person'`, `'givenName'`, `'surname'`) or person options/preferences now routes to `inflectPerson()` using natural Finnish external cases (`'adessive'`, `'ablative'`, `'allative'`, or internal cases if `{ localCase: 'in' }` is also passed). Unannotated `local*` calls continue to apply place rules.
+
+### Fixed
+- **Person Option Routing in `inflect()`**: Recognized `tarStem`, `colon`, and `harmony` alongside `gradation`, `sStem`, and `vocalicStemVariant` when implicitly routing calls in `inflect()` to person inflection, and normalized explicit `role: 'auto'` on multi-word full names.
+- **Final-Syllable Qualitative Gradation**: Fixed earlier-syllable `tt`/`kk` geminates inadvertently blocking stem-final qualitative gradation in `weakenConsonants()`.
+- **`localCase` Override Validation in `assembleCase()`**: Ignored invalid `options.localCase` values in `assembleCase()` so the paradigm's `defaultSpatialCase` is preserved.
 
 ### Deprecated
 - **`NATURE_NOUN_RULES` & `NatureNounRule` (`taivuta/morphology`)**: Marked `@internal` and deprecated for consumers; use `matchNatureNoun()`, `matchNatureNounSurname()`, and `inflectNatureNounSurname()` instead. These exports will be removed from `taivuta/morphology` in `v0.6.0`.
 - **`TOPONYM_SUFFIX_REGEX` (`taivuta/place`)**: Marked `@internal` and deprecated for consumers; this suffix matcher is an internal implementation detail and will be removed from the public `taivuta/place` export in `v0.6.0`.
 - **`WORD_DERIVED_GIVEN_NAMES` (`taivuta/preferences`)**: Marked `@internal` and deprecated for consumers; use `detectNameDisambiguation()`, `isAmbiguousName()`, and `getNamePreferenceOptions()` instead. This export will be removed from `taivuta/preferences` in `v0.6.0`.
+
+### Security
+- **Runtime Immutability & Boundary Hardening**: Deep-froze deprecated exported registries against runtime mutation, enforced own-property (`Object.hasOwn`) option and record reads across all public APIs so prototype-inherited properties are ignored, tightened strict boolean option validation (`colon`, `doubleOnly`, `singleKLoss`), and enforced the `1,000,000`-character length ceiling in `assembleCase()`.
 
 ---
 

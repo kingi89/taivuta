@@ -399,7 +399,7 @@ console.log(status.ready); // true
 The current semantic version of the taivuta library.
 
 ```ts
-const VERSION: "0.4.0";
+const VERSION: "0.5.0";
 ```
 
 ## Interfaces
