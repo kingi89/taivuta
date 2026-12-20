@@ -8,6 +8,18 @@ This guide is the comprehensive reference for using `taivuta` in production Java
 
 You can import the all-in-one `taivuta` package, or import focused subpaths when bundle size matters. **Every entry point ships dual ESM (`.mjs`), CommonJS (`.cjs`), and TypeScript (`.d.ts`) definitions** for Node.js `>= 18` and ES2022 browsers—pick whichever module format your project uses.
 
+### Which Import Should I Use?
+
+| Your Goal | Import | API Reference |
+| :--- | :--- | :--- |
+| All-in-one UI copy (people, places, auto role detection, `format()` / `t`) | `taivuta` | [root.md](api/root.md) |
+| People only (lightweight CRM / notifications, optionally with templates) | `taivuta/person` *(+ `taivuta/template`)* | [person.md](api/person.md) · [template.md](api/template.md) |
+| Places only (shipping, logistics, municipalities, regions, countries) | `taivuta/place` | [place.md](api/place.md) |
+| Onboarding / profile UI to let users pick a preferred name declension | `taivuta/preferences` | [preferences.md](api/preferences.md) |
+| Custom Finnish morphology tooling (harmony, gradation, `StemParadigm`) | `taivuta/morphology` | [morphology.md](api/morphology.md) |
+
+See [Modular Subpaths](../README.md#modular-subpaths) for current CI-enforced minified size ceilings.
+
 ### Full Library (Shown in TypeScript / ESM)
 
 ```typescript

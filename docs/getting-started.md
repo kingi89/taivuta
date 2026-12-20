@@ -12,6 +12,8 @@ npm install taivuta
 
 `taivuta` ships ESM, CommonJS, and TypeScript declarations out of the box (Node.js `>= 18` and ES2022 browsers):
 
+*(Building a bundle-sensitive app? See [Which Import Should I Use?](user-guide.md#which-import-should-i-use) to choose between `taivuta` and focused subpaths.)*
+
 ### ES Modules (`.mjs` / `"type": "module"`)
 
 ```javascript
@@ -157,6 +159,6 @@ See the [Preferences & Disambiguation Guide](preferences-guide.md) to let users 
 
 ## 5. Next Steps
 
-- **Need more grammatical roles or edge-case guarantees?** Read the [User Guide](user-guide.md) to go beyond the 5 starter cases, trim bundle size with subpath imports (`taivuta/person`, `taivuta/place`, `taivuta/template`), and avoid surprises with acronyms or edge-case inputs.
+- **Need more grammatical roles or edge-case guarantees?** Read the [User Guide](user-guide.md) to go beyond the 5 starter cases, pick a focused subpath in [Which Import Should I Use?](user-guide.md#which-import-should-i-use), and avoid surprises with acronyms or edge-case inputs.
 - **Want users to choose how their own name inflects?** Read the [Preferences & Disambiguation Guide](preferences-guide.md) when building signup or profile settings so users with ambiguous names (*Satu*, *Lucas*) can pick and save their preferred form.
 - **Looking up exact signatures or types in your editor?** Browse the [API Reference](api/README.md) whenever you want the full TypeScript contract for any subpath.

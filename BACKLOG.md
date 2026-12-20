@@ -33,11 +33,12 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[SEC-008]` | Enforce `MAX_INPUT_LENGTH` Ceiling in `assembleCase()` | P2 | ✅ Completed (extracted `getValidNominative()` and returned `nominative` unchanged when `nominative.length > MAX_INPUT_LENGTH` in `src/morphology/assembler.ts`, with boundary coverage in `tests/security.test.ts`). |
 | `[DOC-005]` | Fix Markdown Portability (`→` on npmjs.com) & Guide Linguistic/Copy Polish | P2 | ✅ Completed (replaced LaTeX math with plain Unicode `→` and `O(N)` across `docs/*.md` and `SECURITY.md`, fixed the `'partitive'` row and `'Isomäki'` override examples in `docs/user-guide.md`, and trimmed leftover phrasing and inline bundle sizes in `docs/getting-started.md` and `docs/user-guide.md`). |
 | `[DOC-006]` | Surface Core Functions First in `docs/api/root.md` & Fix TSDoc Gaps (Agentic-First) | P2 | ✅ Completed (reordered `docs/api/root.md` and `docs/api/README.md` with Core API functions first and a verified Quick Jump list, enriched `GrammaticalCase`/`PlaceLocalCase` TSDoc with plain-English UI intents while keeping `CaseName` canonical, formalized `InflectPersonOptions`/`InflectOptions` `extends` inheritance with explicit `**Extends:**` rendering in `docs/api/*.md`, aligned `inflectPerson`/`format` `@param` docs and `KELA` → `KELAlle` casing, refreshed `llms.txt` opening copy, and expanded `tests/generate-api-docs.test.ts`). |
-| `[DOC-007]` | Add "Which Import Should I Use?" Subpath Decision Guide | P2 | Add a concise 5-row goal-to-import chooser table at the top of `docs/user-guide.md` §1 (linked from `docs/getting-started.md`) mapping common developer scenarios to the right subpath without exposing internal browser IIFE bundles. |
+| `[DOC-007]` | Add "Which Import Should I Use?" Subpath Decision Guide | P2 | ✅ Completed (added a 5-row "Which Import Should I Use?" goal-to-subpath chooser at the top of `docs/user-guide.md` §1 covering all 6 public subpaths while linking to `README.md#modular-subpaths` for CI-enforced ceilings and keeping internal browser IIFE bundles undocumented, plus cross-links from `docs/getting-started.md` §1 and §5). |
 | `[DOC-008]` | Add Real-World App & i18n Integration Recipes | P2 | Add concise copy-pasteable integration patterns for React/JSX, `i18next` / `react-i18next` custom formatters, and transactional HTML email templates (demonstrating encode-after-inflect) in `docs/user-guide.md` or `docs/integrations.md`, linked from `README.md` and `llms.txt`. |
 | `[BUG-028]` | Fix `tsup` Parallel `clean` Race, Consolidate DTS Pass & Verify `"exports"` Files | P2 | ✅ Completed (added `scripts/clean-dist.ts` before `tsup` in `package.json`, set `clean: false` and consolidated ESM/CJS/DTS entries into one `dts: true` config with `dts: false` on IIFE configs in `tsup.config.ts`, added `findMissingExportTargets()`/`verifyPackageExports()` in `scripts/verify-bundle.ts`, and added `tests/verify-bundle.test.ts`). |
 | `[OPT-006]` | Batch Consumer TS Verification into Single `ts.createProgram()` in `verify-doc-examples.ts` | P2 | ✅ Completed (mounted all consumer TS documentation snippets as isolated virtual modules in one `CompilerHost` and single `ts.createProgram()` call in `scripts/verify-doc-examples.ts`, preserving per-block file/line error attribution and adding multi-block isolation coverage in `tests/verify-docs.test.ts`). |
 | `[OPT-007]` | Eliminate Redundant Doc Verification & Double Test Suite Runs in `npm run check` | P2 | ✅ Completed (kept `tests/verify-docs.test.ts` focused on fast unit and synthetic helper checks while leaving full-repo doc checks to `verify:docs`, cached shared `generateApiDocsMap()` via `before()` in `tests/generate-api-docs.test.ts` for 2 calls total instead of 4, removed duplicate `npm run test` before `npm run test:coverage` inside `npm run check` while keeping standalone `npm test`, and synced `CONTRIBUTING.md` to 7 gates). |
+| `[TEST-005]` | Enforce Bundle Budget Parity Between `verify-bundle.ts` and Docs | P2 | Export `BUNDLE_SPECS` from `scripts/verify-bundle.ts` as the single source of truth, add a `verifyBundleBudgetDocs()` check in `scripts/verify-docs.ts` ensuring documented `< N kB` ceilings in `README.md` (and any doc keeping explicit budgets) match `BUNDLE_SPECS`, deduplicate or sync secondary budget mentions in `ARCHITECTURE.md`, `ROADMAP.md`, and `demo/index.html`, and add drift-detection unit tests in `tests/verify-docs.test.ts`. |
 
 ### Planned Queue — Milestone v0.6.0: Personal Name Morphology & Disambiguation
 
@@ -73,17 +74,17 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ## 2. Active Milestone Specifications (v0.5.0)
 
-### `[DOC-007]` Add "Which Import Should I Use?" Subpath Decision Guide
-- **Priority**: `P2`
-- **Affected Components**: `docs/user-guide.md`, `docs/getting-started.md`
-- **Problem**: New developers lack an immediate goal-to-subpath lookup before reading full environment setup examples.
-- **Desired Behavior**: Add a concise 5-row chooser table at the top of `docs/user-guide.md` §1 (linked from `docs/getting-started.md`) mapping developer goals to `taivuta`, `taivuta/person`, `taivuta/place`, `taivuta/template`, `taivuta/preferences`, and `taivuta/morphology`, while keeping `dist/index.global.js` internal and undocumented.
-
 ### `[DOC-008]` Add Real-World App & i18n Integration Recipes
 - **Priority**: `P2`
 - **Affected Components**: `docs/user-guide.md` (or `docs/integrations.md`), `README.md`, `llms.txt`
 - **Problem**: Developers wiring `taivuta` into UI frameworks or i18n pipelines lack short, practical integration snippets.
 - **Desired Behavior**: Add concise, runnable-style integration recipes for React/JSX, `i18next` / `react-i18next` custom formatters, and transactional HTML emails (demonstrating encode-after-inflect), linked from `README.md` and `llms.txt`.
+
+### `[TEST-005]` Enforce Bundle Budget Parity Between `verify-bundle.ts` and Docs
+- **Priority**: `P2`
+- **Affected Components**: `scripts/verify-bundle.ts`, `scripts/verify-docs.ts`, `tests/verify-docs.test.ts`, `README.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `demo/index.html`
+- **Problem**: Subpath bundle size ceilings are duplicated manually across `scripts/verify-bundle.ts` (`BUNDLE_SPECS`), `README.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `demo/index.html`, causing repeated silent drift (e.g. `ROADMAP.md` still stating `subpaths ≤ 15 kB` while `taivuta/place` is `< 25 kB`, and `demo/index.html` previously carrying a stale `< 15 kB` figure for `taivuta/preferences`).
+- **Desired Behavior**: Export `BUNDLE_SPECS` from `scripts/verify-bundle.ts` as the single enforced source of truth, add `verifyBundleBudgetDocs()` to `scripts/verify-docs.ts` so `npm run check` fails whenever documented `< N kB` ceilings diverge from `BUNDLE_SPECS`, deduplicate or synchronize secondary budget references across `ARCHITECTURE.md`, `ROADMAP.md`, and `demo/index.html` (linking to `README.md#modular-subpaths` where appropriate), and add unit tests covering drift detection in `tests/verify-docs.test.ts`.
 
 ---
 
