@@ -90,6 +90,64 @@ describe('API Markdown Documentation Generator', () => {
     assert.match(placeDoc, /in \/ at a place/);
   });
 
+  it('orders root core API functions ahead of advanced morphology primitives and metadata', () => {
+    const rootDoc = sharedDocs.get('root.md') ?? '';
+    const readmeDoc = sharedDocs.get('README.md') ?? '';
+
+    const quickJumpIdx = rootDoc.indexOf('## Quick Jump');
+    const coreIdx = rootDoc.indexOf('## Core Functions');
+    const advancedIdx = rootDoc.indexOf('## Advanced Morphology Primitives & Metadata');
+    assert.ok(quickJumpIdx !== -1 && coreIdx !== -1 && advancedIdx !== -1);
+    assert.ok(quickJumpIdx < coreIdx && coreIdx < advancedIdx);
+
+    for (const anchor of [
+      '#inflect',
+      '#format',
+      '#t',
+      '#inflectperson',
+      '#inflectplace',
+      '#detectlocalcase',
+      '#detectentityrole',
+      '#createtemplateengine',
+      '#advanced-morphology-primitives--metadata'
+    ]) {
+      assert.ok(rootDoc.includes(`(${anchor})`), `root.md Quick Jump missing anchor ${anchor}`);
+    }
+
+    const orderedHeadings = [
+      '### `inflect()`',
+      '### `format()`',
+      '### `t()`',
+      '### `inflectPerson()`',
+      '### `inflectPlace()`',
+      '### `detectLocalCase()`',
+      '### `detectEntityRole()`',
+      '### `createTemplateEngine()`',
+      '### `getVowelHarmony()`',
+      '### `getStatus()`'
+    ];
+    for (let i = 0; i < orderedHeadings.length - 1; i += 1) {
+      const currentHeading = orderedHeadings[i] ?? '';
+      const nextHeading = orderedHeadings[i + 1] ?? '';
+      const current = rootDoc.indexOf(currentHeading);
+      const next = rootDoc.indexOf(nextHeading);
+      assert.ok(current !== -1 && next !== -1 && current < next, `Expected ${currentHeading} before ${nextHeading}`);
+    }
+
+    assert.ok(
+      rootDoc.includes(
+        'import { inflect, format, t, inflectPerson, inflectPlace, detectLocalCase, detectEntityRole, createTemplateEngine,'
+      )
+    );
+
+    const rootRow = readmeDoc.split('\n').find((line) => line.startsWith('| `taivuta` |')) ?? '';
+    const coreList = '`inflect`, `format`, `t`, `inflectPerson`, `inflectPlace`, `detectLocalCase`, `detectEntityRole`, `createTemplateEngine`';
+    const coreRowIdx = rootRow.indexOf(coreList);
+    assert.ok(coreRowIdx !== -1, 'README.md taivuta row must lead with core API exports');
+    assert.ok(coreRowIdx < rootRow.indexOf('`getVowelHarmony`'));
+    assert.ok(coreRowIdx < rootRow.indexOf('`getStatus`'));
+  });
+
   it('excludes internal implementation helpers and absolute local paths', () => {
     const docs = sharedDocs;
 

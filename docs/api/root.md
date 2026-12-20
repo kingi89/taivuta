@@ -6,29 +6,203 @@
 
 [← API Reference Index](README.md)
 
+## Quick Jump
+
+- **Core API:** [`inflect()`](#inflect) · [`format()`](#format) · [`t()`](#t) · [`inflectPerson()`](#inflectperson) · [`inflectPlace()`](#inflectplace) · [`detectLocalCase()`](#detectlocalcase) · [`detectEntityRole()`](#detectentityrole) · [`createTemplateEngine()`](#createtemplateengine)
+- **Sections:** [Core Functions](#core-functions) · [Advanced Morphology Primitives & Metadata](#advanced-morphology-primitives--metadata) · [Constants](#constants) · [Interfaces](#interfaces) · [Type Aliases](#type-aliases)
+
 ## Import
 
 ```ts
-import { getStatus, getVowelHarmony, harmonize, isBackSpokenLetter, weakenConsonants, analyzeStem, createStemParadigm, assembleCase, inflectPerson, detectLocalCase, inflectPlace, inflect, detectEntityRole, format, t, createTemplateEngine, VERSION } from 'taivuta';
+import { inflect, format, t, inflectPerson, inflectPlace, detectLocalCase, detectEntityRole, createTemplateEngine, getVowelHarmony, harmonize, isBackSpokenLetter, weakenConsonants, analyzeStem, createStemParadigm, assembleCase, getStatus, VERSION } from 'taivuta';
 ```
 
-## Functions
+## Core Functions
 
-### `getStatus()`
+### `inflect()`
 
-Returns library metadata and readiness status.
+Inflects any Finnish proper noun (person or place) into the specified grammatical or local case.
 
 ```ts
-function getStatus(): { name: string; version: string; ready: boolean; }
+function inflect(name: string, targetCase: CaseName, options?: InflectOptions): string
 ```
 
-**Returns:** Metadata object describing the library release status.
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | Yes | The proper noun to inflect (e.g. "Matti", "Virtanen", "Helsinki", "Tampere"). |
+| `targetCase` | `CaseName` | Yes | The target case name (e.g. "genitive", "partitive", "local", "localTo"). |
+| `options` | `InflectOptions` | No | Configuration options controlling role, local case, or morphological parameters. |
+
+**Returns:** The inflected name string.
 
 ```ts
-import { getStatus } from 'taivuta';
-const status = getStatus();
-console.log(status.ready); // true
+inflect("Matti", "genitive");         // "Matin"
+inflect("Virtanen", "partitive");     // "Virtasta"
+inflect("Tampere", "local");          // "Tampereella"
+inflect("Helsinki", "localTo");       // "Helsinkiin"
 ```
+
+### `format()`
+
+Interpolates variables into a template string, inflecting them into requested cases.
+
+Expression syntax: `{$variable:case[:role]}`
+
+```ts
+function format(template: string, values: FormatValues, options?: FormatOptions): string
+```
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `template` | `string` | Yes | The template string containing expressions like `{$user:genitive}`. |
+| `values` | `FormatValues` | Yes | Key-value map of variable values. |
+| `options` | `FormatOptions \| undefined` | No | Optional formatting options, such as per-variable name-holder or place preferences. |
+
+**Returns:** The formatted and inflected string.
+
+```ts
+format("Tänään on {$user:genitive} syntymäpäivä.", { user: "Erkki" });
+// "Tänään on Erkin syntymäpäivä."
+```
+
+### `t()`
+
+Tagged template literal helper for inline Finnish name inflection.
+
+Wrap values in a tuple `[value, caseName, options?]` to inflect them inline.
+
+```ts
+function t(strings: TemplateStringsArray, ...values: readonly TaggedTemplateArg[]): string
+```
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `strings` | `TemplateStringsArray` | Yes | The template string parts. |
+| `...values` | `readonly TaggedTemplateArg[]` | No | Interleaved values, strings, numbers, or inflection tuples. |
+
+**Returns:** The composed and inflected string.
+
+```ts
+const user = "Liisa";
+t`Onnea ${[user, "genitive"]} päivänä!`;
+// "Onnea Liisan päivänä!"
+```
+
+### `inflectPerson()`
+
+Inflects a Finnish or foreign person name into the specified grammatical case.
+
+```ts
+function inflectPerson(name: string, targetCase: GrammaticalCase, options?: InflectPersonOptions): string
+```
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | Yes | The full name, given name, or surname to inflect (e.g. "Matti", "Virtanen", "Matti Virtanen"). |
+| `targetCase` | `GrammaticalCase` | Yes | The target grammatical case (e.g. "genitive", "partitive", "allative"). |
+| `options` | `InflectPersonOptions` | No | Optional configuration controlling role hints, morphological overrides, or name-holder preferences. |
+
+**Returns:** The inflected name string. Returns original input if empty.
+
+```ts
+inflectPerson("Matti", "genitive");               // "Matin"
+inflectPerson("Virtanen", "genitive");             // "Virtasen"
+inflectPerson("Matti Virtanen", "genitive");       // "Matti Virtasen"
+inflectPerson("Marja-Liisa", "adessive");          // "Marja-Liisalla"
+inflectPerson("John", "allative");                 // "Johnille"
+```
+
+### `inflectPlace()`
+
+Inflects a Finnish place name into the specified grammatical case or contextual local case.
+
+Supported contextual local cases:
+- `'local'` (missä): resolves to inessive (-ssa/-ssä) or adessive (-lla/-llä)
+- `'localFrom'` (mistä): resolves to elative (-sta/-stä) or ablative (-lta/-ltä)
+- `'localTo'` (mihin): resolves to illative (-Vn/-seen/-iin) or allative (-lle)
+
+```ts
+function inflectPlace(place: string, targetCase: CaseName, options?: InflectPlaceOptions): string
+```
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `place` | `string` | Yes | The place name to inflect (e.g. "Helsinki", "Tampere", "Kuortane"). |
+| `targetCase` | `CaseName` | Yes | The target case name (e.g. "genitive", "inessive", "local", "localTo"). |
+| `options` | `InflectPlaceOptions` | No | Optional configuration options. |
+
+**Returns:** The inflected place name string.
+
+```ts
+inflectPlace("Helsinki", "local");    // "Helsingissä"
+inflectPlace("Tampere", "local");     // "Tampereella"
+inflectPlace("Tampere", "localTo");   // "Tampereelle"
+inflectPlace("Helsinki", "localTo");  // "Helsinkiin"
+```
+
+### `detectLocalCase()`
+
+Detects whether a Finnish place name conventionally takes internal local cases
+(sisäpaikallissijat: inessiivi, elatiivi, illatiivi) or external local cases
+(ulkopaikallissijat: adessiivi, ablatiivi, allatiivi).
+
+```ts
+function detectLocalCase(place: string): LocalCaseType
+```
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `place` | `string` | Yes | The nominative place name (e.g. "Helsinki", "Tampere", "Alajärvi"). |
+
+**Returns:** 'in' for internal cases, 'on' for external cases.
+
+```ts
+detectLocalCase("Helsinki"); // "in" (Helsingissä)
+detectLocalCase("Tampere");  // "on" (Tampereella)
+detectLocalCase("Alajärvi"); // "on" (Alajärvellä)
+```
+
+### `detectEntityRole()`
+
+Heuristically determines whether a proper noun represents a place or a person.
+
+Note: This is an educated heuristic based on structural markers, prefixes, nature formatives,
+and local case conventions. It is not an absolute classifier; ambiguous names (such as surnames
+with toponymic origins like "Karhuvaara" or "Ylä-Anttila") should specify an explicit role.
+
+```ts
+function detectEntityRole(name: string): "person" | "place"
+```
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | Yes | The proper noun to inspect. |
+
+**Returns:** The detected entity role ('place' or 'person').
+
+### `createTemplateEngine()`
+
+Creates an isolated template engine bound to the specified inflection function.
+
+```ts
+function createTemplateEngine<C extends string = string, O = unknown>(inflect: InflectorFn<C, O>): TemplateEngine
+```
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `inflect` | `InflectorFn<C, O>` | Yes | The inflection function to use (e.g. universal inflect, inflectPerson, or inflectPlace). |
+
+**Returns:** An object containing `format()` and tagged template `t`` functions.
+
+```ts
+import { createTemplateEngine } from 'taivuta/template';
+import { inflectPerson } from 'taivuta/person';
+
+const { format, t } = createTemplateEngine(inflectPerson);
+format("Onnea {$name:allative}!", { name: "Matti" }); // "Onnea Matille!"
+```
+
+## Advanced Morphology Primitives & Metadata
 
 ### `getVowelHarmony()`
 
@@ -197,187 +371,20 @@ assembleCase(p, 'inessive'); // "Matissa"
 assembleCase(p, 'essive');   // "Mattina"
 ```
 
-### `inflectPerson()`
+### `getStatus()`
 
-Inflects a Finnish or foreign person name into the specified grammatical case.
+Returns library metadata and readiness status.
 
 ```ts
-function inflectPerson(name: string, targetCase: GrammaticalCase, options?: InflectPersonOptions): string
+function getStatus(): { name: string; version: string; ready: boolean; }
 ```
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `name` | `string` | Yes | The full name, given name, or surname to inflect (e.g. "Matti", "Virtanen", "Matti Virtanen"). |
-| `targetCase` | `GrammaticalCase` | Yes | The target grammatical case (e.g. "genitive", "partitive", "allative"). |
-| `options` | `InflectPersonOptions` | No | Optional configuration controlling role hints, morphological overrides, or name-holder preferences. |
-
-**Returns:** The inflected name string. Returns original input if empty.
+**Returns:** Metadata object describing the library release status.
 
 ```ts
-inflectPerson("Matti", "genitive");               // "Matin"
-inflectPerson("Virtanen", "genitive");             // "Virtasen"
-inflectPerson("Matti Virtanen", "genitive");       // "Matti Virtasen"
-inflectPerson("Marja-Liisa", "adessive");          // "Marja-Liisalla"
-inflectPerson("John", "allative");                 // "Johnille"
-```
-
-### `detectLocalCase()`
-
-Detects whether a Finnish place name conventionally takes internal local cases
-(sisäpaikallissijat: inessiivi, elatiivi, illatiivi) or external local cases
-(ulkopaikallissijat: adessiivi, ablatiivi, allatiivi).
-
-```ts
-function detectLocalCase(place: string): LocalCaseType
-```
-
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `place` | `string` | Yes | The nominative place name (e.g. "Helsinki", "Tampere", "Alajärvi"). |
-
-**Returns:** 'in' for internal cases, 'on' for external cases.
-
-```ts
-detectLocalCase("Helsinki"); // "in" (Helsingissä)
-detectLocalCase("Tampere");  // "on" (Tampereella)
-detectLocalCase("Alajärvi"); // "on" (Alajärvellä)
-```
-
-### `inflectPlace()`
-
-Inflects a Finnish place name into the specified grammatical case or contextual local case.
-
-Supported contextual local cases:
-- `'local'` (missä): resolves to inessive (-ssa/-ssä) or adessive (-lla/-llä)
-- `'localFrom'` (mistä): resolves to elative (-sta/-stä) or ablative (-lta/-ltä)
-- `'localTo'` (mihin): resolves to illative (-Vn/-seen/-iin) or allative (-lle)
-
-```ts
-function inflectPlace(place: string, targetCase: CaseName, options?: InflectPlaceOptions): string
-```
-
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `place` | `string` | Yes | The place name to inflect (e.g. "Helsinki", "Tampere", "Kuortane"). |
-| `targetCase` | `CaseName` | Yes | The target case name (e.g. "genitive", "inessive", "local", "localTo"). |
-| `options` | `InflectPlaceOptions` | No | Optional configuration options. |
-
-**Returns:** The inflected place name string.
-
-```ts
-inflectPlace("Helsinki", "local");    // "Helsingissä"
-inflectPlace("Tampere", "local");     // "Tampereella"
-inflectPlace("Tampere", "localTo");   // "Tampereelle"
-inflectPlace("Helsinki", "localTo");  // "Helsinkiin"
-```
-
-### `inflect()`
-
-Inflects any Finnish proper noun (person or place) into the specified grammatical or local case.
-
-```ts
-function inflect(name: string, targetCase: CaseName, options?: InflectOptions): string
-```
-
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `name` | `string` | Yes | The proper noun to inflect (e.g. "Matti", "Virtanen", "Helsinki", "Tampere"). |
-| `targetCase` | `CaseName` | Yes | The target case name (e.g. "genitive", "partitive", "local", "localTo"). |
-| `options` | `InflectOptions` | No | Configuration options controlling role, local case, or morphological parameters. |
-
-**Returns:** The inflected name string.
-
-```ts
-inflect("Matti", "genitive");         // "Matin"
-inflect("Virtanen", "partitive");     // "Virtasta"
-inflect("Tampere", "local");          // "Tampereella"
-inflect("Helsinki", "localTo");       // "Helsinkiin"
-```
-
-### `detectEntityRole()`
-
-Heuristically determines whether a proper noun represents a place or a person.
-
-Note: This is an educated heuristic based on structural markers, prefixes, nature formatives,
-and local case conventions. It is not an absolute classifier; ambiguous names (such as surnames
-with toponymic origins like "Karhuvaara" or "Ylä-Anttila") should specify an explicit role.
-
-```ts
-function detectEntityRole(name: string): "person" | "place"
-```
-
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `name` | `string` | Yes | The proper noun to inspect. |
-
-**Returns:** The detected entity role ('place' or 'person').
-
-### `format()`
-
-Interpolates variables into a template string, inflecting them into requested cases.
-
-Expression syntax: `{$variable:case[:role]}`
-
-```ts
-function format(template: string, values: FormatValues, options?: FormatOptions): string
-```
-
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `template` | `string` | Yes | The template string containing expressions like `{$user:genitive}`. |
-| `values` | `FormatValues` | Yes | Key-value map of variable values. |
-| `options` | `FormatOptions \| undefined` | No | Optional formatting options, such as per-variable name-holder or place preferences. |
-
-**Returns:** The formatted and inflected string.
-
-```ts
-format("Tänään on {$user:genitive} syntymäpäivä.", { user: "Erkki" });
-// "Tänään on Erkin syntymäpäivä."
-```
-
-### `t()`
-
-Tagged template literal helper for inline Finnish name inflection.
-
-Wrap values in a tuple `[value, caseName, options?]` to inflect them inline.
-
-```ts
-function t(strings: TemplateStringsArray, ...values: readonly TaggedTemplateArg[]): string
-```
-
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `strings` | `TemplateStringsArray` | Yes | The template string parts. |
-| `...values` | `readonly TaggedTemplateArg[]` | No | Interleaved values, strings, numbers, or inflection tuples. |
-
-**Returns:** The composed and inflected string.
-
-```ts
-const user = "Liisa";
-t`Onnea ${[user, "genitive"]} päivänä!`;
-// "Onnea Liisan päivänä!"
-```
-
-### `createTemplateEngine()`
-
-Creates an isolated template engine bound to the specified inflection function.
-
-```ts
-function createTemplateEngine<C extends string = string, O = unknown>(inflect: InflectorFn<C, O>): TemplateEngine
-```
-
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `inflect` | `InflectorFn<C, O>` | Yes | The inflection function to use (e.g. universal inflect, inflectPerson, or inflectPlace). |
-
-**Returns:** An object containing `format()` and tagged template `t`` functions.
-
-```ts
-import { createTemplateEngine } from 'taivuta/template';
-import { inflectPerson } from 'taivuta/person';
-
-const { format, t } = createTemplateEngine(inflectPerson);
-format("Onnea {$name:allative}!", { name: "Matti" }); // "Onnea Matille!"
+import { getStatus } from 'taivuta';
+const status = getStatus();
+console.log(status.ready); // true
 ```
 
 ## Constants

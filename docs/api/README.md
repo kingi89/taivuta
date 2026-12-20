@@ -10,7 +10,7 @@ Only symbols exported from these entry points are part of the public semantic-ve
 
 | Subpath | Reference | Purpose | Runtime Exports |
 | :--- | :--- | :--- | :--- |
-| `taivuta` | [root.md](root.md) | Full library with unified inflection, auto role detection, templates, and core APIs. | `getStatus`, `VERSION`, `getVowelHarmony`, `harmonize`, `isBackSpokenLetter`, `weakenConsonants`, `analyzeStem`, `createStemParadigm`, `assembleCase`, `inflectPerson`, `detectLocalCase`, `inflectPlace`, `inflect`, `detectEntityRole`, `format`, `t`, `createTemplateEngine` |
+| `taivuta` | [root.md](root.md) | Full library with unified inflection, auto role detection, templates, and core APIs. | `inflect`, `format`, `t`, `inflectPerson`, `inflectPlace`, `detectLocalCase`, `detectEntityRole`, `createTemplateEngine`, `getVowelHarmony`, `harmonize`, `isBackSpokenLetter`, `weakenConsonants`, `analyzeStem`, `createStemParadigm`, `assembleCase`, `getStatus`, `VERSION` |
 | `taivuta/person` | [person.md](person.md) | Personal name inflection (given names, surnames, full/hyphenated names, preference resolution). | `inflectPerson`, `getPersonParadigm`, `resolvePersonPreference` |
 | `taivuta/place` | [place.md](place.md) | Finnish municipalities, regions, countries, toponyms, and local case detection. | `inflectPlace`, `detectLocalCase` |
 | `taivuta/preferences` | [preferences.md](preferences.md) | Algorithmic ambiguity detection and preference option generation for onboarding UIs. | `detectNameDisambiguation`, `isAmbiguousName`, `getNamePreferenceOptions` |
