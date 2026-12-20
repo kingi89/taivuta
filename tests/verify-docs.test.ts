@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  checkDemoPreferencesBudget,
   checkLinksInContent,
+  checkMarkdownBudgetTable,
   findInternalLeaks,
   slugifyHeading
 } from '../scripts/verify-docs.ts';
+import { BUNDLE_SPECS } from '../scripts/verify-bundle.ts';
 import {
   extractCodeBlocks,
   transformInlineAssertions,
@@ -48,6 +51,52 @@ describe('Documentation Structural Verifier (scripts/verify-docs.ts)', () => {
     assert.equal(errors.length, 2);
     assert.match(errors[0] ?? '', /broken link target "docs\/does-not-exist\.md"/);
     assert.match(errors[1] ?? '', /missing anchor "#non-existent-heading"/);
+  });
+
+  it('validates Markdown subpath bundle budget tables and ignores fenced or non-budget rows', () => {
+    const validTable = [
+      '```markdown',
+      '| `taivuta` | Example | < 99 kB |',
+      '```',
+      '| `taivuta` | [root.md](docs/api/root.md) | No budget here |',
+      ...BUNDLE_SPECS.map((s) => `| \`${s.specifier}\` | Desc | < ${s.maxMinifiedKb} kB |`)
+    ].join('\n');
+    assert.deepEqual(checkMarkdownBudgetTable('README.md', validTable, BUNDLE_SPECS), []);
+
+    const driftedTable = [
+      '| `taivuta` | Root | < 30 kB |',
+      '| `taivuta/person` | Person | < 12 kB |',
+      '| `taivuta/place` | Place | < 25 kB |',
+      '| `taivuta/morphology` | Morph | < 12 kB |',
+      '| `taivuta/template` | Template | < 2 kB |',
+      '| `taivuta/extra` | Extra | < 5 kB |'
+    ].join('\n');
+    const errors = checkMarkdownBudgetTable('README.md', driftedTable, BUNDLE_SPECS);
+    assert.equal(errors.length, 3);
+    assert.match(errors[0] ?? '', /README\.md:1 bundle budget mismatch for "taivuta": documented "< 30 kB", expected "< 32 kB"/);
+    assert.match(errors[1] ?? '', /README\.md:6 unknown subpath "taivuta\/extra"/);
+    assert.match(errors[2] ?? '', /README\.md missing bundle budget row for "taivuta\/preferences"/);
+  });
+
+  it('validates demo/index.html preferences bundle budget callout against BUNDLE_SPECS', () => {
+    const prefsSpec = BUNDLE_SPECS.find((s) => s.specifier === 'taivuta/preferences');
+    assert.ok(prefsSpec);
+    assert.deepEqual(
+      checkDemoPreferencesBudget(`<code>taivuta/preferences</code> subpath (&lt; ${prefsSpec.maxMinifiedKb} kB).`, BUNDLE_SPECS),
+      []
+    );
+    assert.deepEqual(
+      checkDemoPreferencesBudget(`<code>taivuta/preferences</code> subpath (< ${prefsSpec.maxMinifiedKb} kB).`, BUNDLE_SPECS),
+      []
+    );
+
+    const drifted = checkDemoPreferencesBudget('<code>taivuta/preferences</code> subpath (&lt; 15 kB).', BUNDLE_SPECS);
+    assert.equal(drifted.length, 1);
+    assert.match(drifted[0] ?? '', /bundle budget mismatch for "taivuta\/preferences": documented "< 15 kB"/);
+
+    const missing = checkDemoPreferencesBudget('<p>No callout here</p>', BUNDLE_SPECS);
+    assert.equal(missing.length, 1);
+    assert.match(missing[0] ?? '', /missing "taivuta\/preferences" bundle budget callout/);
   });
 });
 

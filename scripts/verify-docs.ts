@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { generateApiDocsMap, SUBPATH_SPECS } from './generate-api-docs.ts';
+import { BUNDLE_SPECS, type BundleSpec } from './verify-bundle.ts';
 import { verifyExecutableExamples } from './verify-doc-examples.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -344,12 +345,139 @@ export function verifyApiSurfaceAndLeaks(rootDir: string = defaultProjectRoot): 
   return errors;
 }
 
+/**
+ * Validates that subpath budget rows in a Markdown table match `BUNDLE_SPECS`.
+ *
+ * Ignores fenced code blocks and table rows that do not include a `< N kB` budget cell.
+ *
+ * @param relFile - Repo-relative Markdown path used in error diagnostics.
+ * @param content - Raw Markdown content to inspect.
+ * @param specs - Canonical bundle budget specifications (defaults to `BUNDLE_SPECS`).
+ * @returns List of parity, missing-row, or unknown-subpath diagnostics.
+ */
+export function checkMarkdownBudgetTable(
+  relFile: string,
+  content: string,
+  specs: readonly BundleSpec[] = BUNDLE_SPECS
+): string[] {
+  const errors: string[] = [];
+  const expectedBySpecifier = new Map(specs.map((spec) => [spec.specifier, spec.maxMinifiedKb]));
+  const seenSpecifiers = new Set<string>();
+  const lines = content.split(/\r?\n/);
+  let inFence = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) {
+      continue;
+    }
+    const rowMatch = /^\|\s*`(taivuta(?:\/[a-z]+)?)`\s*\|(.+)$/.exec(line);
+    if (!rowMatch?.[1] || !rowMatch[2]) {
+      continue;
+    }
+    const budgetMatch = /\|\s*<\s*(\d+(?:\.\d+)?)\s*kB\s*\|/.exec(`|${rowMatch[2]}`);
+    if (!budgetMatch?.[1]) {
+      continue;
+    }
+
+    const specifier = rowMatch[1];
+    const documentedKb = Number(budgetMatch[1]);
+    const expectedKb = expectedBySpecifier.get(specifier);
+    if (expectedKb === undefined) {
+      errors.push(`${relFile}:${i + 1} unknown subpath "${specifier}" in bundle budget table`);
+      continue;
+    }
+
+    seenSpecifiers.add(specifier);
+    if (documentedKb !== expectedKb) {
+      errors.push(
+        `${relFile}:${i + 1} bundle budget mismatch for "${specifier}": documented "< ${budgetMatch[1]} kB", expected "< ${expectedKb} kB" (from scripts/verify-bundle.ts)`
+      );
+    }
+  }
+
+  for (const spec of specs) {
+    if (!seenSpecifiers.has(spec.specifier)) {
+      errors.push(
+        `${relFile} missing bundle budget row for "${spec.specifier}" (expected "< ${spec.maxMinifiedKb} kB")`
+      );
+    }
+  }
+  return errors;
+}
+
+/**
+ * Validates that the `taivuta/preferences` budget callout in `demo/index.html` matches `BUNDLE_SPECS`.
+ *
+ * @param content - Raw HTML content of `demo/index.html`.
+ * @param specs - Canonical bundle budget specifications (defaults to `BUNDLE_SPECS`).
+ * @returns List of missing-callout or mismatch diagnostics.
+ */
+export function checkDemoPreferencesBudget(
+  content: string,
+  specs: readonly BundleSpec[] = BUNDLE_SPECS
+): string[] {
+  const prefSpec = specs.find((spec) => spec.specifier === 'taivuta/preferences');
+  if (!prefSpec) {
+    return ['Missing "taivuta/preferences" entry in bundle budget specs'];
+  }
+  const match = /<code>taivuta\/preferences<\/code>[^<\n]*\((?:&lt;|<)\s*(\d+(?:\.\d+)?)\s*kB\)/.exec(content);
+  if (!match?.[1]) {
+    return [
+      `demo/index.html missing "taivuta/preferences" bundle budget callout (expected "< ${prefSpec.maxMinifiedKb} kB")`
+    ];
+  }
+  if (Number(match[1]) !== prefSpec.maxMinifiedKb) {
+    return [
+      `demo/index.html bundle budget mismatch for "taivuta/preferences": documented "< ${match[1]} kB", expected "< ${prefSpec.maxMinifiedKb} kB" (from scripts/verify-bundle.ts)`
+    ];
+  }
+  return [];
+}
+
+/**
+ * Verifies documented subpath bundle budgets across `README.md`, `ARCHITECTURE.md`, and `demo/index.html`.
+ *
+ * @param rootDir - Repository root directory.
+ * @param specs - Canonical bundle budget specifications (defaults to `BUNDLE_SPECS`).
+ * @returns List of parity errors (empty when all docs match `BUNDLE_SPECS`).
+ */
+export function verifyBundleBudgetDocs(
+  rootDir: string = defaultProjectRoot,
+  specs: readonly BundleSpec[] = BUNDLE_SPECS
+): string[] {
+  const errors: string[] = [];
+
+  for (const relFile of ['README.md', 'ARCHITECTURE.md'] as const) {
+    const fullPath = path.join(rootDir, relFile);
+    if (!fs.existsSync(fullPath)) {
+      errors.push(`Missing documentation file for bundle budget parity: ${relFile}`);
+      continue;
+    }
+    errors.push(...checkMarkdownBudgetTable(relFile, fs.readFileSync(fullPath, 'utf8'), specs));
+  }
+
+  const demoPath = path.join(rootDir, 'demo', 'index.html');
+  if (!fs.existsSync(demoPath)) {
+    errors.push('Missing demo file for bundle budget parity: demo/index.html');
+  } else {
+    errors.push(...checkDemoPreferencesBudget(fs.readFileSync(demoPath, 'utf8'), specs));
+  }
+
+  return errors;
+}
+
 function main(): void {
   const exampleResult = verifyExecutableExamples(defaultProjectRoot);
   const errors = [
     ...verifyApiDocsFreshness(defaultProjectRoot),
     ...verifyApiSurfaceAndLeaks(defaultProjectRoot),
     ...verifyMarkdownLinks(defaultProjectRoot),
+    ...verifyBundleBudgetDocs(defaultProjectRoot),
     ...exampleResult.errors
   ];
 
@@ -361,7 +489,7 @@ function main(): void {
   }
 
   console.log(
-    `✅ Verified API doc freshness, public surface coverage, zero internal leaks, Markdown links, and ${exampleResult.blockCount} executable code blocks (${exampleResult.assertionCount} assertions).`
+    `✅ Verified API doc freshness, public surface coverage, zero internal leaks, Markdown links, bundle budget parity, and ${exampleResult.blockCount} executable code blocks (${exampleResult.assertionCount} assertions).`
   );
 }
 

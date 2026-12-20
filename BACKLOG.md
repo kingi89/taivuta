@@ -38,7 +38,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | `[BUG-028]` | Fix `tsup` Parallel `clean` Race, Consolidate DTS Pass & Verify `"exports"` Files | P2 | ✅ Completed (added `scripts/clean-dist.ts` before `tsup` in `package.json`, set `clean: false` and consolidated ESM/CJS/DTS entries into one `dts: true` config with `dts: false` on IIFE configs in `tsup.config.ts`, added `findMissingExportTargets()`/`verifyPackageExports()` in `scripts/verify-bundle.ts`, and added `tests/verify-bundle.test.ts`). |
 | `[OPT-006]` | Batch Consumer TS Verification into Single `ts.createProgram()` in `verify-doc-examples.ts` | P2 | ✅ Completed (mounted all consumer TS documentation snippets as isolated virtual modules in one `CompilerHost` and single `ts.createProgram()` call in `scripts/verify-doc-examples.ts`, preserving per-block file/line error attribution and adding multi-block isolation coverage in `tests/verify-docs.test.ts`). |
 | `[OPT-007]` | Eliminate Redundant Doc Verification & Double Test Suite Runs in `npm run check` | P2 | ✅ Completed (kept `tests/verify-docs.test.ts` focused on fast unit and synthetic helper checks while leaving full-repo doc checks to `verify:docs`, cached shared `generateApiDocsMap()` via `before()` in `tests/generate-api-docs.test.ts` for 2 calls total instead of 4, removed duplicate `npm run test` before `npm run test:coverage` inside `npm run check` while keeping standalone `npm test`, and synced `CONTRIBUTING.md` to 7 gates). |
-| `[TEST-005]` | Enforce Bundle Budget Parity Between `verify-bundle.ts` and Docs | P2 | Export `BUNDLE_SPECS` from `scripts/verify-bundle.ts` as the single source of truth, add a `verifyBundleBudgetDocs()` check in `scripts/verify-docs.ts` ensuring documented `< N kB` ceilings in `README.md` (and any doc keeping explicit budgets) match `BUNDLE_SPECS`, deduplicate or sync secondary budget mentions in `ARCHITECTURE.md`, `ROADMAP.md`, and `demo/index.html`, and add drift-detection unit tests in `tests/verify-docs.test.ts`. |
+| `[TEST-005]` | Enforce Bundle Budget Parity Between `verify-bundle.ts` and Docs | P2 | ✅ Completed (exported `BundleSpec`/`BUNDLE_SPECS` with `specifier` from `scripts/verify-bundle.ts`, added `checkMarkdownBudgetTable()`, `checkDemoPreferencesBudget()`, and `verifyBundleBudgetDocs()` to `scripts/verify-docs.ts` checking `README.md`, `ARCHITECTURE.md`, and `demo/index.html`, cleaned up stale/redundant prose budgets in `ROADMAP.md` and `ARCHITECTURE.md`, derived the demo budget assertion in `tests/serve-demo.test.ts` from `BUNDLE_SPECS`, and added drift-detection unit tests in `tests/verify-docs.test.ts`). |
 
 ### Planned Queue — Milestone v0.6.0: Personal Name Morphology & Disambiguation
 
@@ -74,11 +74,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ## 2. Active Milestone Specifications (v0.5.0)
 
-### `[TEST-005]` Enforce Bundle Budget Parity Between `verify-bundle.ts` and Docs
-- **Priority**: `P2`
-- **Affected Components**: `scripts/verify-bundle.ts`, `scripts/verify-docs.ts`, `tests/verify-docs.test.ts`, `README.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `demo/index.html`
-- **Problem**: Subpath bundle size ceilings are duplicated manually across `scripts/verify-bundle.ts` (`BUNDLE_SPECS`), `README.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `demo/index.html`, causing repeated silent drift (e.g. `ROADMAP.md` still stating `subpaths ≤ 15 kB` while `taivuta/place` is `< 25 kB`, and `demo/index.html` previously carrying a stale `< 15 kB` figure for `taivuta/preferences`).
-- **Desired Behavior**: Export `BUNDLE_SPECS` from `scripts/verify-bundle.ts` as the single enforced source of truth, add `verifyBundleBudgetDocs()` to `scripts/verify-docs.ts` so `npm run check` fails whenever documented `< N kB` ceilings diverge from `BUNDLE_SPECS`, deduplicate or synchronize secondary budget references across `ARCHITECTURE.md`, `ROADMAP.md`, and `demo/index.html` (linking to `README.md#modular-subpaths` where appropriate), and add unit tests covering drift detection in `tests/verify-docs.test.ts`.
+*All active Milestone v0.5.0 tasks are complete; ready for release preparation.*
 
 ---
 

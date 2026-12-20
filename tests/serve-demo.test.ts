@@ -18,6 +18,7 @@ import {
   parsePort,
   resolveDemoFilePath
 } from '../scripts/serve-demo.ts';
+import { BUNDLE_SPECS } from '../scripts/verify-bundle.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -235,8 +236,10 @@ describe('Demo HTML Content Audit (demo/index.html) [DOC-003]', () => {
   it('displays the updated preferences bundle budget and bleeding-edge development build footer', () => {
     const html = fs.readFileSync(path.join(projectRoot, 'demo', 'index.html'), 'utf8');
 
+    const prefsSpec = BUNDLE_SPECS.find((s) => s.specifier === 'taivuta/preferences');
+    assert.ok(prefsSpec, 'Expected taivuta/preferences entry in BUNDLE_SPECS');
     assert.equal(html.includes('< 15 kB'), false);
-    assert.equal(html.includes('&lt; 10 kB'), true);
+    assert.equal(html.includes(`&lt; ${prefsSpec.maxMinifiedKb} kB`), true);
 
     const footerMatch = html.match(/<footer class="demo-footer">[\s\S]*?<\/footer>/);
     assert.ok(footerMatch, 'Expected <footer class="demo-footer"> element');

@@ -20,7 +20,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
 
-interface BundleSpec {
+/**
+ * Canonical footprint budget and isolation rule for a published subpath bundle.
+ */
+export interface BundleSpec {
+  readonly specifier: string;
   readonly name: string;
   readonly file: string;
   readonly maxMinifiedKb: number;
@@ -53,30 +57,38 @@ export interface VersionSource {
   readonly version: unknown;
 }
 
-const BUNDLE_SPECS: readonly BundleSpec[] = [
+/**
+ * Canonical minified bundle size ceilings and dataset isolation rules for all six subpaths.
+ */
+export const BUNDLE_SPECS: readonly BundleSpec[] = [
   {
+    specifier: 'taivuta',
     name: 'taivuta (root)',
     file: 'dist/index.mjs',
     maxMinifiedKb: 32.0
   },
   {
+    specifier: 'taivuta/person',
     name: 'taivuta/person',
     file: 'dist/person/index.mjs',
     maxMinifiedKb: 12.0,
     forbiddenStrings: ['EXTERNAL_CASE_MUNICIPALITIES', 'Punkalaidun']
   },
   {
+    specifier: 'taivuta/place',
     name: 'taivuta/place',
     file: 'dist/place/index.mjs',
     maxMinifiedKb: 25.0
   },
   {
+    specifier: 'taivuta/morphology',
     name: 'taivuta/morphology',
     file: 'dist/morphology/index.mjs',
     maxMinifiedKb: 12.0,
     forbiddenStrings: ['EXTERNAL_CASE_MUNICIPALITIES', 'Punkalaidun']
   },
   {
+    specifier: 'taivuta/template',
     name: 'taivuta/template',
     file: 'dist/template/index.mjs',
     maxMinifiedKb: 2.0,
@@ -88,6 +100,7 @@ const BUNDLE_SPECS: readonly BundleSpec[] = [
     ]
   },
   {
+    specifier: 'taivuta/preferences',
     name: 'taivuta/preferences',
     file: 'dist/preferences/index.mjs',
     maxMinifiedKb: 10.0,
