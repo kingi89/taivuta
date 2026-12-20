@@ -100,7 +100,10 @@ function resolvePreference(
   options: FormatOptions | undefined,
   key: string
 ): GeneralPreference | undefined {
-  const prefs = options?.preferences;
+  if (!options || !Object.hasOwn(options, 'preferences')) {
+    return undefined;
+  }
+  const prefs = options.preferences;
   if (prefs && typeof prefs === 'object' && Object.hasOwn(prefs, key)) {
     return prefs[key];
   }

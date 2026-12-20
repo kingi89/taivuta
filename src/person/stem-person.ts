@@ -166,7 +166,7 @@ export function resolvePersonPreference(options: InflectPersonOptions = {}): Inf
   }
   const pref = safeGet<unknown>(options, 'preference');
   if (!pref) {
-    return options;
+    return { ...options };
   }
 
   if (Array.isArray(pref)) {
@@ -181,16 +181,18 @@ export function resolvePersonPreference(options: InflectPersonOptions = {}): Inf
 }
 
 function resolveWeakVocalicStem(name: string, options?: InflectPersonOptions): string {
-  if (options?.gradation === false) {
+  const gradation = safeGet<unknown>(options, 'gradation');
+  if (gradation === false) {
     return name;
   }
+  const role = safeGet<unknown>(options, 'role');
   // Kotus: Surnames ending in -la/-lä resist consonant gradation (Mattila -> Mattilan)
-  if (options?.role === 'surname' && /(?:la|lä)$/i.test(name)) {
+  if (role === 'surname' && /(?:la|lä)$/i.test(name)) {
     return name;
   }
 
-  const isGiven = options?.role !== 'surname';
-  const allowsQualitative = options?.gradation === true || TRADITIONAL_QUALITATIVE_GIVEN_NAMES.has(name.toLowerCase());
+  const isGiven = role !== 'surname';
+  const allowsQualitative = gradation === true || TRADITIONAL_QUALITATIVE_GIVEN_NAMES.has(name.toLowerCase());
   return weakenConsonants(name, {
     doubleOnly: isGiven && !allowsQualitative,
     singleKLoss: allowsQualitative
@@ -216,10 +218,12 @@ function resolveVocalicPersonParadigm(
 const GIVEN_NAME_NATURE_SUFFIX_REGEX = /(?:tuuli|meri|pilvi|helmi|suvi|lumi|sini)$/i;
 
 function shouldMatchNatureNoun(name: string, options: InflectPersonOptions): boolean {
-  if (options.vocalicStemVariant === 'inflected' || options.role === 'surname') {
+  const variant = safeGet<unknown>(options, 'vocalicStemVariant');
+  const role = safeGet<unknown>(options, 'role');
+  if (variant === 'inflected' || role === 'surname') {
     return true;
   }
-  if (options.vocalicStemVariant === 'nominative' || options.role === 'givenName') {
+  if (variant === 'nominative' || role === 'givenName') {
     return false;
   }
   return !GIVEN_NAME_NATURE_SUFFIX_REGEX.test(name);

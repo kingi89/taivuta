@@ -7,7 +7,7 @@
  * @packageDocumentation
  */
 
-import { asString, isRecord } from './guards.ts';
+import { asString, safeGet } from './guards.ts';
 import { getVowelHarmony, type VowelHarmony } from './vowels.ts';
 import type { LocalCaseType } from '../cases/types.ts';
 
@@ -77,18 +77,17 @@ export function createStemParadigm(
   options: CreateParadigmOptions = {}
 ): StemParadigm {
   const safeNom = asString(nominative);
-  const o: CreateParadigmOptions = isRecord(options) ? options : {};
-  const s: Partial<typeof stems> = isRecord(stems) ? stems : {};
-  const genitive = asString(s.genitive);
+  const genitive = asString(safeGet<unknown>(stems, 'genitive'));
+  const harmonyOpt = safeGet<unknown>(options, 'vowelHarmony');
   return {
     nominative: safeNom,
-    strongVocalicStem: asString(s.strong, safeNom),
-    weakVocalicStem: asString(s.weak, safeNom),
-    partitive: asString(s.partitive, safeNom),
-    illative: asString(s.illative, safeNom),
-    vowelHarmony: o.vowelHarmony === 'front' || o.vowelHarmony === 'back' ? o.vowelHarmony : getVowelHarmony(safeNom),
-    defaultSpatialCase: o.defaultSpatialCase === 'on' ? 'on' : 'in',
+    strongVocalicStem: asString(safeGet<unknown>(stems, 'strong'), safeNom),
+    weakVocalicStem: asString(safeGet<unknown>(stems, 'weak'), safeNom),
+    partitive: asString(safeGet<unknown>(stems, 'partitive'), safeNom),
+    illative: asString(safeGet<unknown>(stems, 'illative'), safeNom),
+    vowelHarmony: harmonyOpt === 'front' || harmonyOpt === 'back' ? harmonyOpt : getVowelHarmony(safeNom),
+    defaultSpatialCase: safeGet<unknown>(options, 'defaultSpatialCase') === 'on' ? 'on' : 'in',
     ...(genitive ? { genitive } : {}),
-    ...(o.isPlural === true ? { isPlural: true } : {})
+    ...(safeGet<unknown>(options, 'isPlural') === true ? { isPlural: true } : {})
   };
 }

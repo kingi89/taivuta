@@ -17,7 +17,6 @@ import type { GrammaticalCase } from '../cases/types.ts';
 import {
   CASE_SUFFIXES,
   fallbackString,
-  isRecord,
   safeGet,
   sanitizeInput,
   stripTrailingDots
@@ -147,10 +146,8 @@ function resolveHarmonizedSuffix(
 function resolveColonHarmony(
   options?: { readonly harmony?: 'front' | 'back' }
 ): VowelHarmony | undefined {
-  if (!isRecord(options)) {
-    return undefined;
-  }
-  return options.harmony === 'front' || options.harmony === 'back' ? options.harmony : undefined;
+  const harmony = safeGet<unknown>(options, 'harmony');
+  return harmony === 'front' || harmony === 'back' ? harmony : undefined;
 }
 
 /**

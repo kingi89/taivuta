@@ -19,7 +19,7 @@
  */
 
 import type { InflectPersonOptions } from '../cases/types.ts';
-import { fallbackString, isRecord, sanitizeInput } from './guards.ts';
+import { fallbackString, isRecord, safeGet, sanitizeInput } from './guards.ts';
 import { isFinnishTarName } from './tar-names.ts';
 import { LATIN_VOWEL_REGEX } from './vowels.ts';
 
@@ -106,11 +106,12 @@ function matchSStem(
   name: string,
   options?: InflectPersonOptions
 ): PartialStem | undefined {
-  if (options?.sStem === false || name.length <= 3) {
+  const sStem = safeGet<unknown>(options, 'sStem');
+  if (sStem === false || name.length <= 3) {
     return undefined;
   }
 
-  const isCandidate = options?.sStem === true || FINNISH_S_STEM_REGEX.test(name);
+  const isCandidate = sStem === true || FINNISH_S_STEM_REGEX.test(name);
   if (!isCandidate) {
     return undefined;
   }
@@ -131,11 +132,12 @@ function matchTarStem(
   name: string,
   options?: InflectPersonOptions
 ): PartialStem | undefined {
-  if (options?.tarStem === false || name.length < 5) {
+  const tarStem = safeGet<unknown>(options, 'tarStem');
+  if (tarStem === false || name.length < 5) {
     return undefined;
   }
   const match = name.match(/t([aä])r$/i);
-  if (!match || (options?.tarStem !== true && !isFinnishTarName(name))) {
+  if (!match || (tarStem !== true && !isFinnishTarName(name))) {
     return undefined;
   }
   return {

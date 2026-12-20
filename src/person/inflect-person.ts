@@ -34,7 +34,7 @@ function inflectSingleName(
   const colonOpt = safeGet<unknown>(options, 'colon');
   const useColon = typeof colonOpt === 'boolean' ? colonOpt : needsColon(token);
   if (useColon) {
-    return inflectColonWord(token, targetCase, { harmony: options.harmony });
+    return inflectColonWord(token, targetCase, { harmony: safeGet<'front' | 'back'>(options, 'harmony') });
   }
 
   // Handle hyphenated compound names (e.g. "Marja-Liisa" -> "Marja-Liisan")
@@ -67,9 +67,10 @@ function inflectFullName(
   const lastIndex = tokens.length - 1;
   const surname = tokens[lastIndex] ?? '';
   const result = [...tokens];
+  const role = safeGet<unknown>(options, 'role');
   result[lastIndex] = inflectSingleName(surname, targetCase, {
     ...options,
-    role: options.role === 'givenName' || options.role === 'surname' ? options.role : 'surname'
+    role: role === 'givenName' || role === 'surname' ? role : 'surname'
   });
 
   return result.join(' ');

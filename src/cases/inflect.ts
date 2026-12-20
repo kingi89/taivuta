@@ -122,16 +122,17 @@ function hasPersonPreference(preference: GeneralPreference): boolean {
 
 function buildPersonOptions(options: InflectOptions): InflectPersonOptions {
   const base: InflectPersonOptions = {
-    sStem: options.sStem,
-    tarStem: options.tarStem,
-    gradation: options.gradation,
-    vocalicStemVariant: options.vocalicStemVariant,
-    colon: options.colon,
-    harmony: options.harmony,
-    preference: options.preference as PersonPreference | undefined
+    sStem: safeGet<InflectPersonOptions['sStem']>(options, 'sStem'),
+    tarStem: safeGet<InflectPersonOptions['tarStem']>(options, 'tarStem'),
+    gradation: safeGet<InflectPersonOptions['gradation']>(options, 'gradation'),
+    vocalicStemVariant: safeGet<InflectPersonOptions['vocalicStemVariant']>(options, 'vocalicStemVariant'),
+    colon: safeGet<InflectPersonOptions['colon']>(options, 'colon'),
+    harmony: safeGet<InflectPersonOptions['harmony']>(options, 'harmony'),
+    preference: safeGet<PersonPreference>(options, 'preference')
   };
-  if (options.role === 'givenName' || options.role === 'surname' || options.role === 'auto') {
-    return { ...base, role: options.role };
+  const role = safeGet<unknown>(options, 'role');
+  if (role === 'givenName' || role === 'surname' || role === 'auto') {
+    return { ...base, role };
   }
   return base;
 }
@@ -169,10 +170,11 @@ function hasPlaceOptions(options: InflectOptions): boolean {
 }
 
 function resolveEntityRole(name: string, options: InflectOptions): 'person' | 'place' {
-  if (options.role === 'place') {
+  const role = safeGet<unknown>(options, 'role');
+  if (role === 'place') {
     return 'place';
   }
-  if (options.role === 'person' || options.role === 'givenName' || options.role === 'surname') {
+  if (role === 'person' || role === 'givenName' || role === 'surname') {
     return 'person';
   }
   if (hasPersonOptions(options)) {

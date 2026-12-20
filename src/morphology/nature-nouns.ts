@@ -14,7 +14,7 @@
  * @packageDocumentation
  */
 
-import { fallbackString, isRecord, sanitizeInput } from './guards.ts';
+import { asString, fallbackString, safeGet, sanitizeInput } from './guards.ts';
 import { getVowelHarmony, type VowelHarmony } from './vowels.ts';
 import { createStemParadigm, type StemParadigm } from './paradigm.ts';
 import { assembleCase } from './assembler.ts';
@@ -238,14 +238,16 @@ export function inflectNatureNounSurname(
   if (p) {
     return assembleCase(p, caseName);
   }
-  if (!isRecord(stemDef) || typeof stemDef.strongStem !== 'string' || typeof stemDef.illativeSuffix !== 'string') {
+  const strongStem = safeGet<unknown>(stemDef, 'strongStem');
+  const illativeSuffix = safeGet<unknown>(stemDef, 'illativeSuffix');
+  if (typeof strongStem !== 'string' || typeof illativeSuffix !== 'string') {
     return trimmed;
   }
   const fallbackParadigm = createStemParadigm(trimmed, {
-    strong: stemDef.strongStem,
-    weak: stemDef.weakStem,
-    partitive: stemDef.partitive,
-    illative: `${stemDef.strongStem}${stemDef.illativeSuffix}`
+    strong: strongStem,
+    weak: asString(safeGet<unknown>(stemDef, 'weakStem'), trimmed),
+    partitive: asString(safeGet<unknown>(stemDef, 'partitive'), trimmed),
+    illative: `${strongStem}${illativeSuffix}`
   });
   return assembleCase(fallbackParadigm, caseName);
 }

@@ -48,10 +48,11 @@ function buildContextualCase(
   options: AssembleCaseOptions
 ): string {
   const override = safeGet<unknown>(options, 'localCase');
+  const defaultSpatial = safeGet<unknown>(paradigm, 'defaultSpatialCase') === 'on' ? 'on' : 'in';
   const pref: LocalCaseType =
     override === 'in' || override === 'on'
       ? override
-      : paradigm.defaultSpatialCase;
+      : defaultSpatial;
   const concreteCase = resolveContextualCase(targetCase, pref);
   return assembleCase(paradigm, concreteCase, options);
 }
@@ -65,12 +66,10 @@ function buildStandardCase(
     return paradigm.nominative;
   }
 
-  const suffix = paradigm.vowelHarmony === 'front'
+  const suffix = safeGet<unknown>(paradigm, 'vowelHarmony') === 'front'
     ? applyHarmony(rawSuffix, 'front')
     : rawSuffix;
-  const stem = targetCase === 'essive'
-    ? paradigm.strongVocalicStem
-    : paradigm.weakVocalicStem;
+  const stem = safeGet<unknown>(paradigm, targetCase === 'essive' ? 'strongVocalicStem' : 'weakVocalicStem');
   if (typeof stem !== 'string') {
     return paradigm.nominative;
   }
@@ -81,13 +80,14 @@ function buildStandardCase(
 function resolveSpecialCase(paradigm: StemParadigm, targetCase: CaseName): string | null {
   const nom = paradigm.nominative;
   if (targetCase === 'genitive') {
-    return asString(paradigm.genitive) || (typeof paradigm.weakVocalicStem === 'string' ? `${paradigm.weakVocalicStem}n` : nom);
+    const weak = safeGet<unknown>(paradigm, 'weakVocalicStem');
+    return asString(safeGet<unknown>(paradigm, 'genitive')) || (typeof weak === 'string' ? `${weak}n` : nom);
   }
   if (targetCase === 'partitive') {
-    return asString(paradigm.partitive) || nom;
+    return asString(safeGet<unknown>(paradigm, 'partitive')) || nom;
   }
   if (targetCase === 'illative') {
-    return asString(paradigm.illative) || nom;
+    return asString(safeGet<unknown>(paradigm, 'illative')) || nom;
   }
   return null;
 }
