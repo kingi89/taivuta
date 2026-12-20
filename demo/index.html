@@ -778,8 +778,10 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
       if (selectedRole === 'person' && PLACE_LOCAL_CASES.has(caseId)) {
         roleCaseWarning.hidden = false;
         roleCaseWarning.replaceChildren(
-          createEl('strong', {}, ['⚠️ Place-only case selected: ']),
-          'Contextual ',
+          createEl('strong', {}, ['ℹ️ Mapped to external person case: ']),
+          'With ',
+          createEl('code', {}, ['role: "person"']),
+          ', contextual ',
           createEl('code', {}, ['local*']),
           ' cases (',
           createEl('code', {}, ['local']),
@@ -787,15 +789,15 @@ Tapasimme {$homonym:genitive:person} {$homonym:local:place}.</textarea>
           createEl('code', {}, ['localFrom']),
           ', ',
           createEl('code', {}, ['localTo']),
-          ') are intended for place names only and always apply place rules even with ',
-          createEl('code', {}, ['role: "person"']),
-          '. For people, use explicit cases such as ',
+          ') route to external person cases (',
           createEl('code', {}, ['adessive']),
           ', ',
           createEl('code', {}, ['ablative']),
-          ', or ',
+          ', ',
           createEl('code', {}, ['allative']),
-          '.'
+          '). Without an explicit person role or person options, ',
+          createEl('code', {}, ['local*']),
+          ' cases apply place rules.'
         );
         return;
       }

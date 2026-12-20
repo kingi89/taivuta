@@ -12,7 +12,8 @@ import type {
   InflectOptions,
   InflectPersonOptions,
   LocalCaseType,
-  PersonPreference
+  PersonPreference,
+  PlaceLocalCase
 } from './types.ts';
 import { inflectPerson } from '../person/inflect-person.ts';
 import { isKnownPersonPreferenceId } from '../person/stem-person.ts';
@@ -40,8 +41,40 @@ function hasPersonPreferenceParams(record: object): boolean {
   return harmony === 'front' || harmony === 'back';
 }
 
-function isContextualLocalCase(targetCase: CaseName): boolean {
+const PERSON_EXTERNAL_CASES: Readonly<Record<PlaceLocalCase, GrammaticalCase>> = {
+  local: 'adessive',
+  localFrom: 'ablative',
+  localTo: 'allative'
+};
+
+const PERSON_INTERNAL_CASES: Readonly<Record<PlaceLocalCase, GrammaticalCase>> = {
+  local: 'inessive',
+  localFrom: 'elative',
+  localTo: 'illative'
+};
+
+function isContextualLocalCase(targetCase: CaseName): targetCase is PlaceLocalCase {
   return targetCase === 'local' || targetCase === 'localFrom' || targetCase === 'localTo';
+}
+
+function mapLocalCaseForPerson(
+  targetCase: PlaceLocalCase,
+  localCase?: LocalCaseType
+): GrammaticalCase {
+  return localCase === 'in'
+    ? PERSON_INTERNAL_CASES[targetCase]
+    : PERSON_EXTERNAL_CASES[targetCase];
+}
+
+function shouldRouteLocalCaseToPerson(options: InflectOptions): boolean {
+  const role = safeGet<unknown>(options, 'role');
+  if (role === 'place') {
+    return false;
+  }
+  if (role === 'person' || role === 'givenName' || role === 'surname') {
+    return true;
+  }
+  return hasPersonOptions(options);
 }
 
 function toPreferenceItems(preference: GeneralPreference): readonly GeneralPreferenceInput[] {
@@ -189,6 +222,11 @@ function resolveEntityRole(name: string, options: InflectOptions): 'person' | 'p
 /**
  * Inflects any Finnish proper noun (person or place) into the specified grammatical or local case.
  *
+ * Unannotated `'local'`/`'localFrom'`/`'localTo'` calls apply place rules. When combined with an
+ * explicit person `role` (`'person'`, `'givenName'`, `'surname'`) or person-specific options or
+ * preferences, they route to `inflectPerson()` using external cases (`'adessive'`, `'ablative'`,
+ * `'allative'`), or internal cases when `{ localCase: 'in' }` is also passed.
+ *
  * @param name - The proper noun to inflect (e.g. "Matti", "Virtanen", "Helsinki", "Tampere").
  * @param targetCase - The target case name (e.g. "genitive", "partitive", "local", "localTo").
  * @param options - Configuration options controlling role, local case, or morphological parameters.
@@ -218,6 +256,10 @@ export function inflect(
   const safeOptions: InflectOptions = isRecord(options) ? options : {};
   const placeOptions = buildPlaceOptions(safeOptions);
   if (isContextualLocalCase(targetCase)) {
+    if (shouldRouteLocalCaseToPerson(safeOptions)) {
+      const personCase = mapLocalCaseForPerson(targetCase, placeOptions.localCase);
+      return inflectPerson(trimmed, personCase, buildPersonOptions(safeOptions));
+    }
     return inflectPlace(trimmed, targetCase, placeOptions);
   }
 

@@ -85,7 +85,7 @@ Always prefer `'local'`, `'localFrom'`, and `'localTo'` for places. In Finnish, 
 | `'localFrom'` | Coming / shipped from a place | `Helsingistä` | `Tampereelta` | *elatiivi / ablatiivi (mistä)* |
 | `'localTo'` | Going / delivered to a place | `Helsinkiin` | `Tampereelle` | *illatiivi / allatiivi (mihin)* |
 
-*(For personal names, `'local'`, `'localFrom'`, and `'localTo'` fall back to `'inessive'`, `'elative'`, and `'illative'`.)*
+*(When `role` and options are omitted, `'local'`, `'localFrom'`, and `'localTo'` always assume a place name. When combined with an explicit person `role` (`'person'`, `'givenName'`, `'surname'`) or person-specific options/preferences in `inflect()` / `format()`, they route to `inflectPerson()` using external cases—`'adessive'`, `'ablative'`, `'allative'`—matching natural Finnish "at / from / to a person", or internal cases if `{ localCase: 'in' }` is also passed.)*
 
 ### All 11 Grammatical Cases (`GrammaticalCase`)
 

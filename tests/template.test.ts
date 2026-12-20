@@ -251,6 +251,28 @@ describe('t Tagged Template Literal Function', () => {
     );
   });
 
+  it('routes local* cases with explicit person role or options to external person cases [BUG-030]', () => {
+    assert.equal(inflect('Satu', 'localTo', { role: 'person', preference: 'no-gradation' }), 'Satulle');
+    assert.equal(inflect('Satu', 'localTo', { preference: 'no-gradation' }), 'Satulle');
+    assert.equal(inflect('Kaj', 'localFrom', { role: 'person' }), 'Kaj\u2019lta');
+    assert.equal(inflect('Tuuli', 'local', { role: 'givenName' }), 'Tuulilla');
+    assert.equal(inflect('Tuuli', 'local', { role: 'surname' }), 'Tuulella');
+    assert.equal(inflect('Matti Virtanen', 'localTo', { role: 'person' }), 'Matti Virtaselle');
+    assert.equal(
+      format('Viesti {$user:localTo:person}', { user: 'Satu' }, { preferences: { user: 'no-gradation' } }),
+      'Viesti Satulle'
+    );
+
+    assert.equal(inflect('Matti', 'local', { role: 'person', localCase: 'in' }), 'Matissa');
+    assert.equal(inflect('Matti', 'localFrom', { role: 'person', localCase: 'in' }), 'Matista');
+    assert.equal(inflect('Matti', 'localTo', { role: 'person', localCase: 'in' }), 'Mattiin');
+
+    assert.equal(inflect('Tampere', 'local', { role: 'place', gradation: false }), 'Tampereella');
+    assert.equal(inflect('Helsinki', 'local'), 'Helsingissä');
+    assert.equal(inflect('New York', 'localTo'), 'New Yorkiin');
+    assert.equal(inflect('Helsinki', 'local', Object.create({ role: 'person' }) as never), 'Helsingissä');
+  });
+
   it('passes unified inflect() end-to-end matrix for ambiguous and compound nominals [TEST-002]', () => {
     const cases: ReadonlyArray<readonly [string, Parameters<typeof inflect>[1], Parameters<typeof inflect>[2] | undefined, string]> = [
       // Multi-word personal names

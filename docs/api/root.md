@@ -23,6 +23,11 @@ import { inflect, format, t, inflectPerson, inflectPlace, detectLocalCase, detec
 
 Inflects any Finnish proper noun (person or place) into the specified grammatical or local case.
 
+Unannotated `'local'`/`'localFrom'`/`'localTo'` calls apply place rules. When combined with an
+explicit person `role` (`'person'`, `'givenName'`, `'surname'`) or person-specific options or
+preferences, they route to `inflectPerson()` using external cases (`'adessive'`, `'ablative'`,
+`'allative'`), or internal cases when `{ localCase: 'in' }` is also passed.
+
 ```ts
 function inflect(name: string, targetCase: CaseName, options?: InflectOptions): string
 ```
