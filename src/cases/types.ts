@@ -5,20 +5,24 @@
  */
 
 /**
- * Standard grammatical cases supported by the library.
+ * Standard Finnish grammatical cases supported by the library.
+ *
+ * For place names, prefer `PlaceLocalCase` (`'local'`, `'localFrom'`, `'localTo'`)
+ * so Finnish cities and regions automatically select the idiomatic internal (`-ssa`) vs.
+ * external (`-lla`) spatial ending.
  */
 export type GrammaticalCase =
-  | 'nominative' // base form
-  | 'genitive' // -n
-  | 'partitive' // -a / -ä / -ta / -tä
-  | 'inessive' // -ssa / -ssä
-  | 'elative' // -sta / -stä
-  | 'illative' // -Vn / -seen / -iin
-  | 'adessive' // -lla / -llä
-  | 'ablative' // -lta / -ltä
-  | 'allative' // -lle
-  | 'essive' // -na / -nä
-  | 'translative'; // -ksi
+  | 'nominative' // base form / subject ("Matti", "Helsinki")
+  | 'genitive' // -n: possessive ("Matti's" -> "Matin")
+  | 'partitive' // -a / -ä / -ta / -tä: object of action ("Follow Matti" -> "Mattia")
+  | 'inessive' // -ssa / -ssä: inside ("in Helsinki" -> "Helsingissä")
+  | 'elative' // -sta / -stä: out of / about ("about Matti" -> "Matista", "from Helsinki" -> "Helsingistä")
+  | 'illative' // -Vn / -seen / -iin: into ("into Helsinki" -> "Helsinkiin")
+  | 'adessive' // -lla / -llä: on / at / possessing ("Matti has..." -> "Matilla", "at Tampere" -> "Tampereella")
+  | 'ablative' // -lta / -ltä: from a person or "on"-place ("from Matti" -> "Matilta", "from Tampere" -> "Tampereelta")
+  | 'allative' // -lle: recipient / to a person or "on"-place ("to Matti" -> "Matille", "to Tampere" -> "Tampereelle")
+  | 'essive' // -na / -nä: role / capacity ("as Matti" -> "Mattina")
+  | 'translative'; // -ksi: change / becoming ("renamed to Matti" -> "Matiksi")
 
 /**
  * Classification of local case preference for place names:
@@ -28,12 +32,13 @@ export type GrammaticalCase =
 export type LocalCaseType = 'in' | 'on';
 
 /**
- * Contextual and macro cases for place names.
+ * Smart spatial cases for place names that automatically resolve to the idiomatic
+ * internal (`-ssa/-sta/-Vn`) or external (`-lla/-lta/-lle`) Finnish case for each place.
  */
 export type PlaceLocalCase =
-  | 'local' // automatically resolves to inessive (-ssa/-ssä) or adessive (-lla/-llä)
-  | 'localFrom' // automatically resolves to elative (-sta/-stä) or ablative (-lta/-ltä)
-  | 'localTo'; // automatically resolves to illative (-on/-en/-iin etc.) or allative (-lle)
+  | 'local' // in / at a place ("Helsingissä", "Tampereella") — inessive or adessive
+  | 'localFrom' // coming / shipped from a place ("Helsingistä", "Tampereelta") — elative or ablative
+  | 'localTo'; // going / delivered to a place ("Helsinkiin", "Tampereelle") — illative or allative
 
 /**
  * All accepted case identifiers.
@@ -71,7 +76,7 @@ export interface PersonPreferenceParams {
   /**
    * Explicitly controls whether an abbreviation or all-caps name uses colon suffixation.
    * - `true`: Forces colon suffixation (e.g. `KELA` -> `KELA:lle`).
-   * - `false`: Inflects directly as a word (e.g. `KELA` -> `Kelalle`).
+   * - `false`: Inflects directly as a word (e.g. `KELA` -> `KELAlle`).
    */
   readonly colon?: boolean;
   /**
@@ -238,7 +243,7 @@ export type GeneralPreference =
 /**
  * Configuration options for person name inflection.
  */
-export interface InflectPersonOptions {
+export interface InflectPersonOptions extends PersonPreferenceParams {
   /**
    * The morphological role of the name.
    * - 'givenName': Inflected as a first/given name (resists single k/p/t gradation).
@@ -246,35 +251,6 @@ export interface InflectPersonOptions {
    * - 'auto': Automatically determined by position and structure (default).
    */
   readonly role?: 'givenName' | 'surname' | 'auto';
-  /**
-   * Explicitly force or disable s-stem (-ksen/-kseen) declension for names ending in -s.
-   * - `true`: Forces -ksen declension (e.g. `Lucas` -> `Lucaksen`).
-   * - `false`: Forces vocalic -in declension (e.g. `Niklas` -> `Niklasin`).
-   * - `undefined`: Automatically determined by Finnish vs foreign name heuristics.
-   */
-  readonly sStem?: boolean;
-  /**
-   * Explicitly control whether consonant gradation applies.
-   * - `false`: Prevents consonant weakening (e.g. `Satu` -> `Satun`, `Matti` -> `Mattin`).
-   * - `true` / `undefined`: Applies standard Finnish consonant gradation rules.
-   */
-  readonly gradation?: boolean;
-  /**
-   * Explicitly force or disable Kotus Type 32 (-ttare-/-ttäre-) declension for names ending in -tar/-tär.
-   */
-  readonly tarStem?: boolean;
-  /**
-   * Controls stem vowel mutation for word-derived given names ending in -i.
-   */
-  readonly vocalicStemVariant?: 'nominative' | 'inflected';
-  /**
-   * Explicitly controls whether an abbreviation or all-caps name uses colon suffixation.
-   */
-  readonly colon?: boolean;
-  /**
-   * Vowel harmony override for handles ending in digits or non-Latin characters.
-   */
-  readonly harmony?: 'front' | 'back';
   /**
    * Nameholder inflection preference option, option ID, array of preferences, or parameter bundle.
    * e.g. 'no-gradation', ['no-gradation', 'acronym'], or `{ gradation: false, colon: true }`.
@@ -285,7 +261,7 @@ export interface InflectPersonOptions {
 /**
  * Options controlling unified nominal inflection.
  */
-export interface InflectOptions {
+export interface InflectOptions extends PersonPreferenceParams, PlacePreferenceParams {
   /**
    * The semantic entity or morphological role of the proper noun:
    * - 'person': Person name (given name, surname, compound).
@@ -297,34 +273,6 @@ export interface InflectOptions {
    *   (such as `gradation`, `sStem`, or `localCase`) implicitly disambiguate the entity role.
    */
   readonly role?: 'person' | 'place' | 'givenName' | 'surname' | 'auto';
-  /**
-   * Explicit local case override for places ('in' or 'on').
-   */
-  readonly localCase?: LocalCaseType;
-  /**
-   * Explicitly control whether consonant gradation applies.
-   */
-  readonly gradation?: boolean;
-  /**
-   * Force or disable s-stem declension for person names.
-   */
-  readonly sStem?: boolean;
-  /**
-   * Explicitly force or disable Kotus Type 32 (-ttare-/-ttäre-) declension for names ending in -tar/-tär.
-   */
-  readonly tarStem?: boolean;
-  /**
-   * Controls stem vowel mutation for word-derived given names ending in -i.
-   */
-  readonly vocalicStemVariant?: 'nominative' | 'inflected';
-  /**
-   * Explicitly controls whether an abbreviation or all-caps name uses colon suffixation.
-   */
-  readonly colon?: boolean;
-  /**
-   * Vowel harmony override for handles ending in digits or non-Latin characters.
-   */
-  readonly harmony?: 'front' | 'back';
   /**
    * Nameholder or place preference option, option ID, array of preferences, or parameter bundle.
    */

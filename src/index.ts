@@ -72,6 +72,7 @@ const rootTemplateEngine = createTemplateEngine(inflect);
  *
  * @param template - The template string containing expressions like `{$user:genitive}`.
  * @param values - Key-value map of variable values.
+ * @param options - Optional formatting options, such as per-variable name-holder or place preferences.
  * @returns The formatted and inflected string.
  *
  * @example

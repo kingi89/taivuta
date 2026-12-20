@@ -103,6 +103,7 @@ interface ParsedInterfaceDoc {
   readonly kind: 'interface';
   readonly name: string;
   readonly typeParams: string;
+  readonly extendsTypes: readonly string[];
   readonly summary: string;
   readonly deprecated: string | null;
   readonly properties: readonly { name: string; type: string; optional: boolean; description: string }[];
@@ -257,6 +258,14 @@ function getTypeParamsSuffix(
   return `<${typeParameters.map((tp) => tp.getText()).join(', ')}>`;
 }
 
+function getExtendsTypes(ifaceDecl: ts.InterfaceDeclaration): string[] {
+  const clause = ifaceDecl.heritageClauses?.find((c) => c.token === ts.SyntaxKind.ExtendsKeyword);
+  if (!clause) {
+    return [];
+  }
+  return clause.types.map((t) => t.getText().trim());
+}
+
 function parseExportSymbol(
   exportedSym: ts.Symbol,
   entrySourceFile: ts.SourceFile,
@@ -329,6 +338,7 @@ function parseExportSymbol(
       kind: 'interface',
       name,
       typeParams: getTypeParamsSuffix(ifaceDecl.typeParameters),
+      extendsTypes: getExtendsTypes(ifaceDecl),
       summary,
       deprecated,
       properties,
@@ -394,6 +404,9 @@ function renderConstantSection(c: ParsedConstantDoc): string {
 function renderInterfaceSection(iface: ParsedInterfaceDoc): string {
   const lines: string[] = [`### \`${iface.name}${iface.typeParams}\`\n`];
   appendDeprecatedAndSummary(lines, iface.summary, iface.deprecated);
+  if (iface.extendsTypes.length > 0) {
+    lines.push(`**Extends:** ${iface.extendsTypes.map((name) => `\`${name}\``).join(', ')}\n`);
+  }
   if (iface.properties.length > 0) {
     lines.push('| Property | Type | Optional | Description |');
     lines.push('| :--- | :--- | :--- | :--- |');

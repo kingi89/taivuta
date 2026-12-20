@@ -80,7 +80,7 @@ function inflectFullName(
  *
  * @param name - The full name, given name, or surname to inflect (e.g. "Matti", "Virtanen", "Matti Virtanen").
  * @param targetCase - The target grammatical case (e.g. "genitive", "partitive", "allative").
- * @param options - Optional configuration options controlling role hints.
+ * @param options - Optional configuration controlling role hints, morphological overrides, or name-holder preferences.
  * @returns The inflected name string. Returns original input if empty.
  *
  * @example
@@ -95,7 +95,7 @@ function inflectFullName(
 export function inflectPerson(
   name: string,
   targetCase: GrammaticalCase,
-  rawOptions: InflectPersonOptions = {}
+  options: InflectPersonOptions = {}
 ): string {
   const trimmed = sanitizeInput(name);
   if (!trimmed) {
@@ -105,11 +105,11 @@ export function inflectPerson(
     return trimmed;
   }
 
-  const options = resolvePersonPreference(rawOptions);
+  const resolvedOptions = resolvePersonPreference(options);
   const tokens = trimmed.split(/\s+/);
   if (tokens.length === 1) {
-    return inflectSingleName(tokens[0] ?? '', targetCase, options);
+    return inflectSingleName(tokens[0] ?? '', targetCase, resolvedOptions);
   }
 
-  return inflectFullName(tokens, targetCase, options);
+  return inflectFullName(tokens, targetCase, resolvedOptions);
 }

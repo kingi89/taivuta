@@ -88,30 +88,35 @@ type LocalCaseType = 'in' | 'on';
 
 ### `PlaceLocalCase`
 
-Contextual and macro cases for place names.
+Smart spatial cases for place names that automatically resolve to the idiomatic
+internal (`-ssa/-sta/-Vn`) or external (`-lla/-lta/-lle`) Finnish case for each place.
 
 ```ts
 type PlaceLocalCase =
-  | 'local' // automatically resolves to inessive (-ssa/-ssä) or adessive (-lla/-llä)
-  | 'localFrom' // automatically resolves to elative (-sta/-stä) or ablative (-lta/-ltä)
-  | 'localTo'; // automatically resolves to illative (-on/-en/-iin etc.) or allative (-lle)
+  | 'local' // in / at a place ("Helsingissä", "Tampereella") — inessive or adessive
+  | 'localFrom' // coming / shipped from a place ("Helsingistä", "Tampereelta") — elative or ablative
+  | 'localTo'; // going / delivered to a place ("Helsinkiin", "Tampereelle") — illative or allative
 ```
 
 ### `GrammaticalCase`
 
-Standard grammatical cases supported by the library.
+Standard Finnish grammatical cases supported by the library.
+
+For place names, prefer `PlaceLocalCase` (`'local'`, `'localFrom'`, `'localTo'`)
+so Finnish cities and regions automatically select the idiomatic internal (`-ssa`) vs.
+external (`-lla`) spatial ending.
 
 ```ts
 type GrammaticalCase =
-  | 'nominative' // base form
-  | 'genitive' // -n
-  | 'partitive' // -a / -ä / -ta / -tä
-  | 'inessive' // -ssa / -ssä
-  | 'elative' // -sta / -stä
-  | 'illative' // -Vn / -seen / -iin
-  | 'adessive' // -lla / -llä
-  | 'ablative' // -lta / -ltä
-  | 'allative' // -lle
-  | 'essive' // -na / -nä
-  | 'translative'; // -ksi
+  | 'nominative' // base form / subject ("Matti", "Helsinki")
+  | 'genitive' // -n: possessive ("Matti's" -> "Matin")
+  | 'partitive' // -a / -ä / -ta / -tä: object of action ("Follow Matti" -> "Mattia")
+  | 'inessive' // -ssa / -ssä: inside ("in Helsinki" -> "Helsingissä")
+  | 'elative' // -sta / -stä: out of / about ("about Matti" -> "Matista", "from Helsinki" -> "Helsingistä")
+  | 'illative' // -Vn / -seen / -iin: into ("into Helsinki" -> "Helsinkiin")
+  | 'adessive' // -lla / -llä: on / at / possessing ("Matti has..." -> "Matilla", "at Tampere" -> "Tampereella")
+  | 'ablative' // -lta / -ltä: from a person or "on"-place ("from Matti" -> "Matilta", "from Tampere" -> "Tampereelta")
+  | 'allative' // -lle: recipient / to a person or "on"-place ("to Matti" -> "Matille", "to Tampere" -> "Tampereelle")
+  | 'essive' // -na / -nä: role / capacity ("as Matti" -> "Mattina")
+  | 'translative'; // -ksi: change / becoming ("renamed to Matti" -> "Matiksi")
 ```

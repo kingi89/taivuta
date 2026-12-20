@@ -1,6 +1,6 @@
 # taivuta
 
-> Zero-dependency TypeScript library for Finnish proper noun inflection, place local-case detection (`sisä-` vs. `ulkopaikallissijat`), name-holder disambiguation, and template interpolation.
+> Lightweight, zero-dependency TypeScript library for inflecting Finnish person names and places into natural UI strings—automatic "in/at/from/to" place endings, name-holder preference disambiguation, and template formatting (`format()`, `t`).
 
 ## Code Generation Rules
 

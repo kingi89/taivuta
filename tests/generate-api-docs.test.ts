@@ -57,6 +57,39 @@ describe('API Markdown Documentation Generator', () => {
     assert.match(docs.get('person.md') ?? '', /\| 'translative'; \/\/ -ksi/);
   });
 
+  it('renders interface extends metadata, inherited properties, complete param docs, and UI intent hints', () => {
+    const docs = sharedDocs;
+    const rootDoc = docs.get('root.md') ?? '';
+    const personDoc = docs.get('person.md') ?? '';
+    const placeDoc = docs.get('place.md') ?? '';
+
+    for (const [filename, content] of docs.entries()) {
+      assert.equal(
+        /\| {2}\|/.test(content),
+        false,
+        `${filename} contains a blank table description cell`
+      );
+      assert.equal(content.includes('Kelalle'), false, `${filename} contains outdated Kelalle casing`);
+    }
+
+    assert.match(
+      personDoc,
+      /### `InflectPersonOptions`[\s\S]*?\*\*Extends:\*\* `PersonPreferenceParams`[\s\S]*?\| `gradation` \|[\s\S]*?\| `sStem` \|[\s\S]*?\| `tarStem` \|[\s\S]*?\| `vocalicStemVariant` \|[\s\S]*?\| `colon` \|[\s\S]*?\| `harmony` \|/
+    );
+    assert.match(
+      rootDoc,
+      /### `InflectPersonOptions`[\s\S]*?\*\*Extends:\*\* `PersonPreferenceParams`/
+    );
+    assert.match(
+      rootDoc,
+      /### `InflectOptions`[\s\S]*?\*\*Extends:\*\* `PersonPreferenceParams`, `PlacePreferenceParams`[\s\S]*?\| `localCase` \|[\s\S]*?\| `gradation` \|[\s\S]*?\| `sStem` \|[\s\S]*?\| `tarStem` \|[\s\S]*?\| `vocalicStemVariant` \|[\s\S]*?\| `colon` \|[\s\S]*?\| `harmony` \|/
+    );
+    assert.match(personDoc, /KELAlle/);
+    assert.match(rootDoc, /KELAlle/);
+    assert.match(rootDoc, /possessive/);
+    assert.match(placeDoc, /in \/ at a place/);
+  });
+
   it('excludes internal implementation helpers and absolute local paths', () => {
     const docs = sharedDocs;
 
