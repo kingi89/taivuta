@@ -665,3 +665,94 @@ describe('Security & Consumer Trust Invariants', () => {
     assert.equal(assembleCase(manualOversized, 'essive'), overLimit);
   });
 });
+
+describe('Prototype-Inherited Option & Record Isolation [SEC-009]', () => {
+  it('ignores prototype-inherited options in root inflect() without bypassing SEC-006/SEC-007 guards', () => {
+    assert.equal(inflect('Matti', 'genitive', Object.create({ colon: true }) as never), 'Matin');
+    assert.equal(inflect('Satu', 'allative', Object.create({ preference: 'no-gradation' }) as never), 'Sadulle');
+    assert.equal(inflect('Tampere', 'inessive', Object.create({ role: 'person' }) as never), 'Tampereessa');
+    assert.equal(inflect('Kaj', 'genitive', Object.create({ role: 'place' }) as never), 'Kaj\u2019n');
+    assert.equal(inflect('Satu', 'allative', Object.create({ gradation: false }) as never), 'Sadulle');
+    assert.equal(inflect('Lucas', 'genitive', Object.create({ sStem: true }) as never), 'Lucasin');
+    assert.equal(inflect('Petar', 'genitive', Object.create({ tarStem: true }) as never), 'Petarin');
+    assert.equal(inflect('Tuuli', 'genitive', Object.create({ vocalicStemVariant: 'inflected' }) as never), 'Tuulin');
+    assert.equal(inflect('Agent007', 'adessive', Object.create({ harmony: 'front' }) as never), 'Agent007:lla');
+  });
+
+  it('ignores prototype-inherited options in person and template APIs', () => {
+    assert.equal(inflectPerson('Satu', 'allative', Object.create({ gradation: false }) as never), 'Sadulle');
+    assert.equal(inflectPerson('Lucas', 'genitive', Object.create({ sStem: true }) as never), 'Lucasin');
+    assert.equal(inflectPerson('Petar', 'genitive', Object.create({ tarStem: true }) as never), 'Petarin');
+    assert.equal(inflectPerson('Tuuli', 'genitive', Object.create({ vocalicStemVariant: 'inflected' }) as never), 'Tuulin');
+    assert.equal(inflectPerson('Tuuli', 'genitive', Object.create({ role: 'surname' }) as never), 'Tuulin');
+    assert.equal(inflectPerson('Matti Tuuli', 'genitive', Object.create({ role: 'givenName' }) as never), 'Matti Tuulen');
+    assert.equal(inflectPerson('Agent007', 'adessive', Object.create({ harmony: 'front' }) as never), 'Agent007:lla');
+    assert.equal(resolvePersonPreference(Object.create({ gradation: false }) as never).gradation, undefined);
+    assert.equal(
+      format('{$user:allative}', { user: 'Satu' }, Object.create({ preferences: { user: 'no-gradation' } }) as never),
+      'Sadulle'
+    );
+  });
+
+  it('ignores prototype-inherited options in analyzeStem() and inflectColonWord()', () => {
+    assert.equal(analyzeStem('Lucas', Object.create({ sStem: true }) as never).isSStem, false);
+    assert.equal(analyzeStem('Petar', Object.create({ tarStem: true }) as never).isTarStem, false);
+    assert.equal(inflectColonWord('Agent007', 'adessive', Object.create({ harmony: 'front' }) as never), 'Agent007:lla');
+  });
+
+  it('ignores prototype-inherited fields in createStemParadigm(), assembleCase(), and inflectNatureNounSurname()', () => {
+    const inheritedParadigm = createStemParadigm(
+      'Matti',
+      Object.create({
+        strong: 'Hacked',
+        weak: 'Hacked',
+        partitive: 'Hacked',
+        illative: 'Hacked',
+        genitive: 'Hacked'
+      }) as never,
+      Object.create({ vowelHarmony: 'front', defaultSpatialCase: 'on', isPlural: true }) as never
+    );
+    assert.equal(inheritedParadigm.strongVocalicStem, 'Matti');
+    assert.equal(inheritedParadigm.weakVocalicStem, 'Matti');
+    assert.equal(inheritedParadigm.partitive, 'Matti');
+    assert.equal(inheritedParadigm.illative, 'Matti');
+    assert.equal(inheritedParadigm.genitive, undefined);
+    assert.equal(inheritedParadigm.vowelHarmony, 'back');
+    assert.equal(inheritedParadigm.defaultSpatialCase, 'in');
+    assert.equal(inheritedParadigm.isPlural, undefined);
+
+    const directInherited = Object.assign(
+      Object.create({
+        strongVocalicStem: 'Hacked',
+        weakVocalicStem: 'Hacked',
+        partitive: 'Hacked',
+        illative: 'Hacked',
+        genitive: 'Hacked',
+        vowelHarmony: 'front',
+        defaultSpatialCase: 'on'
+      }),
+      { nominative: 'Matti' }
+    );
+    assert.equal(assembleCase(directInherited, 'genitive'), 'Matti');
+    assert.equal(assembleCase(directInherited, 'partitive'), 'Matti');
+    assert.equal(assembleCase(directInherited, 'illative'), 'Matti');
+    assert.equal(assembleCase(directInherited, 'inessive'), 'Matti');
+    assert.equal(assembleCase(directInherited, 'essive'), 'Matti');
+    assert.equal(assembleCase(directInherited, 'local'), 'Matti');
+
+    assert.equal(
+      inflectNatureNounSurname(
+        'Xyz',
+        'genitive',
+        Object.create({ strongStem: 'Hacked', weakStem: 'Hacked', partitive: 'Hacked', illativeSuffix: 'en' }) as never
+      ),
+      'Xyz'
+    );
+    const partialStemDef = Object.assign(
+      Object.create({ weakStem: 'Hacked', partitive: 'Hacked' }),
+      { strongStem: 'Xyze', illativeSuffix: 'en' }
+    );
+    assert.equal(inflectNatureNounSurname('Xyz', 'genitive', partialStemDef as never), 'Xyzn');
+    assert.equal(inflectNatureNounSurname('Xyz', 'partitive', partialStemDef as never), 'Xyz');
+  });
+});
