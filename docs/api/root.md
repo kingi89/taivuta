@@ -422,6 +422,7 @@ Result of analyzing a nominal stem.
 | `stem` | `string` | No | The inflecting vowel stem (weak or strong as required) |
 | `isNen` | `boolean` | No | Whether the original noun ends in -nen |
 | `isSStem` | `boolean` | No | Whether the noun is an s-stem ending in -as/-us/-os/-es |
+| `isVierasStem` | `boolean` | No | Whether the noun is a Finnish Kotus Type 41 (-as/-äs -> -aa-/-ää-) vieras stem |
 | `isTarStem` | `boolean` | No | Whether the noun is a Finnish Type 32 -tar/-tär stem |
 | `linkingVowel` | `string` | No | The vocalic linking vowel (e.g. 'i' for consonant stems) |
 | `needsApostrophe` | `boolean` | No | Whether an apostrophe is required before case endings |

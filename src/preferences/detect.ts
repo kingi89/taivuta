@@ -6,6 +6,7 @@ import type {
   PreferenceOption
 } from '../cases/types.ts';
 import { isFinnishTarName } from '../morphology/tar-names.ts';
+import { isVierasDefaultName } from '../morphology/vieras.ts';
 import { sanitizeInput } from '../morphology/guards.ts';
 import { isWordDerivedGivenName } from './ambiguous-names.data.ts';
 import { buildPreferenceExamples, type InflectionExamples } from './examples.ts';
@@ -55,15 +56,23 @@ function detectSStemDimension(name: string): AmbiguityDimension | null {
   if (name.length <= 3 || !S_STEM_REGEX.test(name)) {
     return null;
   }
-  const defaultChoiceId = FOREIGN_OR_OS_REGEX.test(name) ? 'vocalic' : 's-stem';
-  const choices: readonly DimensionChoice[] = [
-    { id: 's-stem', label: 'Finnish s-stem (e.g. Lucaksen, Lucakselle)', params: { sStem: true } },
-    { id: 'vocalic', label: 'Vocalic stem (e.g. Lucasin, Lucasille)', params: { sStem: false } }
+  const isAsEnding = /[aä]s$/i.test(name);
+  const defaultChoiceId = isVierasDefaultName(name)
+    ? 'vieras'
+    : FOREIGN_OR_OS_REGEX.test(name)
+      ? 'vocalic'
+      : 's-stem';
+  const choices: DimensionChoice[] = [
+    { id: 's-stem', label: 'Finnish s-stem (e.g. Tuomaksen, Tuomakselle)', params: { sStemVariant: 'kse' } }
   ];
+  if (isAsEnding) {
+    choices.push({ id: 'vieras', label: 'Long-vowel stem like Armas (e.g. Tuomaan, Tuomaalle)', params: { sStemVariant: 'vieras' } });
+  }
+  choices.push({ id: 'vocalic', label: 'Vocalic stem (e.g. Tuomasin, Tuomasille)', params: { sStemVariant: 'vocalic' } });
   return {
     key: 's-stem',
     title: 'S-Stem vs. Vocalic Stem',
-    description: 'Inflection using Finnish s-stem (-kse-) or direct vocalic stem.',
+    description: 'Inflection using Finnish s-stem (-kse-), long-vowel stem (-aa-/-ää-), or direct vocalic stem.',
     choices,
     defaultChoiceId
   };

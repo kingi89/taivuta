@@ -1,6 +1,7 @@
 import type { GrammaticalCase, PersonPreferenceParams } from '../cases/types.ts';
 import { inflectColonWord, needsColon } from '../morphology/colon.ts';
 import { weakenConsonants } from '../morphology/gradation.ts';
+import { buildVierasStem } from '../morphology/vieras.ts';
 import { harmonize } from '../morphology/vowels.ts';
 
 /**
@@ -31,13 +32,29 @@ function buildColonExamples(name: string, harmony?: 'front' | 'back'): Inflectio
   };
 }
 
-function buildSStem(head: string, useSStem: boolean): HeadStems {
-  if (!useSStem || head.length <= 3) {
-    const stem = `${head}i`;
-    return { weak: stem, illative: `${stem}in` };
+function resolveExampleSStemVariant(
+  params: PersonPreferenceParams
+): 'kse' | 'vieras' | 'vocalic' | undefined {
+  if (params.sStemVariant) {
+    return params.sStemVariant;
   }
-  const stem = `${head.slice(0, -1)}kse`;
-  return { weak: stem, illative: `${stem}en` };
+  if (typeof params.sStem === 'boolean') {
+    return params.sStem ? 'kse' : 'vocalic';
+  }
+  return undefined;
+}
+
+function buildSStem(head: string, variant: 'kse' | 'vieras' | 'vocalic'): HeadStems {
+  if (variant === 'vieras' && head.length > 3 && /[aä]s$/i.test(head)) {
+    const stem = buildVierasStem(head);
+    return { weak: stem, illative: `${stem}seen` };
+  }
+  if (variant === 'kse' && head.length > 3) {
+    const stem = `${head.slice(0, -1)}kse`;
+    return { weak: stem, illative: `${stem}en` };
+  }
+  const stem = `${head}i`;
+  return { weak: stem, illative: `${stem}in` };
 }
 
 function buildTarStem(head: string, useTarStem: boolean): HeadStems {
@@ -51,8 +68,9 @@ function buildTarStem(head: string, useTarStem: boolean): HeadStems {
 }
 
 function resolveHeadStems(head: string, params: PersonPreferenceParams): HeadStems {
-  if (params.sStem !== undefined && /[aeiouyäö]s$/i.test(head)) {
-    return buildSStem(head, params.sStem);
+  const sStemVariant = resolveExampleSStemVariant(params);
+  if (sStemVariant && /[aeiouyäö]s$/i.test(head)) {
+    return buildSStem(head, sStemVariant);
   }
   if (params.tarStem !== undefined && /t[aä]r$/i.test(head)) {
     return buildTarStem(head, params.tarStem);

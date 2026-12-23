@@ -45,12 +45,13 @@ function resolveSpecialAnalyzedParadigm(
     });
   }
 
-  if (analyzed.isSStem || analyzed.isTarStem) {
+  if (analyzed.isSStem || analyzed.isTarStem || analyzed.isVierasStem) {
+    const illative = analyzed.isVierasStem ? `${analyzed.stem}seen` : `${analyzed.stem}en`;
     return createStemParadigm(name, {
       strong: analyzed.stem,
       weak: analyzed.stem,
       partitive: analyzed.nominative + harmonize('ta', name),
-      illative: analyzed.stem + 'en'
+      illative
     });
   }
 
@@ -90,6 +91,7 @@ const STRING_PREFERENCE_OVERRIDES: Record<string, Partial<InflectPersonOptions>>
   'no-gradation': { gradation: false },
   gradation: { gradation: true },
   's-stem': { sStemVariant: 'kse' },
+  vieras: { sStemVariant: 'vieras' },
   vocalic: { sStemVariant: 'vocalic', tarStem: false },
   'tar-stem': { tarStem: true },
   'tar-vocalic': { tarStem: false },

@@ -21,6 +21,7 @@
 import type { InflectPersonOptions } from '../cases/types.ts';
 import { fallbackString, isRecord, safeGet, sanitizeInput } from './guards.ts';
 import { isFinnishTarName } from './tar-names.ts';
+import { buildVierasStem, isVierasDefaultName } from './vieras.ts';
 import { LATIN_VOWEL_REGEX } from './vowels.ts';
 
 /**
@@ -33,6 +34,8 @@ export interface AnalyzedStem {
   readonly isNen: boolean;
   /** Whether the noun is an s-stem ending in -as/-us/-os/-es */
   readonly isSStem: boolean;
+  /** Whether the noun is a Finnish Kotus Type 41 (-as/-äs -> -aa-/-ää-) vieras stem */
+  readonly isVierasStem: boolean;
   /** Whether the noun is a Finnish Type 32 -tar/-tär stem */
   readonly isTarStem: boolean;
   /** The vocalic linking vowel (e.g. 'i' for consonant stems) */
@@ -74,6 +77,7 @@ interface PartialStem {
   readonly stem: string;
   readonly isNen?: boolean;
   readonly isSStem?: boolean;
+  readonly isVierasStem?: boolean;
   readonly isTarStem?: boolean;
 }
 
@@ -120,19 +124,26 @@ function matchSStem(
   name: string,
   options?: InflectPersonOptions
 ): PartialStem | undefined {
-  const variant = resolveSStemOption(options);
-  if (variant === 'vocalic' || name.length <= 3) {
+  if (name.length <= 3) {
+    return undefined;
+  }
+  const explicit = resolveSStemOption(options);
+  if (explicit === 'vocalic') {
     return undefined;
   }
 
-  const isCandidate = variant === 'kse' || FINNISH_S_STEM_REGEX.test(name);
-  if (!isCandidate) {
-    return undefined;
+  const variant =
+    explicit ??
+    (isVierasDefaultName(name) ? 'vieras' : FINNISH_S_STEM_REGEX.test(name) ? 'kse' : undefined);
+  if (variant === 'vieras' && /[aä]s$/i.test(name)) {
+    return {
+      stem: buildVierasStem(name),
+      isVierasStem: true
+    };
   }
-
   // Kotus type 39 s-stem: -as/-äs, -us/-ys, -os, -es, -is -> -kse-
   // (Tuomas -> Tuomakse, Markus -> Markukse, Aatos -> Aatokse, Aulis -> Aulikse, Eelis -> Eelikse)
-  if (/[aäuyoei]s$/i.test(name)) {
+  if (variant === 'kse' && /[aäuyoei]s$/i.test(name)) {
     return {
       stem: `${name.slice(0, -1)}kse`,
       isSStem: true
@@ -168,6 +179,7 @@ function makeStem(
     stem: data.stem,
     isNen: data.isNen ?? false,
     isSStem: data.isSStem ?? false,
+    isVierasStem: data.isVierasStem ?? false,
     isTarStem: data.isTarStem ?? false,
     linkingVowel: '',
     needsApostrophe: false,
@@ -224,6 +236,7 @@ export function analyzeStem(name: string, options?: InflectPersonOptions): Analy
     stem: trimmed,
     isNen: false,
     isSStem: false,
+    isVierasStem: false,
     isTarStem: false,
     linkingVowel: 'i',
     needsApostrophe: hasSilentEnding(trimmed),
