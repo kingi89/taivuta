@@ -13,10 +13,6 @@ export {
   getNamePreferenceOptions
 } from './detect.ts';
 
-export {
-  WORD_DERIVED_GIVEN_NAMES
-} from './ambiguous-names.data.ts';
-
 export type {
   AmbiguityDimension,
   DimensionChoice,

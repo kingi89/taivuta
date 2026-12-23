@@ -15,9 +15,7 @@ export {
   matchNatureNoun,
   matchNatureNounSurname,
   inflectNatureNounSurname,
-  NATURE_NOUN_RULES,
-  type NatureNounStem,
-  type NatureNounRule
+  type NatureNounStem
 } from './nature-nouns.ts';
 export {
   createStemParadigm,

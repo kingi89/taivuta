@@ -19,7 +19,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 | ID | Title | Priority | Target Outcome & Constraints |
 | :--- | :--- | :--- | :--- |
-| `[MAINT-008]` | Remove v0.5.0 Deprecated Internal Exports | P1 | Remove `NATURE_NOUN_RULES`, `NatureNounRule`, `WORD_DERIVED_GIVEN_NAMES`, and `TOPONYM_SUFFIX_REGEX` to reclaim subpath bundle headroom first. |
+| `[MAINT-008]` | Remove v0.5.0 Deprecated Internal Exports | ✅ Done | Remove `NATURE_NOUN_RULES`, `NatureNounRule`, `WORD_DERIVED_GIVEN_NAMES`, and `TOPONYM_SUFFIX_REGEX` to reclaim subpath bundle headroom first. |
 | `[TASK-005]` | Kotus Type 41 (*vieras*) Personal Names & `sStemVariant` API | P1 | Add `sStemVariant?: 'kse' \| 'vieras' \| 'vocalic'` (deprecating boolean `sStem` for `v1.0.0`), algorithmic Type 41 declension with reverse gradation, and `'vieras'` disambiguation option for polysyllabic `-as/-äs` names. |
 | `[BUG-024]` | `taivuta/preferences` vs. `taivuta/person` Default Parity & Latinate `-ius`/`-eus` | P1 | Share default predicates in `src/morphology/` so `defaultOptionId` matches unconfigured `inflectPerson()`, and default Latinate `-ius`/`-eus` names to Kotus `-kse-` s-stems. |
 | `[ICE-002]` | Foreign `-tti` Gradation Resistance & Preference Support | P1 | Resist `tt → t` gradation by default for foreign-pattern `-tti` names (`Donizetti`, `Pavarotti`, `Anetti`) while preserving native Finnish `-tti` gradation and exposing `-etti`/`-otti`/`-itti` choices. |
@@ -56,12 +56,6 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 ---
 
 ## 2. Active Milestone Specifications
-
-### `[MAINT-008]` Remove v0.5.0 Deprecated Internal Exports *(P1)*
-- **Goal**: Reclaim subpath bundle headroom (`taivuta/preferences` currently 9.02/10 kB, `taivuta/person` 10.74/12 kB) by removing exports deprecated in `v0.5.0` for `v0.6.0` removal.
-- **Scope/Contract**: Remove `NATURE_NOUN_RULES` and `NatureNounRule` from `src/morphology/index.ts`, `WORD_DERIVED_GIVEN_NAMES` (and its read-only `Set` wrapper) from `src/preferences/index.ts` and `src/preferences/ambiguous-names.data.ts`, and `TOPONYM_SUFFIX_REGEX` (and its freeze wrapper) from `src/place/index.ts` and `src/place/inflect-place.ts`. Keep internal helpers/data private.
-- **Key Files**: `src/morphology/{index,nature-nouns}.ts`, `src/preferences/{index,ambiguous-names.data}.ts`, `src/place/{index,inflect-place}.ts`, `tests/{nature-nouns,security,subpaths,generate-api-docs}.test.ts`, `docs/api/*.md`.
-- **Verification**: `npm run docs:api && npm run check`; confirm bundle sizes drop and no broken references remain.
 
 ### `[TASK-005]` Kotus Type 41 (*vieras*) Personal Names & `sStemVariant` API *(P1)*
 - **Goal**: Support Kotus Type 41 (*vieras*) declension for `-as/-äs` personal names alongside `-kse-` and vocalic `-i-` stems.

@@ -20,13 +20,7 @@ import { createStemParadigm, type StemParadigm } from './paradigm.ts';
 import { assembleCase } from './assembler.ts';
 import type { GrammaticalCase, LocalCaseType } from '../cases/types.ts';
 
-/**
- * Descriptor rule for inflecting a nature noun suffix.
- *
- * @internal
- * @deprecated Since v0.5.0. Internal implementation detail; will be removed from `taivuta/morphology` exports in v0.6.0.
- */
-export interface NatureNounRule {
+interface NatureNounRule {
   /** Suffix in lowercase (e.g. 'järvi', 'lahti', 'mäki') */
   readonly suffix: string;
   /** Weak stem suffix (e.g. 'järve', 'lahde', 'mäe') */
@@ -109,7 +103,7 @@ function expandNatureNounRule([
   const weak = rawWeak || strong;
   const partitive = rawPartitive || `${strong}${harmony === 'front' ? 'ä' : 'a'}`;
   const illative = rawIllative || `${strong}${strong.slice(-1)}n`;
-  return Object.freeze({
+  return {
     suffix,
     weak,
     strong,
@@ -117,18 +111,11 @@ function expandNatureNounRule([
     illative,
     harmony,
     defaultSpatialCase: isExternal ? 'on' : 'in'
-  });
+  };
 }
 
-/**
- * Universal registry of ancient Finnish nature nouns and landscape formatives.
- *
- * @internal
- * @deprecated Since v0.5.0. Internal implementation detail; use `matchNatureNoun()`, `matchNatureNounSurname()`, or `inflectNatureNounSurname()` instead. Will be removed from `taivuta/morphology` exports in v0.6.0.
- */
-export const NATURE_NOUN_RULES: readonly NatureNounRule[] = Object.freeze(
-  RAW_NATURE_NOUN_RULES.map(expandNatureNounRule)
-);
+const NATURE_NOUN_RULES: readonly NatureNounRule[] =
+  RAW_NATURE_NOUN_RULES.map(expandNatureNounRule);
 
 function capitalizeForm(base: string, suffixForm: string, isCapitalized: boolean): string {
   if (!isCapitalized) {

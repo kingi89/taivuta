@@ -10,7 +10,6 @@
 export {
   inflectPlace,
   detectLocalCase,
-  TOPONYM_SUFFIX_REGEX,
   type InflectPlaceOptions
 } from './inflect-place.ts';
 

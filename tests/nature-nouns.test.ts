@@ -9,26 +9,12 @@ import {
   matchNatureNoun,
   matchNatureNounSurname,
   inflectNatureNounSurname,
-  NATURE_NOUN_RULES,
   assembleCase
 } from '../src/morphology/index.ts';
 import { inflectPerson } from '../src/person/index.ts';
 import { inflectPlace, detectLocalCase } from '../src/place/index.ts';
 
 describe('Unified Nature Noun Registry & Toponymic Formatives', () => {
-  it('exposes a valid NATURE_NOUN_RULES registry', () => {
-    assert.ok(NATURE_NOUN_RULES.length >= 15);
-    for (const rule of NATURE_NOUN_RULES) {
-      assert.ok(rule.suffix.length > 0);
-      assert.ok(rule.weak.length > 0);
-      assert.ok(rule.strong.length > 0);
-      assert.ok(rule.partitive.length > 0);
-      assert.ok(rule.illative.length > 0);
-      assert.ok(rule.harmony === 'front' || rule.harmony === 'back');
-      assert.ok(rule.defaultSpatialCase === 'in' || rule.defaultSpatialCase === 'on');
-    }
-  });
-
   it('matches and inflects standalone nature nouns with correct capitalization', () => {
     const lahti = matchNatureNoun('Lahti');
     assert.ok(lahti);
@@ -134,7 +120,7 @@ describe('Unified Nature Noun Registry & Toponymic Formatives', () => {
     assert.equal(matchNatureNoun('Tampere'), null);
   });
 
-  it('expands compact NATURE_NOUN_RULES tuples to the exact canonical 26 rules [OPT-005]', () => {
+  it('expands compact nature noun tuples to the exact canonical 26 paradigms via matchNatureNoun()', () => {
     const expected = [
       ['järvi', 'järve', 'järve', 'järveä', 'järveen', 'front', 'on'],
       ['joki', 'joe', 'joke', 'jokea', 'jokeen', 'back', 'on'],
@@ -162,15 +148,17 @@ describe('Unified Nature Noun Registry & Toponymic Formatives', () => {
       ['helmi', 'helme', 'helme', 'helmeä', 'helmeen', 'front', 'in'],
       ['suvi', 'suve', 'suve', 'suvea', 'suveen', 'back', 'in'],
       ['sini', 'sine', 'sine', 'sineä', 'sineen', 'front', 'in']
-    ].map(([suffix, weak, strong, partitive, illative, harmony, defaultSpatialCase]) => ({
-      suffix,
-      weak,
-      strong,
-      partitive,
-      illative,
-      harmony,
-      defaultSpatialCase
-    }));
-    assert.deepEqual(NATURE_NOUN_RULES, expected);
+    ] as const;
+
+    for (const [suffix, weak, strong, partitive, illative, harmony, defaultSpatialCase] of expected) {
+      const paradigm = matchNatureNoun(suffix);
+      assert.ok(paradigm, `Expected matchNatureNoun("${suffix}") to match`);
+      assert.equal(paradigm.weakVocalicStem, weak, `${suffix} weakVocalicStem`);
+      assert.equal(paradigm.strongVocalicStem, strong, `${suffix} strongVocalicStem`);
+      assert.equal(paradigm.partitive, partitive, `${suffix} partitive`);
+      assert.equal(paradigm.illative, illative, `${suffix} illative`);
+      assert.equal(paradigm.vowelHarmony, harmony, `${suffix} vowelHarmony`);
+      assert.equal(paradigm.defaultSpatialCase, defaultSpatialCase, `${suffix} defaultSpatialCase`);
+    }
   });
 });

@@ -9,7 +9,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { inflectPerson } from '../src/person/index.ts';
-import { inflectPlace, detectLocalCase, TOPONYM_SUFFIX_REGEX } from '../src/place/index.ts';
+import { inflectPlace, detectLocalCase } from '../src/place/index.ts';
 import { getVowelHarmony, harmonize, weakenConsonants, analyzeStem } from '../src/morphology/index.ts';
 import { createTemplateEngine } from '../src/template/index.ts';
 import {
@@ -35,7 +35,6 @@ describe('Modular Subpath Exports (Source)', () => {
     assert.equal(detectLocalCase('Tampere'), 'on');
     assert.equal(inflectPlace('Tampere', 'local'), 'Tampereella');
     assert.equal(inflectPlace('Helsinki', 'localTo'), 'Helsinkiin');
-    assert.ok(TOPONYM_SUFFIX_REGEX.test('Alajärvi'));
   });
 
   it('correctly computes phonology via morphology subpath', () => {
