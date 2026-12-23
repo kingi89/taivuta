@@ -279,6 +279,17 @@ function getExtendsTypes(ifaceDecl: ts.InterfaceDeclaration): string[] {
   return clause.types.map((t) => t.getText().trim());
 }
 
+function formatPropertyDoc(prop: ts.Symbol, checker: ts.TypeChecker): string {
+  const propDoc = ts.displayPartsToString(prop.getDocumentationComment(checker)).trim();
+  const propDeprecated = getTagTexts(prop.getJsDocTags(checker), 'deprecated')[0];
+  if (!propDeprecated) {
+    return propDoc;
+  }
+  return propDoc
+    ? `**Deprecated:** ${propDeprecated} ${propDoc}`
+    : `**Deprecated:** ${propDeprecated}`;
+}
+
 function parseExportSymbol(
   exportedSym: ts.Symbol,
   entrySourceFile: ts.SourceFile,
@@ -339,12 +350,11 @@ function parseExportSymbol(
     const properties = type.getProperties().map((prop) => {
       const propDecl = prop.valueDeclaration ?? ifaceDecl;
       const propType = checker.getTypeOfSymbolAtLocation(prop, propDecl);
-      const propDoc = ts.displayPartsToString(prop.getDocumentationComment(checker)).trim();
       return {
         name: prop.getName(),
         type: formatType(propType, checker, propDecl),
         optional: (prop.flags & ts.SymbolFlags.Optional) !== 0,
-        description: propDoc
+        description: formatPropertyDoc(prop, checker)
       };
     });
     return {

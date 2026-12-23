@@ -74,7 +74,7 @@ describe('API Markdown Documentation Generator', () => {
 
     assert.match(
       personDoc,
-      /### `InflectPersonOptions`[\s\S]*?\*\*Extends:\*\* `PersonPreferenceParams`[\s\S]*?\| `gradation` \|[\s\S]*?\| `sStem` \|[\s\S]*?\| `tarStem` \|[\s\S]*?\| `vocalicStemVariant` \|[\s\S]*?\| `colon` \|[\s\S]*?\| `harmony` \|/
+      /### `InflectPersonOptions`[\s\S]*?\*\*Extends:\*\* `PersonPreferenceParams`[\s\S]*?\| `gradation` \|[\s\S]*?\| `sStem` \|[\s\S]*?\| `sStemVariant` \|[\s\S]*?\| `tarStem` \|[\s\S]*?\| `vocalicStemVariant` \|[\s\S]*?\| `colon` \|[\s\S]*?\| `harmony` \|/
     );
     assert.match(
       rootDoc,
@@ -82,8 +82,10 @@ describe('API Markdown Documentation Generator', () => {
     );
     assert.match(
       rootDoc,
-      /### `InflectOptions`[\s\S]*?\*\*Extends:\*\* `PersonPreferenceParams`, `PlacePreferenceParams`[\s\S]*?\| `localCase` \|[\s\S]*?\| `gradation` \|[\s\S]*?\| `sStem` \|[\s\S]*?\| `tarStem` \|[\s\S]*?\| `vocalicStemVariant` \|[\s\S]*?\| `colon` \|[\s\S]*?\| `harmony` \|/
+      /### `InflectOptions`[\s\S]*?\*\*Extends:\*\* `PersonPreferenceParams`, `PlacePreferenceParams`[\s\S]*?\| `localCase` \|[\s\S]*?\| `gradation` \|[\s\S]*?\| `sStem` \|[\s\S]*?\| `sStemVariant` \|[\s\S]*?\| `tarStem` \|[\s\S]*?\| `vocalicStemVariant` \|[\s\S]*?\| `colon` \|[\s\S]*?\| `harmony` \|/
     );
+    assert.match(personDoc, /\| `sStem` \| `boolean \\\| undefined` \| Yes \| \*\*Deprecated:\*\* Since v0\.6\.0\./);
+    assert.match(rootDoc, /\| `sStem` \| `boolean \\\| undefined` \| Yes \| \*\*Deprecated:\*\* Since v0\.6\.0\./);
     assert.match(personDoc, /KELAlle/);
     assert.match(rootDoc, /KELAlle/);
     assert.match(rootDoc, /possessive/);

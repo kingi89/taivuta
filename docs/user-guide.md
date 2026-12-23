@@ -172,7 +172,8 @@ t`Tervetuloa! ${[user, 'genitive', { sStem: true }]} juna lähtee ${[city, 'loca
 | `role` | `'auto' \| 'person' \| 'place' \| 'givenName' \| 'surname'` | `inflect()`, `inflectPerson()` (`'auto' \| 'givenName' \| 'surname'`) | Tells `taivuta` whether input is a first name, surname, person, or place. |
 | `localCase` | `'in' \| 'on'` | `inflect()`, `inflectPlace()` | Overrides automatic internal (`-ssa`) vs. external (`-lla`) place selection. |
 | `gradation` | `boolean` | `inflect()`, `inflectPerson()` | Enables (`true`) or prevents (`false`) consonant weakening (*Satu* → *Sadun* vs. *Satun*). |
-| `sStem` | `boolean` | `inflect()`, `inflectPerson()` | Forces `-ksen` (`true`: *Lucaksen*) vs. `-in` (`false`: *Lucasin*) for `-s` names. |
+| `sStem` | `boolean` | `inflect()`, `inflectPerson()` | *Deprecated in v0.6.0 (removed in v0.7.0; use `sStemVariant`).* Forces `-ksen` (`true`: *Lucaksen*) vs. `-in` (`false`: *Lucasin*) for `-s` names. |
+| `sStemVariant` | `'kse' \| 'vieras' \| 'vocalic'` | `inflect()`, `inflectPerson()` | Selects Kotus Type 39 (`'kse'`: *Tuomaksen*), Type 41 (`'vieras'`: *Tuomaan*), or vocalic (`'vocalic'`: *Tuomasin*) declension; overrides `sStem`. |
 | `tarStem` | `boolean` | `inflect()`, `inflectPerson()` | Forces `-ttare-` (`true`: *Ilmattaren*) vs. `-tari-` (`false`: *Ilmatarin*) for `-tar/-tär` names. |
 | `vocalicStemVariant` | `'nominative' \| 'inflected'` | `inflect()`, `inflectPerson()` | Keeps `-i` (`'nominative'`: *Tuulin*) or alternates to `-e` (`'inflected'`: *Tuulen*). |
 | `colon` | `boolean` | `inflect()`, `inflectPerson()` | Forces (`true`: *KELA:lle*) or disables (`false`: *KELAlle*) colon suffixation. |

@@ -102,16 +102,30 @@ function matchNen(name: string): PartialStem | undefined {
  * @param options - Person inflection options.
  * @returns Partial stem data if matched, or undefined.
  */
+function resolveSStemOption(
+  options?: InflectPersonOptions
+): 'kse' | 'vieras' | 'vocalic' | undefined {
+  const sStemVariant = safeGet<unknown>(options, 'sStemVariant');
+  if (sStemVariant === 'kse' || sStemVariant === 'vieras' || sStemVariant === 'vocalic') {
+    return sStemVariant;
+  }
+  const legacySStem = safeGet<unknown>(options, 'sStem');
+  if (typeof legacySStem === 'boolean') {
+    return legacySStem ? 'kse' : 'vocalic';
+  }
+  return undefined;
+}
+
 function matchSStem(
   name: string,
   options?: InflectPersonOptions
 ): PartialStem | undefined {
-  const sStem = safeGet<unknown>(options, 'sStem');
-  if (sStem === false || name.length <= 3) {
+  const variant = resolveSStemOption(options);
+  if (variant === 'vocalic' || name.length <= 3) {
     return undefined;
   }
 
-  const isCandidate = sStem === true || FINNISH_S_STEM_REGEX.test(name);
+  const isCandidate = variant === 'kse' || FINNISH_S_STEM_REGEX.test(name);
   if (!isCandidate) {
     return undefined;
   }

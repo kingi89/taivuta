@@ -59,8 +59,26 @@ export interface PersonPreferenceParams {
    * Explicitly force or disable s-stem (-ksen/-kseen) declension for names ending in -s.
    * - `true`: Forces -ksen declension (e.g. `Lucas` -> `Lucaksen`).
    * - `false`: Forces vocalic -in declension (e.g. `Lucas` -> `Lucasin`).
+   *
+   * @deprecated Since v0.6.0. Use `sStemVariant` (`'kse'` | `'vieras'` | `'vocalic'`) instead. Will be removed in v0.7.0.
    */
   readonly sStem?: boolean;
+  /**
+   * Selects the declension paradigm for personal names ending in `-s`:
+   * - `'kse'`: Finnish Kotus Type 39 s-stem (`-kse-`, e.g. `Tuomas` -> `Tuomaksen`, `Lucas` -> `Lucaksen`).
+   * - `'vieras'`: Finnish Kotus Type 41 long-vowel stem (`-as/-äs` -> `-aa-/-ää-`, e.g. `Tuomas` -> `Tuomaan`, `Armas` -> `Armaan`).
+   * - `'vocalic'`: Direct consonant linking vowel `-i-` (e.g. `Tuomas` -> `Tuomasin`, `Lucas` -> `Lucasin`).
+   *
+   * Takes precedence over deprecated `sStem` when both are provided.
+   *
+   * @example
+   * ```ts
+   * inflectPerson("Tuomas", "genitive", { sStemVariant: "kse" });     // "Tuomaksen"
+   * inflectPerson("Tuomas", "genitive", { sStemVariant: "vieras" });  // "Tuomaan"
+   * inflectPerson("Tuomas", "genitive", { sStemVariant: "vocalic" }); // "Tuomasin"
+   * ```
+   */
+  readonly sStemVariant?: 'kse' | 'vieras' | 'vocalic';
   /**
    * Explicitly force or disable Kotus Type 32 (-ttare-/-ttäre-) declension for names ending in -tar/-tär.
    * - `true`: Forces Type 32 declension (e.g. `Ilmatar` -> `Ilmattaren`).

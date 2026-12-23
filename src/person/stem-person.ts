@@ -89,8 +89,8 @@ function resolveVocalicPartitiveSuffix(name: string): string {
 const STRING_PREFERENCE_OVERRIDES: Record<string, Partial<InflectPersonOptions>> = {
   'no-gradation': { gradation: false },
   gradation: { gradation: true },
-  's-stem': { sStem: true },
-  vocalic: { sStem: false, tarStem: false },
+  's-stem': { sStemVariant: 'kse' },
+  vocalic: { sStemVariant: 'vocalic', tarStem: false },
   'tar-stem': { tarStem: true },
   'tar-vocalic': { tarStem: false },
   nominative: { vocalicStemVariant: 'nominative' },
@@ -101,7 +101,7 @@ const STRING_PREFERENCE_OVERRIDES: Record<string, Partial<InflectPersonOptions>>
   'harmony-front': { harmony: 'front' }
 };
 
-const BOOLEAN_PREF_KEYS = ['gradation', 'sStem', 'tarStem', 'colon'] as const;
+const BOOLEAN_PREF_KEYS = ['gradation', 'tarStem', 'colon'] as const;
 
 /**
  * Checks whether a string identifier corresponds to a built-in person preference preset.
@@ -119,6 +119,15 @@ export function isKnownPersonPreferenceId(id: string): boolean {
   return Object.hasOwn(STRING_PREFERENCE_OVERRIDES, id);
 }
 
+function extractSStemVariant(source: Record<string, unknown>): InflectPersonOptions['sStemVariant'] {
+  const sStemVariant = safeGet<unknown>(source, 'sStemVariant');
+  if (sStemVariant === 'kse' || sStemVariant === 'vieras' || sStemVariant === 'vocalic') {
+    return sStemVariant;
+  }
+  const legacySStem = safeGet<unknown>(source, 'sStem');
+  return typeof legacySStem === 'boolean' ? (legacySStem ? 'kse' : 'vocalic') : undefined;
+}
+
 function extractPersonPrefParams(source: Record<string, unknown>): Partial<InflectPersonOptions> {
   const result: { -readonly [K in keyof InflectPersonOptions]?: InflectPersonOptions[K] } = {};
   for (const key of BOOLEAN_PREF_KEYS) {
@@ -126,6 +135,10 @@ function extractPersonPrefParams(source: Record<string, unknown>): Partial<Infle
     if (typeof val === 'boolean') {
       result[key] = val;
     }
+  }
+  const sStemVariant = extractSStemVariant(source);
+  if (sStemVariant) {
+    result.sStemVariant = sStemVariant;
   }
   const variant = safeGet<unknown>(source, 'vocalicStemVariant');
   if (variant === 'nominative' || variant === 'inflected') {

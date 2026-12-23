@@ -33,6 +33,10 @@ function hasPersonPreferenceParams(record: object): boolean {
   if (BOOLEAN_PERSON_PARAM_KEYS.some((key) => typeof safeGet<unknown>(record, key) === 'boolean')) {
     return true;
   }
+  const sStemVariant = safeGet<unknown>(record, 'sStemVariant');
+  if (sStemVariant === 'kse' || sStemVariant === 'vieras' || sStemVariant === 'vocalic') {
+    return true;
+  }
   const variant = safeGet<unknown>(record, 'vocalicStemVariant');
   if (variant === 'nominative' || variant === 'inflected') {
     return true;
@@ -156,6 +160,7 @@ function hasPersonPreference(preference: GeneralPreference): boolean {
 function buildPersonOptions(options: InflectOptions): InflectPersonOptions {
   const base: InflectPersonOptions = {
     sStem: safeGet<InflectPersonOptions['sStem']>(options, 'sStem'),
+    sStemVariant: safeGet<InflectPersonOptions['sStemVariant']>(options, 'sStemVariant'),
     tarStem: safeGet<InflectPersonOptions['tarStem']>(options, 'tarStem'),
     gradation: safeGet<InflectPersonOptions['gradation']>(options, 'gradation'),
     vocalicStemVariant: safeGet<InflectPersonOptions['vocalicStemVariant']>(options, 'vocalicStemVariant'),
