@@ -122,6 +122,18 @@ describe('Name Holder Preference Applying', () => {
     it('honors params object { sStem: true }', () => {
       assert.equal(inflectPerson('Lucas', 'genitive', { preference: { sStem: true } }), 'Lucaksen');
     });
+
+    it('honors "vieras" preset, sStemVariant params, unified APIs, and mixed legacy/new arrays', () => {
+      assert.equal(inflectPerson('Tuomas', 'genitive', { preference: 'vieras' }), 'Tuomaan');
+      assert.equal(inflectPerson('Tuomas', 'allative', { preference: { sStemVariant: 'vieras' } }), 'Tuomaalle');
+      assert.equal(inflect('Tuomas', 'allative', { preference: 'vieras' }), 'Tuomaalle');
+      assert.equal(
+        format('Luo uusi tili {$user:allative}', { user: 'Tuomas' }, { preferences: { user: 'vieras' } }),
+        'Luo uusi tili Tuomaalle'
+      );
+      assert.equal(inflectPerson('Tuomas', 'genitive', { preference: [{ sStem: false }, 'vieras'] }), 'Tuomaan');
+      assert.equal(inflectPerson('Tuomas', 'genitive', { preference: ['vieras', { sStem: false }] }), 'Tuomasin');
+    });
   });
 
   describe('Word-Derived Given Name Preferences (e.g. Tuuli, Meri)', () => {

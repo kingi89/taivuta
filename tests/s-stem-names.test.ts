@@ -99,40 +99,74 @@ describe('S-Stem & -as/-äs Personal Name Morphology (DVV Corpus)', () => {
   });
 
   describe('Kotus Type 41 (vieras) Candidates & -as/-äs Disambiguation', () => {
-    it('inflects Armas and Uuras with their default declension', () => {
-      assert.equal(inflectPerson('Armas', 'genitive'), 'Armasin');
-      assert.equal(inflectPerson('Uuras', 'genitive'), 'Uurasin');
-      assert.equal(detectNameDisambiguation('Armas')?.defaultOptionId, 's-stem');
+    it('inflects Armas and Uuras with Type 41 declension by default', () => {
+      assert.equal(inflectPerson('Armas', 'genitive'), 'Armaan');
+      assert.equal(inflectPerson('Armas', 'allative'), 'Armaalle');
+      assert.equal(inflectPerson('Armas', 'illative'), 'Armaaseen');
+      assert.equal(inflectPerson('Armas', 'partitive'), 'Armasta');
+      assert.equal(inflectPerson('Uuras', 'genitive'), 'Uuraan');
+      assert.equal(detectNameDisambiguation('Armas')?.defaultOptionId, 'vieras');
+    });
+
+    it('inflects Tuomas across all 11 cases with sStemVariant vieras', () => {
+      const expected: readonly [Parameters<typeof inflectPerson>[1], string][] = [
+        ['nominative', 'Tuomas'],
+        ['genitive', 'Tuomaan'],
+        ['partitive', 'Tuomasta'],
+        ['inessive', 'Tuomaassa'],
+        ['elative', 'Tuomaasta'],
+        ['illative', 'Tuomaaseen'],
+        ['adessive', 'Tuomaalla'],
+        ['ablative', 'Tuomaalta'],
+        ['allative', 'Tuomaalle'],
+        ['essive', 'Tuomaana'],
+        ['translative', 'Tuomaaksi']
+      ];
+      for (const [caseName, form] of expected) {
+        assert.equal(inflectPerson('Tuomas', caseName, { sStemVariant: 'vieras' }), form);
+      }
     });
 
     it('applies explicit sStemVariant vieras across DVV -as/-äs names', () => {
+      // Note: Kunnas undergoes algorithmic nn -> nt reverse gradation (Kuntaan) alongside Kinnas -> Kintaan.
       const expectedByName: readonly [string, string][] = [
-        ['Tuomas', 'Tuomaksen'], ['Elias', 'Eliaksen'], ['Joonas', 'Joonaksen'],
-        ['Luukas', 'Luukaksen'], ['Vilpas', 'Vilpaksen'],
-        ['Armas', 'Armasin'], ['Uuras', 'Uurasin'], ['Uljas', 'Uljasin'],
-        ['Valpas', 'Valpasin'], ['Kunnas', 'Kunnasin'], ['Ahokas', 'Ahokasin'],
-        ['Suokas', 'Suokasin'], ['Ijäs', 'Ijäsin'], ['Oinas', 'Oinasin'],
-        ['Rastas', 'Rastasin'], ['Vehmas', 'Vehmasin'], ['Äikäs', 'Äikäsin'],
-        ['Hyrkäs', 'Hyrkäsin'], ['Pudas', 'Pudasin'], ['Kivekäs', 'Kivekäsin'],
-        ['Teräs', 'Teräsin'], ['Hammas', 'Hammasin'], ['Allas', 'Allasin'],
-        ['Porras', 'Porrasin'], ['Kinnas', 'Kinnasin'], ['Puhdas', 'Puhdasin'],
-        ['Hidas', 'Hidasin'], ['Raskas', 'Raskasin'], ['Kustas', 'Kustasin'],
-        ['Pakkas', 'Pakkasin']
+        ['Tuomas', 'Tuomaan'], ['Elias', 'Eliaan'], ['Joonas', 'Joonaan'],
+        ['Luukas', 'Luukkaan'], ['Vilpas', 'Vilppaan'],
+        ['Armas', 'Armaan'], ['Uuras', 'Uuraan'], ['Uljas', 'Uljaan'],
+        ['Valpas', 'Valppaan'], ['Kunnas', 'Kuntaan'], ['Ahokas', 'Ahokkaan'],
+        ['Suokas', 'Suokkaan'], ['Ijäs', 'Ijään'], ['Oinas', 'Oinaan'],
+        ['Rastas', 'Rastaan'], ['Vehmas', 'Vehmaan'], ['Äikäs', 'Äikkään'],
+        ['Hyrkäs', 'Hyrkkään'], ['Pudas', 'Putaan'], ['Kivekäs', 'Kivekkään'],
+        ['Teräs', 'Terään'], ['Hammas', 'Hampaan'], ['Allas', 'Altaan'],
+        ['Porras', 'Portaan'], ['Kinnas', 'Kintaan'], ['Puhdas', 'Puhtaan'],
+        ['Hidas', 'Hitaan'], ['Raskas', 'Raskaan'], ['Kustas', 'Kustaan'],
+        ['Pakkas', 'Pakkaan']
       ];
       for (const [name, expected] of expectedByName) {
         assert.equal(inflectPerson(name, 'genitive', { sStemVariant: 'vieras' }), expected);
         assert.equal(inflectPerson(name, 'genitive', { preference: 'vieras' }), expected);
       }
+      assert.equal(inflectPerson('Teräs', 'partitive', { sStemVariant: 'vieras' }), 'Terästä');
+      assert.equal(inflectPerson('Teräs', 'illative', { sStemVariant: 'vieras' }), 'Terääseen');
     });
 
-    it('exposes disambiguation choices for polysyllabic -as/-äs names', () => {
+    it('exposes 3 disambiguation choices for polysyllabic -as/-äs names with preference parity', () => {
       const names = [
         'Tuomas', 'Armas', 'Luukas', 'Vilpas', 'Uljas', 'Valpas',
         'Kunnas', 'Lucas', 'Niklas', 'Ahokas', 'Teräs'
       ];
       for (const name of names) {
         const optionIds = getNamePreferenceOptions(name).map((opt) => opt.id);
-        assert.deepEqual(optionIds, ['s-stem', 'vocalic'], `${name} options`);
+        assert.deepEqual(optionIds, ['s-stem', 'vieras', 'vocalic'], `${name} options`);
+      }
+
+      for (const name of ['Tuomas', 'Armas', 'Luukas', 'Vilpas']) {
+        for (const opt of getNamePreferenceOptions(name)) {
+          for (const caseName of ['genitive', 'allative', 'illative', 'adessive', 'ablative'] as const) {
+            assert.equal(opt.examples[caseName], inflectPerson(name, caseName, { preference: opt.id }));
+            assert.equal(opt.examples[caseName], inflectPerson(name, caseName, { preference: opt.params }));
+          }
+        }
       }
     });
   });

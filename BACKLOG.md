@@ -20,7 +20,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 | ID | Title | Priority | Target Outcome & Constraints |
 | :--- | :--- | :--- | :--- |
 | `[MAINT-008]` | Remove v0.5.0 Deprecated Internal Exports | ✅ Done | Remove `NATURE_NOUN_RULES`, `NatureNounRule`, `WORD_DERIVED_GIVEN_NAMES`, and `TOPONYM_SUFFIX_REGEX` to reclaim subpath bundle headroom first. |
-| `[TASK-005]` | Kotus Type 41 (*vieras*) Personal Names & `sStemVariant` API | P1 | Add `sStemVariant?: 'kse' \| 'vieras' \| 'vocalic'` (deprecating boolean `sStem` for `v1.0.0`), algorithmic Type 41 declension with reverse gradation, and `'vieras'` disambiguation option for polysyllabic `-as/-äs` names. |
+| `[TASK-005]` | Kotus Type 41 (*vieras*) Personal Names & `sStemVariant` API | ✅ Done | Add `sStemVariant?: 'kse' \| 'vieras' \| 'vocalic'` (deprecating boolean `sStem` for `v0.7.0`), algorithmic Type 41 declension with reverse gradation, and `'vieras'` disambiguation option for polysyllabic `-as/-äs` names. |
 | `[BUG-024]` | `taivuta/preferences` vs. `taivuta/person` Default Parity & Latinate `-ius`/`-eus` | P1 | Share default predicates in `src/morphology/` so `defaultOptionId` matches unconfigured `inflectPerson()`, and default Latinate `-ius`/`-eus` names to Kotus `-kse-` s-stems. |
 | `[ICE-002]` | Foreign `-tti` Gradation Resistance & Preference Support | P1 | Resist `tt → t` gradation by default for foreign-pattern `-tti` names (`Donizetti`, `Pavarotti`, `Anetti`) while preserving native Finnish `-tti` gradation and exposing `-etti`/`-otti`/`-itti` choices. |
 | `[BUG-033]` | Spoken-Letter Lookback Vowel Harmony for Colon Acronyms | P2 | Apply right-to-left spoken-letter lookback harmony in `src/morphology/colon.ts` (`MAX:ssä`/`MAX:ää`, `AI:ssa`, `IE:ssä`). |
@@ -42,6 +42,7 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 | ID | Title | Priority | Target Outcome & Constraints |
 | :--- | :--- | :--- | :--- |
+| `[MAINT-009]` | Remove Deprecated Boolean `sStem` Option | P1 | Remove deprecated `PersonPreferenceParams.sStem` boolean flag (superseded by `sStemVariant` in `v0.6.0`), drop legacy normalization shims, and regenerate `docs/api/*.md`. |
 | `[TASK-006]` | Finnish Street, Square & Urban Toponym Inflection (`-katu`, `-tie`, `-tori`, `-aukio`) | P1 | Extend place morphology and role detection beyond country/municipality registries to handle Finnish street, road, square, and urban microtoponym formatives (`-katu`, `-tie`, `-kuja`, `-polku`, `-raitti`, `-bulevardi`, `-väylä`, `-tori`, `-aukio`, `-ranta`, `-silta`) with Kotus external local cases (`-lla/-lta/-lle`, e.g. *Mannerheimintiellä*, *Aleksanterinkadulla*, *Kauppatorilla*) and `'place'` role classification within subpath budgets. |
 | `[BUG-029]` | Kotus Type 7 `-kärki` / `-kylki` / `-kurki` Toponym Declension (`Kirkkokärki` → `Kirkkokärjen`) | P2 | Support Kotus Type 7 (*ovi*) `e`-stem + `rk`/`lk` → `rj`/`lj` qualitative gradation for nature/toponym formatives such as `-kärki` (*Kirkkokärki* → *Kirkkokärjen*, *Kirkkokärjessä*), `-kylki`, and `-kurki` instead of `-i`-stem `r`/`l` weakening (*Kirkkokärin*). |
 
@@ -57,15 +58,9 @@ This backlog tracks prioritized technical, linguistic, and architectural tasks f
 
 ## 2. Active Milestone Specifications
 
-### `[TASK-005]` Kotus Type 41 (*vieras*) Personal Names & `sStemVariant` API *(P1)*
-- **Goal**: Support Kotus Type 41 (*vieras*) declension for `-as/-äs` personal names alongside `-kse-` and vocalic `-i-` stems.
-- **Scope/Contract**: Add `sStemVariant?: 'kse' | 'vieras' | 'vocalic'` to `PersonPreferenceParams` (`src/cases/types.ts`); mark boolean `sStem?: boolean` `@deprecated` for `v1.0.0` removal (`sStemVariant` takes precedence when both are supplied). Implement algorithmic `-as/-äs` → `-aa/-ää` stems with reverse consonant gradation (e.g. *Tuomas* → `Tuomaan`/`Tuomaalle`/`Tuomaaseen`/`Tuomasta`, *Armas* → `Armaan`, *Vilpas* → `Vilppaan`, *Luukas* → `Luukkaan`). Default only explicit `Armas` and `Uuras` to Type 41; other traditional `-as/-äs` names retain `-kse-` defaults. Surface `'vieras'` as a 3rd choice in `detectSStemDimension()` for all polysyllabic `-as/-äs` names emitting `{ sStemVariant: ... }`, and support `'vieras'` in `STRING_PREFERENCE_OVERRIDES` / `isKnownPersonPreferenceId()`.
-- **Key Files**: `src/cases/types.ts`, `src/morphology/stem.ts`, `src/person/stem-person.ts`, `src/preferences/{detect,examples}.ts`, `src/cases/inflect.ts`, `docs/api/*.md`, `docs/{user-guide,preferences-guide}.md`.
-- **Verification**: Unit tests covering Type 41 gradation/cases, `sStemVariant` vs. deprecated `sStem`, preference examples, and `npm run docs:api && npm run check`.
-
 ### `[BUG-024]` `taivuta/preferences` vs. `taivuta/person` Default Parity & Latinate `-ius`/`-eus` *(P1)*
 - **Goal**: Eliminate default-option drift between `detectNameDisambiguation()` and unconfigured `inflectPerson()`.
-- **Scope/Contract**: Extract lightweight shared default predicates into `src/morphology/` so `defaultOptionId` matches unconfigured `inflectPerson()` across `s-stem` (`Lampenius`, `Lukas`, `Thomas`, `Aatos`, `Armas`), `gradation` (`Aatu`, `Into`, `Aapo`, `Satu`, `Taika`, `Janette`, foreign `-tti`), `tar-stem`, and `vocalic-variant`. Default Latinate `-ius`/`-eus` names (`Lampenius`, `Sibelius`, `Topelius`) to Kotus `-kse-` s-stems. Keep `taivuta/preferences` isolated from `inflectPerson`, `analyzeStem`, and `matchNatureNoun`.
+- **Scope/Contract**: Extract lightweight shared default predicates into `src/morphology/` so `defaultOptionId` matches unconfigured `inflectPerson()` across `s-stem` (`Lampenius`, `Lukas`, `Thomas`, `Aatos`, `Armas`, `Teräs`, and native Finnish `-as/-äs` names/surnames), `gradation` (`Aatu`, `Into`, `Aapo`, `Satu`, `Taika`, `Janette`, foreign `-tti`), `tar-stem`, and `vocalic-variant`. Default Latinate `-ius`/`-eus` names (`Lampenius`, `Sibelius`, `Topelius`) to Kotus `-kse-` s-stems, and resolve native Finnish `-as/-äs` default parity (`Teräs` → `Teräksen` rather than `Teräsin`). Keep `taivuta/preferences` isolated from `inflectPerson`, `analyzeStem`, and `matchNatureNoun`.
 - **Key Files**: `src/morphology/`, `src/person/stem-person.ts`, `src/preferences/detect.ts`, `tests/preferences.test.ts`.
 - **Verification**: Unconfigured default-parity assertions in `tests/preferences.test.ts` plus `verify:bundle` leak checks and `npm run check`.
 

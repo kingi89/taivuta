@@ -621,6 +621,8 @@ describe('Prototype-Inherited Option & Record Isolation [SEC-009]', () => {
   it('ignores prototype-inherited options in analyzeStem() and inflectColonWord()', () => {
     assert.equal(analyzeStem('Lucas', Object.create({ sStem: true }) as never).isSStem, false);
     assert.equal(analyzeStem('Lucas', Object.create({ sStemVariant: 'kse' }) as never).isSStem, false);
+    assert.equal(analyzeStem('Tuomas', Object.create({ sStemVariant: 'vieras' }) as never).isVierasStem, false);
+    assert.equal(inflectPerson('Tuomas', 'genitive', Object.create({ sStemVariant: 'vieras' }) as never), 'Tuomaksen');
     assert.equal(analyzeStem('Petar', Object.create({ tarStem: true }) as never).isTarStem, false);
     assert.equal(inflectPerson('Lucas', 'genitive', { sStemVariant: 'invalid' as never }), 'Lucasin');
     assert.equal(inflect('Lucas', 'genitive', Object.create({ sStemVariant: 'kse' }) as never), 'Lucasin');

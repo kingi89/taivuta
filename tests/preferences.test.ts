@@ -117,7 +117,17 @@ describe('Name Holder Disambiguation Subsystem (taivuta/preferences)', () => {
       assert.equal(vocalicOpt.examples.genitive, 'Lucasin');
       assert.equal(sStemOpt.examples.genitive, 'Lucaksen');
       assert.equal(isAmbiguousName('Elias'), true);
-      assert.equal(isAmbiguousName('Tuomas'), true);
+      const tuomas = detectNameDisambiguation('Tuomas');
+      assert.ok(tuomas);
+      assert.equal(tuomas.defaultOptionId, 's-stem');
+      assert.deepEqual(
+        tuomas.options.map((o) => o.label),
+        ['Tuomaksen, Tuomakselle', 'Tuomaan, Tuomaalle', 'Tuomasin, Tuomasille']
+      );
+      const armas = detectNameDisambiguation('Armas');
+      assert.ok(armas);
+      assert.equal(armas.defaultOptionId, 'vieras');
+      assert.equal(armas.options.find((o) => o.id === 'vieras')?.label, 'Armaan, Armaalle');
     });
 
     it('detects ambiguity for "Niklas" with Finnish s-stem default', () => {
@@ -315,10 +325,11 @@ describe('Name Holder Disambiguation Subsystem (taivuta/preferences)', () => {
         res.dimensions.map((d) => d.key),
         ['s-stem', 'acronym-colon']
       );
-      // When colon: true is active, s-stem does not mutate the stem; duplicates are collapsed to 3 choices
-      assert.equal(res.options.length, 3);
+      // When colon: true is active, s-stem does not mutate the stem; duplicates are collapsed from 6 to 4 choices
+      assert.equal(res.options.length, 4);
       assert.ok(res.options.some((o) => o.examples.genitive === 'NIKLAS:n'));
       assert.ok(res.options.some((o) => o.examples.genitive === 'NIKLAksen'));
+      assert.ok(res.options.some((o) => o.examples.genitive === 'NIKLAan'));
       assert.ok(res.options.some((o) => o.examples.genitive === 'NIKLASin'));
     });
   });
@@ -432,6 +443,10 @@ describe('Name Holder Disambiguation Subsystem (taivuta/preferences)', () => {
         'Janette',
         'Lucas',
         'Niklas',
+        'Tuomas',
+        'Armas',
+        'Luukas',
+        'Vilpas',
         'Ilmatar',
         'Petar',
         'Päivätär',

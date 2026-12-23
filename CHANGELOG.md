@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Deprecated
+- **`sStem` (`PersonPreferenceParams`, `InflectPersonOptions`, `InflectOptions`)**: Deprecated in favor of `sStemVariant` (`'kse' | 'vieras' | 'vocalic'`), which adds Kotus Type 41 (*vieras*) support alongside `-kse-` and vocalic `-i-` stems. `sStem` remains functional for backward compatibility (`sStemVariant` takes precedence when both are provided) and will be removed in `v0.7.0`.
+
+---
+
 ## [0.5.0] - 2026-12-20
 
 ### Added
